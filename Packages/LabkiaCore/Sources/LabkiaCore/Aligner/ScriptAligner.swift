@@ -186,19 +186,22 @@ public struct ScriptAligner: Sendable {
         return best
     }
 
-    /// Cuántas palabras recientes coinciden, en orden y hacia atrás, con las del guion antes de `j`.
+    /// Cuántas palabras recientes coinciden, en orden y hacia atrás, con las del guion justo antes de `j`.
+    /// Solo cuentan palabras de 3 letras o más ("tu", "y", "a" aparecen en todas partes) y cada coincidencia debe
+    /// estar a lo mucho a 2 posiciones de donde se espera: así una palabra suelta lejana no confirma un salto.
     private func contextScore(before j: Int) -> Int {
         var score = 0
         var k = j - 1
         let floor = max(0, j - config.alignerRecentWordsMax - 2)
-        for token in core.recent.reversed() {
+        for token in core.recent.reversed() where token.count >= 3 {
+            guard k >= floor else { break }
             var search = k
-            while search >= floor, !Self.similar(script[search], token) { search -= 1 }
-            if search >= floor {
+            let nearest = max(floor, k - 2)
+            while search >= nearest, !Self.similar(script[search], token) { search -= 1 }
+            if search >= nearest {
                 score += 1
                 k = search - 1
             }
-            if k < floor { break }
         }
         return score
     }
