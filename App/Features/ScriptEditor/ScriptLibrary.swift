@@ -35,6 +35,8 @@ final class ScriptLibrary {
     private(set) var cueAudio: [UUID: CueAudioState] = [:]
 
     private let store: any EventStore
+    /// El mismo store para el ensayo (LBK-019): la sesión se guarda junto a sus guiones.
+    var eventStore: any EventStore { store }
     private let speaker: any CueSpeaking
     private let now: @Sendable () -> Date
     private let log = Logger(subsystem: "com.labkia.app", category: "ScriptLibrary")
