@@ -1,7 +1,7 @@
 # worklog/WL-1795945595-joahan-1-LBK-013-hack.uaeqQX.md · LBK-013
 
 ## Live summary
-- Done: Build Debug y Release exit 0 sin advertencias; PRIVACY_OK; validación de audio pendiente en iPhone (spike H1)
+- Done: Build Debug y Release exit 0 sin advertencias; PRIVACY_OK; agregado setBufferForwarder para LBK-014 (copia por bloque); validación de audio pendiente en iPhone (H1)
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
@@ -11,3 +11,4 @@
 ## History
 - 1795945595 | CLAIMED | joahan-1 | claim; next: crear `App/Platform/Audio/EngineAudioInput.swift` que implemente `AudioInput`. | Harness: unknown | Model: unknown
 - 1795945663 | REVIEW | joahan-1 | done; PR https://github.com/JoahanMorales/Labkia/pull/28; evidence: Build Debug y Release exit 0 sin advertencias; PRIVACY_OK; validación de audio pendiente en iPhone (spike H1); reviewer: - | Harness: unknown | Model: unknown
+- 1795945722 | REVIEW | joahan-1 | done; PR https://github.com/JoahanMorales/Labkia/pull/28; evidence: Build Debug y Release exit 0 sin advertencias; PRIVACY_OK; agregado setBufferForwarder para LBK-014 (copia por bloque); validación de audio pendiente en iPhone (H1); reviewer: - | Harness: unknown | Model: unknown
