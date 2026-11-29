@@ -15,3 +15,9 @@ dist/
 
 # Sesiones reales exportadas (privadas hasta decidir qué se comparte)
 Fixtures/real/
+
+# Labkia (LBK-001): proyecto generado, builds, firma local y llaves
+*.xcodeproj
+.build/
+Config/Local.xcconfig
+*.p8
