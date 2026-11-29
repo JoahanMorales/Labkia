@@ -1,0 +1,269 @@
+import Foundation
+
+/// Sigue en qué palabra del guion va el usuario (paso 2, IDEA §4 y §5.1).
+///
+/// - Guion y reconocimiento se comparan normalizados (`TextNormalization`, la misma del segmentador).
+/// - Un puntero (siguiente palabra no dicha) solo avanza; nunca más allá de `alignerMaxJumpSentences` oraciones
+///   ni de `alignerLookaheadWords` palabras. Saltarse hasta 3 palabras basta con una coincidencia (palabra cambiada
+///   u omitida); un salto mayor necesita que las palabras recientes confirmen el contexto.
+/// - Coincidencia aproximada: igual, o a una letra de distancia (dos en palabras largas), o prefijo largo.
+///   Une dos pedazos cuando el reconocedor parte una palabra ("lab kia" → "labkia").
+/// - Muletillas y repeticiones de la última palabra no avanzan, pero se cuentan para el atasco (LBK-029).
+/// - Provisionales y finales se unen por `spokenAt`: la misma palabra no cuenta dos veces.
+/// - Ordena por `spokenAt`, no por llegada: si llega una palabra dicha antes que otras ya procesadas (o una
+///   corrección), vuelve al estado previo a ella y reprocesa en orden (memoria de las últimas 64 palabras).
+/// - Repetir lo que acabas de decir ("vamos a hablar… vamos a hablar") no mueve el puntero: sigue la frase
+///   repetida y cuenta cada palabra como atasco hasta alcanzar donde ibas.
+public struct ScriptAligner: Sendable {
+    struct Location: Sendable { let segment: Int; let word: Int }
+
+    private let segments: [Segment]
+    private let config: DetectorConfig
+    private let script: [String]
+    private let locations: [Location]
+    private let segmentStart: [Int]
+    /// Lo que cambia al procesar cada palabra; se guarda una copia antes de cada una para poder reordenar.
+    struct Core: Sendable {
+        var pointer: Int
+        var lastAdvanceAt: Double?
+        var recent: [String] = []
+        var fillers = 0
+        var confidence = 0.0
+        var pendingFragment: String?
+        var replayCursor: Int?
+        var previousToken: String?
+    }
+
+    struct Processed: Sendable {
+        let spokenAt: Double
+        let key: Int
+        let tokens: [String]
+        let before: Core
+    }
+
+    private var core: Core
+    private var history: [Processed] = []
+    private var seen: [Int: String] = [:]
+    static let historyLimit = 64
+
+    public private(set) var state = AlignmentState()
+
+    /// Muletillas que no son palabras del guion (si la palabra sí es la que sigue en el guion, cuenta como guion).
+    static let fillerWords: Set<String> = ["este", "pues", "bueno", "osea", "digamos", "eh", "em", "mmm", "ah", "ajá", "aja"]
+
+    public init(segments: [Segment], config: DetectorConfig = .v0, startingAt segmentIndex: Int = 0) {
+        self.segments = segments
+        self.config = config
+        var script: [String] = []
+        var locations: [Location] = []
+        var starts: [Int] = []
+        for segment in segments {
+            starts.append(script.count)
+            for (w, word) in segment.words.enumerated() {
+                script.append(word)
+                locations.append(Location(segment: segment.index, word: w))
+            }
+        }
+        starts.append(script.count)
+        self.script = script
+        self.locations = locations
+        segmentStart = starts
+        core = Core(pointer: starts[min(max(0, segmentIndex), segments.count)])
+        refreshState()
+    }
+
+    @discardableResult
+    public mutating func advance(with word: RecognizedWord) -> AlignmentState {
+        let tokens = word.text.split(whereSeparator: \.isWhitespace).map { TextNormalization.normalize(String($0)) }
+            .filter { !$0.isEmpty }
+        let key = Int((word.spokenAt * 1000).rounded())
+        let joined = tokens.joined(separator: " ")
+        guard !tokens.isEmpty, seen[key] != joined else { return state }
+        seen[key] = joined
+
+        // Dónde va esta palabra en el orden por spokenAt: al final (lo normal), o antes de otras ya procesadas.
+        let correctionAt = history.firstIndex { $0.key == key }
+        let insertAt = correctionAt ?? history.firstIndex { $0.spokenAt > word.spokenAt }
+        if let index = insertAt {
+            var replay = Array(history[index...])
+            core = replay[0].before
+            history.removeSubrange(index...)
+            if correctionAt != nil { replay.removeFirst() }
+            let entries = (replay.map { ($0.spokenAt, $0.key, $0.tokens) } + [(word.spokenAt, key, tokens)])
+                .sorted { $0.0 < $1.0 }
+            for entry in entries { apply(entry.2, spokenAt: entry.0, key: entry.1) }
+        } else {
+            apply(tokens, spokenAt: word.spokenAt, key: key)
+        }
+        refreshState()
+        return state
+    }
+
+    private mutating func apply(_ tokens: [String], spokenAt: Double, key: Int) {
+        history.append(Processed(spokenAt: spokenAt, key: key, tokens: tokens, before: core))
+        if history.count > Self.historyLimit { history.removeFirst(history.count - Self.historyLimit) }
+        for token in tokens { process(token, at: spokenAt) }
+    }
+
+    /// El estado en el instante `now` (segundos de la sesión): actualiza cuánto lleva sin avanzar.
+    public func state(at now: Double) -> AlignmentState {
+        var current = state
+        current.secondsWithoutAdvance = core.lastAdvanceAt.map { max(0, now - $0) } ?? 0
+        return current
+    }
+
+    private mutating func process(_ token: String, at spokenAt: Double) {
+        defer { core.previousToken = token }
+        guard core.pointer < script.count else { return }
+        // 1) La palabra que sigue en el guion siempre gana.
+        if Self.similar(script[core.pointer], token) {
+            advance(to: core.pointer, score: contextScore(before: core.pointer) + 1, token: token, at: spokenAt)
+            return
+        }
+        // 2) Repitiendo lo que ya dijo: sigue la repetición sin mover el puntero.
+        if let cursor = core.replayCursor, cursor < core.pointer, Self.similar(script[cursor], token) {
+            core.replayCursor = cursor + 1 < core.pointer ? cursor + 1 : nil
+            core.fillers += 1
+            return
+        }
+        core.replayCursor = nil
+        // 3) Más adelante en la ventana (palabra cambiada, omitida, o salto con contexto).
+        var matched = match(token)
+        if matched == nil, let fragment = core.pendingFragment { matched = match(fragment + token) }
+        if let j = matched {
+            advance(to: j.index, score: j.score, token: token, at: spokenAt)
+        } else if isFiller(token) || isRepetition(token) {
+            core.fillers += 1
+        } else if let k = recentlySaid(token) {
+            // 4) Empieza a repetir una frase que ya dijo.
+            core.replayCursor = k + 1 < core.pointer ? k + 1 : nil
+            core.fillers += 1
+        } else {
+            core.pendingFragment = token
+            remember(token)
+        }
+    }
+
+    private mutating func advance(to index: Int, score: Int, token: String, at spokenAt: Double) {
+        core.pointer = index + 1
+        core.lastAdvanceAt = spokenAt
+        core.fillers = 0
+        core.pendingFragment = nil
+        core.replayCursor = nil
+        core.confidence = min(1, Double(score) / 2)
+        remember(token)
+    }
+
+    /// La posición más reciente, entre las últimas palabras ya dichas, que coincide con `token`.
+    private func recentlySaid(_ token: String) -> Int? {
+        let floor = max(0, core.pointer - 12)
+        guard floor < core.pointer else { return nil }
+        return (floor..<core.pointer).reversed().first { Self.similar(script[$0], token) }
+    }
+
+    private mutating func remember(_ token: String) {
+        core.recent.append(token)
+        if core.recent.count > config.alignerRecentWordsMax {
+            core.recent.removeFirst(core.recent.count - config.alignerRecentWordsMax)
+        }
+    }
+
+    /// La mejor posición para `token` dentro de la ventana permitida, con su puntaje de contexto.
+    private func match(_ token: String) -> (index: Int, score: Int)? {
+        let pointer = core.pointer
+        let current = locations[pointer].segment
+        let lastSegment = min(current + config.alignerMaxJumpSentences, segments.count - 1)
+        let end = min(pointer + config.alignerLookaheadWords, segmentStart[lastSegment + 1])
+        guard pointer < end else { return nil }
+        if Self.similar(script[pointer], token) { return (pointer, contextScore(before: pointer) + 1) }
+        var best: (index: Int, score: Int)?
+        for j in (pointer + 1)..<end where Self.similar(script[j], token) {
+            let score = contextScore(before: j) + 1
+            let distance = j - pointer
+            let acceptable = distance <= 3 ? (token.count >= 4 || score >= 2) : score >= 2
+            if acceptable, score > (best?.score ?? 0) { best = (j, score) }
+        }
+        return best
+    }
+
+    /// Cuántas palabras recientes coinciden, en orden y hacia atrás, con las del guion antes de `j`.
+    private func contextScore(before j: Int) -> Int {
+        var score = 0
+        var k = j - 1
+        let floor = max(0, j - config.alignerRecentWordsMax - 2)
+        for token in core.recent.reversed() {
+            var search = k
+            while search >= floor, !Self.similar(script[search], token) { search -= 1 }
+            if search >= floor {
+                score += 1
+                k = search - 1
+            }
+            if k < floor { break }
+        }
+        return score
+    }
+
+    private func isFiller(_ token: String) -> Bool {
+        if Self.fillerWords.contains(token) { return true }
+        if token == "sea", core.previousToken == "o" { return true }   // "o sea"
+        let collapsed = token.reduce(into: "") { if $0.last != $1 { $0.append($1) } }
+        return ["eh", "e", "em", "m", "ah", "a", "hm", "mh", "uh"].contains(collapsed) && token.count >= 2
+    }
+
+    private func isRepetition(_ token: String) -> Bool {
+        core.pointer > 0 && Self.similar(script[core.pointer - 1], token)
+    }
+
+    static func similar(_ a: String, _ b: String) -> Bool {
+        if a == b { return true }
+        let shorter = min(a.count, b.count)
+        guard shorter >= 4 else { return false }
+        if shorter >= 5, a.hasPrefix(b) || b.hasPrefix(a) { return true }
+        return editDistance(a, b, limit: max(a.count, b.count) >= 8 ? 2 : 1) != nil
+    }
+
+    /// Distancia de edición si no pasa de `limit`; nil si pasa.
+    static func editDistance(_ a: String, _ b: String, limit: Int) -> Int? {
+        let x = Array(a), y = Array(b)
+        guard abs(x.count - y.count) <= limit else { return nil }
+        var previous = Array(0...y.count)
+        for i in 1...max(1, x.count) where !x.isEmpty {
+            var current = [i] + Array(repeating: 0, count: y.count)
+            var rowMin = current[0]
+            for j in 1...max(1, y.count) where !y.isEmpty {
+                current[j] = min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (x[i - 1] == y[j - 1] ? 0 : 1))
+                rowMin = min(rowMin, current[j])
+            }
+            if rowMin > limit { return nil }
+            previous = current
+        }
+        let distance = previous[y.count]
+        return distance <= limit ? distance : nil
+    }
+
+    private mutating func refreshState() {
+        var next = AlignmentState()
+        let pointer = core.pointer
+        if pointer >= script.count {
+            let last = segments.last
+            next.segmentIndex = last?.index ?? 0
+            next.wordIndex = last?.words.count ?? 0
+            next.pauseContext = .sentenceEnd
+        } else {
+            let location = locations[pointer]
+            next.segmentIndex = location.segment
+            next.wordIndex = location.word
+            if location.word == 0 {
+                next.pauseContext = .sentenceEnd
+            } else if segments[location.segment].pausePoints.contains(location.word - 1) {
+                next.pauseContext = .naturalPause
+            } else {
+                next.pauseContext = .midSentence
+            }
+        }
+        next.confidence = core.confidence
+        next.fillersSinceAdvance = core.fillers
+        next.secondsWithoutAdvance = state.secondsWithoutAdvance
+        state = next
+    }
+}
