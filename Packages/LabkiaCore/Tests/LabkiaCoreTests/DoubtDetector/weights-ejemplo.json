@@ -1,0 +1,17 @@
+{
+  "version": "ejemplo-0",
+  "threshold": 0.5,
+  "weights": {
+    "sesgo": -6.0,
+    "silencio_relativo": 1.8,
+    "pausa_media_oracion": 1.0,
+    "pausa_natural": -0.5,
+    "pausa_fin_oracion": -1.5,
+    "posicion_en_oracion": 0.2,
+    "inicio_de_seccion": 0.6,
+    "segundos_sin_avanzar": 0.3,
+    "muletillas": 0.4,
+    "prior": 2.0,
+    "segundos_desde_ultima_pista": -0.01
+  }
+}
