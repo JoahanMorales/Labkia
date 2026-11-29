@@ -3,3 +3,4 @@
 Append-only. Format: - N | epoch | agent | task | paths | text. `uak recall` and `uak next` show the ones for your paths.
 
 - 1 | 1795940141 | joahan-2 | LBK-041 | project.yml,Config/,App/LabkiaApp.swift,App/Info.plist,App/PrivacyInfo.xcprivacy,App/Labkia.entitlements,App/Labkia-Dev.entitlements,App/Features/Root/,AppTests/AppTestsSmoke.swift,scripts/test-app.sh,scripts/check-tools.sh | bash 3.2 on macOS: empty array expansion under set -u errors; use ${arr[@]+"${arr[@]}"} · shell scripts · test with no args
+- 2 | 1795941312 | joahan-2 | LBK-007 | Packages/LabkiaCore/Sources/LabkiaCore/Aligner/,Packages/LabkiaCore/Tests/LabkiaCoreTests/Aligner/ | aligner: arrival-order processing and short words (de/la/a/y) can drag the pointer forward; probe out-of-order spokenAt and repeated sentences · LBK-007 ScriptAligner · sort by spokenAt, require context for tokens under 4 chars
