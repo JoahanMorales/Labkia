@@ -51,11 +51,22 @@ actor SynthesizedCueSpeaker: CueSpeaking {
         let buffer = slice(for: cue) ?? Self.tone(format: player.outputFormat(forBus: 0))
         guard let buffer else { return }
         player.stop()
+        // El audio sintetizado es mono y el mezclador suele ser estéreo: el reproductor debe tener el formato del
+        // búfer (si no, `scheduleBuffer` lanza una excepción y cierra la app); el mezclador convierte a la salida.
+        if Self.needsReconnect(player: player.outputFormat(forBus: 0), buffer: buffer.format) {
+            engine.disconnectNodeOutput(player)
+            engine.connect(player, to: engine.mainMixerNode, format: buffer.format)
+        }
         Self.schedule(buffer, on: player)
         if !engine.isRunning { try? engine.start() }
         player.play()
         let elapsed = ContinuousClock.now - requested
         lastLatencyMilliseconds = Double(elapsed.components.attoseconds) / 1e15 + Double(elapsed.components.seconds) * 1000
+    }
+
+    /// Si el reproductor no puede programar este búfer tal cual (canales o frecuencia distintos).
+    static func needsReconnect(player: AVAudioFormat, buffer: AVAudioFormat) -> Bool {
+        player.channelCount != buffer.channelCount || player.sampleRate != buffer.sampleRate
     }
 
     /// Programa el búfer sin esperar a que termine de sonar (la variante async esperaría la reproducción completa).
