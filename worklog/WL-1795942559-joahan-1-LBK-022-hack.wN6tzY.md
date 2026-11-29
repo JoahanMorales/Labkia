@@ -11,3 +11,4 @@
 ## History
 - 1795942559 | CLAIMED | joahan-1 | claim; next: escribir `Tests/LabkiaCoreTests/Privacy/PrivacyTests.swift` y `uak red LBK-022`. | Harness: unknown | Model: unknown
 - 1795942642 | REVIEW | joahan-1 | done; PR https://github.com/JoahanMorales/Labkia/pull/18; evidence: Verify exit 0; inyecciones temporales: script exit 1 con URLSession, prueba falla con import Dispatch; limpio exit 0; suite completa; smoke PRODUCT_PASS · no red: son verificaciones (guardas) sobre código que ya cumple; demostré que cada regla atrapa su violación inyectándola temporalmente · no red: son verificaciones (guardas) sobre código que ya cumple; demostré que cada regla atrapa su violación inyectándola temporalmente; reviewer: - | Harness: unknown | Model: unknown
+- 1795943223 | REVIEW | joahan-2 | review; approve; SHA 55d3e8e4dc65507752a8a897c6742d57dbdb6bfe; reviewer joahan-2 (checks running) | Harness: unknown | Model: unknown
