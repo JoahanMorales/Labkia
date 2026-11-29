@@ -18,6 +18,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1795933055	clock	-	0	-	0	-	claude-code
 1795932961	lint	-	1	-	4000	-	claude-code
 1795933055	graph	-	0	-	1000	-	claude-code
@@ -417,3 +418,33 @@
 1795988912	review	LBK-048	0	-	12000	joahan-2	claude-code
 1795988983	merge	LBK-048	0	-	57000	joahan-1	claude-code
 1795988989	status	-	0	-	7000	-	claude-code
+1795990284	status	LBK-037	0	-	8000	-	claude-code
+1795990300	claim	LBK-019	0	-	9000	joahan-1	claude-code
+1795990309	inbox	-	0	-	8000	joahan-1	claude-code
+1795990875	done	LBK-019	0	-	12000	joahan-1	claude-code
+1795990898	review	LBK-019	0	-	11000	joahan-2	claude-code
+1795990909	status	LBK-019	0	-	1000	joahan-2	claude-code
+1795990937	review	LBK-019	0	-	12000	joahan-2	claude-code
+1795991018	merge	LBK-019	0	-	63000	joahan-1	claude-code
+1795991024	followup	LBK-018	0	-	9000	joahan-1	claude-code
+1795991054	claim	LBK-049	0	-	21000	joahan-1	claude-code
+1795991064	inbox	-	0	-	7000	joahan-1	claude-code
+1795991277	done	LBK-049	0	-	11000	joahan-1	claude-code
+1795991295	review	LBK-049	0	-	10000	joahan-2	claude-code
+1795991337	review	LBK-049	0	-	11000	joahan-2	claude-code
+1795991409	merge	LBK-049	0	-	60000	joahan-1	claude-code
+1795991414	status	-	0	-	7000	-	claude-code
+1795991422	status	-	0	-	0	-	claude-code
+1795991425	status	-	0	-	0	-	claude-code
+1795991428	status	-	0	-	0	-	claude-code
+1795991430	status	-	0	-	1000	-	claude-code
+1795991433	status	-	0	-	0	-	claude-code
+1795991437	status	LBK-021	0	-	8000	-	claude-code
+1795992372
+1795991445	status	LBK-038	1	-	0	-	claude-code
+1795991445	inbox	-	0	-	7000	joahan-1	claude-code
+1795991474	timeline	LBK-021	0	-	5801	-	claude-code
+1795991467	review	LBK-038	0	-	12000	joahan-1	claude-code
+1795991480	status	LBK-038	0	-	0	joahan-1	claude-code
+1795991516	review	LBK-038	0	-	13000	joahan-1	claude-code
+1795991529	inbox	-	0	-	17000	joahan-1	claude-code
