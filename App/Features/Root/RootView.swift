@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Navegación de Labkia: Guiones (LBK-018), Progreso y Ajustes. Progreso y Ajustes muestran un marcador de posición
-/// hasta LBK-032 y LBK-028.
+/// Navegación de Labkia: Guiones, Progreso y Ajustes. Las pantallas reales llegan con LBK-018, LBK-032 y LBK-028;
+/// mientras, Progreso y Ajustes muestran un marcador de posición.
 /// Con el argumento de arranque `-designLock home|rehearsal|dashboard` muestra la pantalla de referencia de Escenario
 /// para las capturas del design lock (docs/design-lock/shoot.sh).
 struct RootView: View {
@@ -24,7 +24,8 @@ struct RootView: View {
     private var tabs: some View {
         TabView {
             Tab(String(localized: "root.tab.scripts", table: "Root"), systemImage: "theatermasks") {
-                ScriptsScreen()
+                placeholder(String(localized: "root.tab.scripts", table: "Root"), "wind",
+                            Text("root.tagline", tableName: "Root"))
             }
             Tab(String(localized: "root.tab.progress", table: "Root"), systemImage: "chart.bar.xaxis") {
                 placeholder(String(localized: "root.tab.progress", table: "Root"), "chart.bar.xaxis", nil)
