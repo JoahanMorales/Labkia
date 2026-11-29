@@ -1,59 +1,56 @@
 # Diseño de Labkia
 
-> **Ronda 4 (en elección):** tres conceptos de experiencia sobre la paleta de Brisa (Clima, Escenario, Respira),
-> cada uno con inicio, ensayo y tablero, en `docs/design-lock/index.html`. Ícono: B (ronda 2), versión por elegir.
-> Las rondas 1–3 (Brisa → Aire → variaciones de Aire) no convencieron y quedan en `docs/design-lock/screens/ronda-N/`.
+**Dirección elegida: Escenario** (design lock LBK-017, ronda 4, elegida por Joahan). El teléfono es un monitor de confianza de teatro: fuera del ensayo, papel claro y tarjetas; en el ensayo, escena oscura con un foco y la pista enorme. Paleta Brisa: azul pastel y azul profundo (IDEA §0). Ícono: B1, glifo de viento azul pastel sobre azul profundo. Reglas en `docs/ios/GUIDE.md` §3.
 
-Punto de partida (IDEA §0): **azul pastel** y el motivo del **viento**, porque la app *te sopla* lo que sigue. Referencias de producto: Granola y Wispr Flow (sobrias, cálidas, poca interfaz). Reglas en `docs/ios/GUIDE.md` §3.
+Pantallas de referencia (copiar de aquí): `App/DesignSystem/ReferenceScreens.swift` y sus capturas en `docs/design-lock/screens/` (`home`, `rehearsal`, `dashboard`, `tabs`, en `-light` y `-dark`). Las rondas descartadas quedan en `docs/design-lock/screens/ronda-1/` a `ronda-4/`.
 
-## Tokens de Brisa (`App/DesignSystem/Theme.swift`)
+## Principios de UX
+1. **El ensayo se usa con el teléfono en la mesa.** La pista es lo más grande de la pantalla (66 pt, nunca menos de 56) y es lo único que cambia al trabarte; se lee a un metro.
+2. **El ensayo siempre va en escena oscura**, también en modo claro: no deslumbra, ahorra batería en OLED y separa «estoy en escena» del resto de la app.
+3. **Al trabarte: pista arriba, oración debajo.** Lo dicho en `stageInk`, lo que sigue en `stageDim`, y el escalón de la pista (corta → media → larga) con `CueLadder`.
+4. **Lo que importa para el día de la presentación:** cuenta regresiva, duración contra meta, ritmo (palabras por minuto) y dónde te trabas.
+5. **Cada tablero termina en una acción** («Ensayar este momento», calentamiento).
+6. **Tres formas de ensayar:** general (todo), por secciones, y solo tus trabas.
+
+## Tokens (`App/DesignSystem/Theme.swift`)
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `background` | `#EAF3FB` | `#0E1A2B` | fondo |
-| `sky` | `#CFE4F7` | `#16304F` | parte alta del degradado (Aire) |
-| `surface` | `#FFFFFF` | `#16263C` | tarjetas |
-| `accent` | `#B9D8F2` | `#3C6E9E` | azul pastel: superficies y realces, nunca texto |
-| `ink` | `#0F2D52` | `#E7F0FA` | texto principal (AA) |
+| `background` | `#F5F8FC` | `#0B1524` | papel, fondo fuera del ensayo |
+| `surface` | `#FFFFFF` | `#15233A` | tarjetas, boleto, botones secundarios |
+| `accent` | `#B9D8F2` | `#3C6E9E` | azul pastel: realces, nunca texto |
+| `ink` | `#0F2D52` | `#E7F0FA` | texto principal (AA) y botón principal |
 | `inkSoft` | `#3D5A7A` | `#A9BDD3` | texto secundario (AA) |
-| `inkFaint` | `#6C86A3` | `#7189A6` | lo que sigue del guion; solo texto grande (≥ 3:1) |
-| `cue` | `#1F5FA8` | `#8CC2F5` | la pista activa y lo recorrido |
-| `cueGlow` | `#D3E7FA` | `#1F4670` | fondo de la pista |
-| `wind` | `#8DBDE8` | `#4F86BC` | trazos de viento |
-| `heatAlmost` | `#B7791F` | `#E8B85A` | subrayado con puntos: «casi» |
-| `heatStuck` / `heatStuckInk` | `#F8D3CA` / `#8A2A1C` | `#5A2C35` / `#FFD9D2` | resaltado y negrita: «se traba» |
+| `inkFaint` | `#6C86A3` | `#7189A6` | solo texto grande (≥ 3:1) |
+| `cue` | `#1F5FA8` | `#8CC2F5` | acciones y la pista fuera de escena |
+| `cueGlow` | `#D3E7FA` | `#1F4670` | fondo de `CueBubble` |
+| `wind` | `#8DBDE8` | `#4F86BC` | viento y oraciones fluidas |
+| `line` | `#D5E3F0` | `#253A55` | divisores, línea punteada del boleto |
+| `stage` | `#09121F` | igual | fondo del ensayo |
+| `spot` | `#8CC2F5` | igual | foco, pista en escena, lo recorrido |
+| `stageInk` | `#F1F6FC` | igual | lo dicho en escena |
+| `stageDim` | `#6F86A3` | igual | lo que sigue y secundarios en escena (≥ 4.5:1 sobre `stage`) |
+| `heatAlmost` | `#B7791F` | `#E8B85A` | dudaste |
+| `heatStuck` / `heatStuckInk` | `#F8D3CA` / `#8A2A1C` | `#5A2C35` / `#FFD9D2` | te trabaste |
 
-Tipografía: SF Pro Rounded (títulos semibold). El mapa de calor no depende solo del color: dominada sin marca, casi subrayado con puntos, se traba resaltado y en negrita, con leyenda. El viento va siempre en su propio espacio (nunca bajo texto), reacciona al nivel de voz y se queda quieto con Reduce Motion.
-
-## Principios de UX (valen para cualquier concepto)
-1. **El ensayo se usa con el teléfono en la mesa.** La pista es lo más grande de la pantalla (≥ 56 pt) y es lo único que cambia al trabarte; se lee a un metro.
-2. **Con guion o de memoria.** El usuario elige si ve el guion; de memoria es el modo que más entrena.
-3. **Al trabarte, contexto y pista:** dónde ibas («…Labkia te sopla») y lo que sigue, con su escalón (corta → media → larga).
-4. **Cada tablero termina en una acción** (calentamiento de la sección o del momento más débil).
-5. **Lo importante para el día de la presentación:** cuenta regresiva, duración contra meta, ritmo y en qué sección te trabas.
-
-## Conceptos de la ronda 4
-| | Clima | Escenario | Respira |
-|---|---|---|---|
-| Metáfora | el clima de tu discurso | monitor de confianza de teatro | una esfera de aire que te escucha |
-| Inicio | pronóstico de la presentación y por sección | boleto con cuenta regresiva, duración, ritmo | esfera, una frase de qué hacer hoy, un botón |
-| Ensayo | ráfaga: pista de 64 pt con estelas; con guion o de memoria | siempre oscuro con foco; pista centrada; cronómetro y función completa | de memoria; esfera reacciona a la voz; «ibas en…» + pista |
-| Tablero | pronóstico por sección, ráfagas, últimos ensayos | cinta oración por oración, duración/ritmo/trabas, momentos críticos | recorrido con nudos, consejo del día, tendencia |
-| Superficies | cristal sobre cielo | tarjetas sólidas sobre papel | cristal sobre calma |
+Tipografía: SF Pro Rounded; títulos semibold; números con `monospacedDigit()`. Esquinas 22 pt (tarjetas), 18 pt (filas y mosaicos), cápsula (botones). El mapa de calor no depende solo del color: las trabas van numeradas y en negrita, con leyenda; en texto, «dudaste» va subrayado con puntos (`HeatScript`). Con Reduce Motion el viento se queda quieto.
 
 ## Recetas por pantalla
-| Pantalla | Recipe | Hero | Tarea |
-|---|---|---|---|
-| Guion (pegar y guardar) | flow | el guion partido en oraciones numeradas | LBK-018 |
-| Ensayo | detail | la oración actual (lo dicho en tinta, lo que sigue atenuado) y la pista con su escalón | LBK-019 |
-| Resumen | list | el guion como mapa de calor | LBK-021 |
-| Tu progreso | dashboard | preparación + tendencia; debajo el guion como mapa de calor y «Practica esto primero» | LBK-032 |
-| Práctica | flow | el botón del calentamiento del día con sus puntos | LBK-024 |
+| Pantalla | Recipe | Hero | Referencia | Tarea |
+|---|---|---|---|---|
+| Inicio / Guiones | flow | el boleto de tu próxima función: cuenta regresiva, duración, ritmo, preparación; debajo «Ensayo general» y las otras dos formas | `HomeReference` | LBK-018 |
+| Ensayo | detail (escena) | la pista enorme centrada sobre la oración; cronómetro contra meta arriba, la función por secciones abajo (`TalkTimeline`) | `RehearsalReference` | LBK-019 |
+| Resumen | list | el guion con sus marcas (`HeatScript`) y los momentos críticos | `DashboardReference` (momentos) | LBK-021 |
+| Tu progreso | dashboard | tu función oración por oración (`Ribbon`), mosaicos de duración, ritmo y trabas, y los momentos críticos con su acción | `DashboardReference` | LBK-032 |
+| Práctica | flow | «Solo mis trabas»: cada momento crítico con «Ensayar este momento» | `DashboardReference` | LBK-024 |
 
 ## Componentes (`App/DesignSystem/`)
 - `Theme`: tokens; se pasa por el entorno (`\.theme`). Ninguna vista escribe un color a mano.
-- `WindView` (viento con `intensity` 0–1), `SkyBackground`. Piezas de los conceptos (en `DesignLockScreens.swift` hasta elegir): `ForecastStrip`, `GustStreaks`, `TicketShape`, `TalkTimeline`, `Ribbon`, `AirOrb`, `PathMap`.
-- `LabkiaCard`, `CueBubble`, `CueLadder`, `PrimaryButton`, `QuietButton`, `ReadinessRing`, `HeatScript`, `HeatLegend`.
-- Ícono: `WindGlyph`, dibujado a mano (la licencia de SF Symbols no permite usarlos en íconos de app).
+- `Components.swift`: `LabkiaCard`, `CueBubble`, `CueLadder`, `PrimaryButton`, `QuietButton`, `HeatScript`, `HeatLegend`.
+- `WindView`: viento con `intensity` 0–1 (nivel de voz), quieto con Reduce Motion.
+- `ReferenceScreens.swift`: `HomeReference`, `RehearsalReference`, `DashboardReference`, `TicketShape`, `TalkTimeline`, `Ribbon`. Se borra cuando LBK-018, LBK-019 y LBK-032 tengan sus pantallas reales; `TicketShape`, `TalkTimeline` y `Ribbon` se mudan a `Components.swift` en la primera tarea que los use.
+
+## Ícono
+`App/Assets.xcassets/AppIcon.appiconset/AppIcon.png` (1024 × 1024, opaco). Se regenera con `swift docs/design-lock/make-icon.swift`. Sin SF Symbols: su licencia no permite usarlos en íconos de app.
 
 ## Capturas
-`bash docs/design-lock/shoot.sh` regenera las capturas en el simulador del agente: 3 conceptos × inicio, ensayo y tablero × claro y oscuro. Las rondas anteriores están en `docs/design-lock/screens/ronda-1/` a `ronda-3/`.
+`bash docs/design-lock/shoot.sh` regenera las capturas de referencia en el simulador del agente.
