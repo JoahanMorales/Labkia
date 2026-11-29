@@ -35,8 +35,7 @@ struct WindView: View {
     }
 }
 
-/// El cielo de Aire: degradado con nubes difusas que pasan despacio (quietas con Reduce Motion). En Amanecer la parte
-/// baja se entibia y un sol difuso asoma por el horizonte.
+/// El cielo de Aire: degradado con nubes difusas que pasan despacio (quietas con Reduce Motion).
 struct SkyBackground: View {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -48,10 +47,6 @@ struct SkyBackground: View {
                 let w = proxy.size.width, h = proxy.size.height
                 ZStack {
                     LinearGradient(colors: [theme.sky, theme.background, theme.horizon], startPoint: .top, endPoint: .bottom)
-                    if theme.variant == .amanecer {
-                        Circle().fill(theme.sun.opacity(0.7)).frame(width: w * 1.1).blur(radius: 80)
-                            .offset(y: h * 0.55)
-                    }
                     ForEach(0..<3, id: \.self) { i in
                         let drift = sin(time / 9 + Double(i) * 2) * 40
                         Ellipse()

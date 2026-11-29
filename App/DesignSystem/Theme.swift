@@ -1,23 +1,22 @@
 import SwiftUI
 import UIKit
 
-/// Dirección elegida: **Brisa** (ronda 1), variante **Aire** (ronda 2): cielo en degradado y cristal (Liquid Glass).
-/// La ronda 3 prueba tres variaciones de Aire; Joahan y Cristopher eligen una viendo docs/design-lock/ y luego se
-/// borran las otras dos y `Theme.current` queda fijo.
-enum AireVariant: String, CaseIterable, Identifiable, Sendable {
-    /// Cielo de amanecer: del azul pastel a un durazno muy suave. El progreso es un sol que sale.
-    case amanecer
-    /// Teleprompter con profundidad: la oración actual nítida, la anterior y la siguiente desenfocadas.
-    case foco
-    /// Nubes de cristal: la pista llega en una nube que señala dónde retomar.
-    case nube
+/// Ronda 4 del design lock: tres conceptos de experiencia (no solo de color) sobre la paleta de Brisa. Joahan y
+/// Cristopher eligen uno viendo docs/design-lock/; luego se borran los otros dos y `Theme.current` queda fijo.
+enum DesignConcept: String, CaseIterable, Identifiable, Sendable {
+    /// El clima de tu discurso: cada sección tiene su pronóstico; cuando te trabas llega una ráfaga con la pista.
+    case clima
+    /// Escenario: el teléfono es un monitor de confianza de teatro; el ensayo general mide duración y ritmo.
+    case escenario
+    /// Respira: una esfera de aire escucha; ensayas de memoria y la pista sale de ella. Tu guion es un recorrido.
+    case respira
     var id: String { rawValue }
 }
 
 /// Tokens de Brisa. Ninguna vista escribe un color a mano: todo sale de aquí (docs/ios/GUIDE.md §3).
 /// El azul pastel va en superficies; el texto usa azul profundo con contraste AA (≥ 4.5:1) en claro y oscuro.
 struct Theme: Sendable {
-    let variant: AireVariant
+    let variant: DesignConcept
 
     let background = Color.dynamic(light: 0xEAF3FB, dark: 0x0E1A2B)
     let sky = Color.dynamic(light: 0xCFE4F7, dark: 0x16304F)         // parte alta del cielo
@@ -39,25 +38,25 @@ struct Theme: Sendable {
     let heatStuck = Color.dynamic(light: 0xF8D3CA, dark: 0x5A2C35)
     let heatStuckInk = Color.dynamic(light: 0x8A2A1C, dark: 0xFFD9D2)
 
-    static func make(_ variant: AireVariant) -> Theme { Theme(variant: variant) }
+    static func make(_ variant: DesignConcept) -> Theme { Theme(variant: variant) }
 
     /// La variante en uso. Hasta la elección se puede cambiar con el argumento de arranque `-designVariant`.
     static var current: Theme {
-        let name = UserDefaults.standard.string(forKey: "designVariant") ?? AireVariant.amanecer.rawValue
-        return make(AireVariant(rawValue: name) ?? .amanecer)
+        let name = UserDefaults.standard.string(forKey: "designVariant") ?? DesignConcept.clima.rawValue
+        return make(DesignConcept(rawValue: name) ?? .clima)
     }
 
     var cornerRadius: CGFloat { 24 }
 
     /// La parte baja del cielo.
-    var horizon: Color { variant == .amanecer ? dawn : background }
+    var horizon: Color { background }
 
     func title(_ style: Font.TextStyle = .largeTitle) -> Font { .system(style, design: .rounded, weight: .semibold) }
     func body(_ style: Font.TextStyle = .body) -> Font { .system(style, design: .rounded) }
 }
 
 private struct ThemeKey: EnvironmentKey {
-    static let defaultValue = Theme.make(.amanecer)
+    static let defaultValue = Theme.make(.clima)
 }
 
 extension EnvironmentValues {
