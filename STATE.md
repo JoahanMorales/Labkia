@@ -1,8 +1,8 @@
 # STATE
 
 Phase: execution
-Updated: 1795992875
-AVAILABLE: LBK-024 LBK-027 LBK-028 LBK-032 LBK-035 LBK-036 LBK-039 
+Updated: 1795992893
+AVAILABLE: LBK-024 LBK-027 LBK-028 LBK-032 LBK-035 LBK-036 LBK-039 LBK-050 
 CLAIMED: LBK-020 
 BLOCKED: LBK-021 
 REVIEW: -
@@ -10,16 +10,16 @@ INTEGRATED: (40; last 12) ... LBK-037 LBK-038 LBK-040 LBK-041 LBK-042 LBK-043 LB
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
-LBK-020 | CLAIMED | joahan-1 | until 1795995565
+LBK-020 | CLAIMED | joahan-1 | until 1795995593
 LBK-021 | BLOCKED | cristopher-3 | until 1795993739
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1795990608 | LBK-021 | Etiqueta con SessionRecorder(store:clock:session:).label sin start(); solo cuenta la respuesta .usuario | Why: start() reabriría la sesión cerrada; la im
 - 1795990749 | LBK-038 | Record con forma Codable sintetizada congelada; empate se queda lo local | Why: LBK-039 reutiliza RecordMerger
 - 1795990828 | LBK-038 | evidencia parcial honesta | Why: Mac sin Xcode
 - 1795991024 | LBK-049 | follow-up of LBK-018 by joahan-1: Botón Ensayar en el guion y en el boleto abre el ensayo (LBK-019) | Why: same Paths, no scope change
 - 1795992875 | LBK-050 | follow-up of LBK-015 by joahan-1: Bug: la app se cae al sonar la primera pista (búfer mono en reproductor estéreo) | Why: same Paths, no scope change
+- 1795992893 | LBK-020 | misma escena que RehearsalView con piezas compartidas; no guarda sesión | Why: acceptance LBK-020
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
