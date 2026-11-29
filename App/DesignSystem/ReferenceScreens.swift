@@ -237,7 +237,7 @@ struct TalkTimeline: View {
 
 // MARK: - Tablero
 
-/// Tablero: tu función oración por oración, duración, ritmo y los momentos críticos con su acción.
+/// Tablero: el último ensayo oración por oración, sus números y dónde te trabaste.
 struct DashboardReference: View {
     @Environment(\.theme) private var theme
 
@@ -245,11 +245,11 @@ struct DashboardReference: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Ensayo general").font(theme.title()).foregroundStyle(theme.ink)
-                    Text("Ensayo 6 · hoy · Pitch de Labkia").font(theme.body(.subheadline)).foregroundStyle(theme.inkSoft)
+                    Text("Último ensayo").font(theme.title()).foregroundStyle(theme.ink)
+                    Text("Hoy · Pitch de Labkia · ensayo 6").font(theme.body(.subheadline)).foregroundStyle(theme.inkSoft)
                 }
                 LabkiaCard {
-                    Text("Tu función, oración por oración").font(theme.title(.headline)).foregroundStyle(theme.ink)
+                    Text("Por oración").font(theme.title(.headline)).foregroundStyle(theme.ink)
                     Ribbon()
                     HStack(spacing: 14) {
                         legend(theme.heatFluent, "Fluida"); legend(theme.heatAlmost, "Dudaste"); legend(theme.heatStuckInk, "Te trabaste")
@@ -257,14 +257,15 @@ struct DashboardReference: View {
                 }
                 HStack(spacing: 10) {
                     tile("2:41", "duración", "meta 3:00")
-                    tile("128", "pal/min", "ritmo ideal")
-                    tile("2", "trabas", "antes 9")
+                    tile("128", "palabras/min", "promedio")
+                    tile("2", "trabas", "eran 9")
                 }
-                Text("Momentos críticos").font(theme.title(.title3)).foregroundStyle(theme.ink).padding(.top, 4)
+                .fixedSize(horizontal: false, vertical: true)
+                Text("Dónde te trabaste").font(theme.title(.title3)).foregroundStyle(theme.ink).padding(.top, 4)
                 moment(1, "Cómo funciona · oración 7", "…Labkia te sopla", "al oído", "las dos palabras…",
                        "4 veces · necesitaste la pista media")
-                moment(2, "Entrada a Precios · oración 15", "", "Puedes ensayar", "tu primer guion…",
-                       "3 veces · siempre al cambiar de sección")
+                moment(2, "Precios · oración 15", "", "Puedes ensayar", "tu primer guion…",
+                       "3 veces · al empezar la sección")
             }
             .padding(.horizontal, 20).padding(.vertical, 8)
         }
@@ -281,27 +282,29 @@ struct DashboardReference: View {
     private func tile(_ value: String, _ label: String, _ note: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value).font(theme.title(.title).monospacedDigit()).foregroundStyle(theme.ink)
-            Text(label).font(theme.body(.caption).weight(.semibold)).foregroundStyle(theme.ink)
+            Text(label).font(theme.body(.caption)).foregroundStyle(theme.inkSoft)
             Text(note).font(theme.body(.caption2)).foregroundStyle(theme.inkSoft)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14).background(theme.surface, in: .rect(cornerRadius: 18))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(14).background(theme.surface, in: .rect(cornerRadius: 16))
         .accessibilityElement(children: .combine)
     }
 
     private func moment(_ n: Int, _ place: String, _ before: String, _ words: String, _ after: String,
                         _ detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 Text("\(n)").font(theme.body(.footnote).weight(.bold)).foregroundStyle(theme.surface)
-                    .frame(width: 24, height: 24).background(Circle().fill(theme.heatStuckInk))
-                Text(place).font(theme.body(.subheadline).weight(.semibold)).foregroundStyle(theme.inkSoft)
+                    .frame(width: 22, height: 22).background(Circle().fill(theme.heatStuckInk))
+                Text(place).font(theme.body(.subheadline)).foregroundStyle(theme.inkSoft)
             }
             Text("\(Text(before.isEmpty ? "" : before + " ").foregroundStyle(theme.inkSoft))\(Text(words).foregroundStyle(theme.heatStuckInk).bold()) \(Text(after).foregroundStyle(theme.inkSoft))")
                 .font(theme.title(.title3).weight(.medium))
             Text(detail).font(theme.body(.footnote)).foregroundStyle(theme.inkSoft)
-            Label("Ensayar este momento", systemImage: "play.fill").font(theme.body(.subheadline).weight(.semibold))
-                .foregroundStyle(theme.cue)
+            Button("Practicar") {}.font(theme.body(.subheadline).weight(.semibold)).foregroundStyle(theme.cue)
+                .padding(.horizontal, 16).padding(.vertical, 8)
+                .background(theme.cueGlow, in: .capsule)
+                .padding(.top, 2)
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -309,7 +312,7 @@ struct DashboardReference: View {
     }
 }
 
-/// La función como una cinta: una barra por oración (alto = fluidez), numeradas donde te trabaste.
+/// El ensayo como una cinta: una barra por oración (alto = fluidez), numeradas donde te trabaste.
 struct Ribbon: View {
     @Environment(\.theme) private var theme
 
@@ -346,6 +349,6 @@ struct Ribbon: View {
             .frame(height: 16)
         }
         .accessibilityElement()
-        .accessibilityLabel("Te trabaste en la oración 7 y al entrar a Precios")
+        .accessibilityLabel("Te trabaste en la oración 7 y al empezar Precios")
     }
 }

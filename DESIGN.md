@@ -12,6 +12,13 @@ Pantallas de referencia (copiar de aquí): `App/DesignSystem/ReferenceScreens.sw
 5. **Cada tablero termina en una acción** («Ensayar este momento», calentamiento).
 6. **Tres formas de ensayar:** general (todo), por secciones, y solo tus trabas.
 
+## El tablero, sin relleno de IA
+Joahan: el tablero es donde más se notaba el relleno de IA. En el tablero (y en Resumen y Práctica, que lo copian):
+- Rótulos en tipo normal, nada de MAYÚSCULAS con espaciado; títulos llanos («Último ensayo», «Por oración», «Dónde te trabaste»).
+- Sin íconos de adorno ni metáforas de teatro; la acción es un botón «Practicar».
+- Solo números que salen de los datos (nada de «ritmo ideal»).
+- Todo en la familia de azules: nada de rojo, rosa ni amarillo.
+
 ## Tokens (`App/DesignSystem/Theme.swift`)
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
@@ -43,7 +50,7 @@ Tipografía: SF Pro Rounded; títulos semibold; números con `monospacedDigit()`
 | Inicio / Guiones | flow | el boleto de tu próxima función: cuenta regresiva, duración, ritmo, preparación; debajo «Ensayo general» y las otras dos formas | `HomeReference` | LBK-018 |
 | Ensayo | detail (escena) | la pista enorme centrada sobre la oración; cronómetro contra meta arriba, la función por secciones abajo (`TalkTimeline`) | `RehearsalReference` | LBK-019 |
 | Resumen | list | el guion con sus marcas (`HeatScript`) y los momentos críticos | `DashboardReference` (momentos) | LBK-021 |
-| Tu progreso | dashboard | tu función oración por oración (`Ribbon`), mosaicos de duración, ritmo y trabas, y los momentos críticos con su acción | `DashboardReference` | LBK-032 |
+| Tu progreso | dashboard | «Último ensayo»: por oración (`Ribbon`), mosaicos de duración, palabras por minuto y trabas, y «Dónde te trabaste» con «Practicar». Sin adornos (ver abajo) | `DashboardReference` | LBK-032 |
 | Práctica | flow | «Solo mis trabas»: cada momento crítico con «Ensayar este momento» | `DashboardReference` | LBK-024 |
 
 ## Componentes (`App/DesignSystem/`)
