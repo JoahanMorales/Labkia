@@ -1,0 +1,104 @@
+import Foundation
+
+/// Todos los números del detector, la escalera, la capa 2 y el diario, en un solo lugar (IDEA §5).
+/// Son puntos de partida **[Por validar]**: ningún cambio entra sin correr `labkia-eval`. Cada sesión
+/// guarda una copia completa en su `SessionContext`, así siempre se sabe con qué números se decidió.
+public struct DetectorConfig: Codable, Sendable, Equatable {
+    public var version = "v0"
+
+    // Audio y pausas (IDEA §5.1)
+    public var frameSeconds = 0.02
+    public var calibrationSeconds = 2.0
+    /// Silencio = RMS por debajo de `ruido × silenceFactor`.
+    public var silenceFactor = 2.5
+    /// Un silencio cuenta como pausa (para la mediana) desde esta duración; los huecos entre palabras no.
+    public var minPauseSeconds = 0.15
+
+    // Capa 1, regla de silencio (IDEA §5.3)
+    public var midSentenceFloorSeconds = 0.9
+    public var medianPauseFactor = 2.5
+    public var naturalPauseThresholdSeconds = 1.4
+    public var sentenceEndThresholdSeconds = 2.0
+
+    // Capa 1, regla de atasco
+    public var stallSeconds = 3.0
+
+    // Escalera (IDEA §5.2)
+    public var escalationDelaySeconds = 1.5
+    public var shortCueWords = 2
+    public var shortCueWordsAtSentenceStart = 3
+    public var mediumCueWords = 5
+
+    // Capa 2 (IDEA §5.3)
+    public var priorMaxReduction = 0.4
+    public var priorFloorSeconds = 0.6
+    public var priorDecay = 0.5
+
+    // Motor y etiquetas
+    public var implicitUnneededSeconds = 0.3
+    public var maxRecognitionWaitSeconds = 1.5
+    public var echoTailSeconds = 0.2
+    public var candidateMinSilenceSeconds = 0.5
+
+    // Alineador (IDEA §5.1)
+    public var alignerRecentWordsMin = 4
+    public var alignerRecentWordsMax = 6
+    public var alignerLookaheadWords = 30
+    public var alignerMaxJumpSentences = 2
+
+    // Diario (`docs/data/DATA.md` §1.4)
+    public var journalChunkSeconds = 2.0
+
+    public init() {}
+
+    /// Los valores de partida de IDEA §5.
+    public static let v0 = DetectorConfig()
+}
+
+extension DetectorConfig {
+    enum CodingKeys: String, CodingKey {
+        case version, frameSeconds, calibrationSeconds, silenceFactor, minPauseSeconds
+        case midSentenceFloorSeconds, medianPauseFactor, naturalPauseThresholdSeconds, sentenceEndThresholdSeconds
+        case stallSeconds, escalationDelaySeconds, shortCueWords, shortCueWordsAtSentenceStart, mediumCueWords
+        case priorMaxReduction, priorFloorSeconds, priorDecay
+        case implicitUnneededSeconds, maxRecognitionWaitSeconds, echoTailSeconds, candidateMinSilenceSeconds
+        case alignerRecentWordsMin, alignerRecentWordsMax, alignerLookaheadWords, alignerMaxJumpSentences
+        case journalChunkSeconds
+    }
+
+    /// Tolerante a versiones: un campo que falta (configuración guardada antes de que existiera) toma su
+    /// valor por defecto, así una sesión vieja nunca deja de leerse (`docs/data/DATA.md` §1.7).
+    public init(from decoder: Decoder) throws {
+        self.init()
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func read<T: Decodable>(_ key: CodingKeys, _ value: inout T) throws {
+            if let decoded = try c.decodeIfPresent(T.self, forKey: key) { value = decoded }
+        }
+        try read(.version, &version)
+        try read(.frameSeconds, &frameSeconds)
+        try read(.calibrationSeconds, &calibrationSeconds)
+        try read(.silenceFactor, &silenceFactor)
+        try read(.minPauseSeconds, &minPauseSeconds)
+        try read(.midSentenceFloorSeconds, &midSentenceFloorSeconds)
+        try read(.medianPauseFactor, &medianPauseFactor)
+        try read(.naturalPauseThresholdSeconds, &naturalPauseThresholdSeconds)
+        try read(.sentenceEndThresholdSeconds, &sentenceEndThresholdSeconds)
+        try read(.stallSeconds, &stallSeconds)
+        try read(.escalationDelaySeconds, &escalationDelaySeconds)
+        try read(.shortCueWords, &shortCueWords)
+        try read(.shortCueWordsAtSentenceStart, &shortCueWordsAtSentenceStart)
+        try read(.mediumCueWords, &mediumCueWords)
+        try read(.priorMaxReduction, &priorMaxReduction)
+        try read(.priorFloorSeconds, &priorFloorSeconds)
+        try read(.priorDecay, &priorDecay)
+        try read(.implicitUnneededSeconds, &implicitUnneededSeconds)
+        try read(.maxRecognitionWaitSeconds, &maxRecognitionWaitSeconds)
+        try read(.echoTailSeconds, &echoTailSeconds)
+        try read(.candidateMinSilenceSeconds, &candidateMinSilenceSeconds)
+        try read(.alignerRecentWordsMin, &alignerRecentWordsMin)
+        try read(.alignerRecentWordsMax, &alignerRecentWordsMax)
+        try read(.alignerLookaheadWords, &alignerLookaheadWords)
+        try read(.alignerMaxJumpSentences, &alignerMaxJumpSentences)
+        try read(.journalChunkSeconds, &journalChunkSeconds)
+    }
+}
