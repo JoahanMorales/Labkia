@@ -18,9 +18,11 @@ public struct PauseState: Sendable, Equatable {
 
 /// Mide el silencio en el audio, no en el texto, porque el reconocimiento llega tarde (IDEA §5.1).
 ///
-/// - Calibra el ruido de fondo con la mediana del RMS de los primeros `calibrationSeconds`.
+/// - Calibra el ruido de fondo con el percentil 20 del RMS de los primeros `calibrationSeconds`: aguanta que el
+///   usuario empiece a hablar antes de tiempo (hasta 80 % de voz en la ventana).
 /// - Silencio = RMS por debajo de `ruido × silenceFactor`.
-/// - El ruido se re-estima despacio en cada bloque de silencio. Si el ruido sube de golpe (la calle), al principio
+/// - El ruido se re-estima despacio solo con bloques cercanos al ruido actual (baja libre, sube poco), así la voz
+///   suave nunca lo arrastra hacia arriba (revisión de LBK-006). Si el ruido sube de golpe (la calle), al principio
 ///   parece voz; cuando un nivel se mantiene estable (la voz fluctúa, el ruido no) durante `stationarySeconds`,
 ///   se toma como el nuevo ruido, con un tope de `maxNoiseRise` veces el ruido calibrado para que un "eeeeh"
 ///   sostenido nunca se confunda con ruido (de eso se encarga la regla de atasco).
@@ -32,8 +34,11 @@ public struct PauseDetector: Sendable {
         public var noiseAdaptAlpha = 0.02
         public var stationaryWindowFrames = 50
         public var stationaryMaxVariation = 0.15
-        public var stationarySeconds = 2.0
+        public var stationarySeconds = 3.0
         public var maxNoiseRise = 5.0
+        /// Solo los bloques por debajo de `ruido × adaptCeiling` ajustan el ruido en los silencios.
+        public var adaptCeiling = 1.2
+        public var calibrationPercentile = 0.2
         public init() {}
     }
 
@@ -67,7 +72,7 @@ public struct PauseDetector: Sendable {
         guard let currentNoise = noise else {
             calibrationLevels.append(frame.rms)
             if frameEnd - start >= config.calibrationSeconds - 1e-9 {
-                let floor = Self.median(calibrationLevels) ?? frame.rms
+                let floor = Self.percentile(calibrationLevels, tuning.calibrationPercentile) ?? frame.rms
                 calibratedNoise = floor
                 noise = floor
                 state.isCalibrated = true
@@ -96,7 +101,7 @@ public struct PauseDetector: Sendable {
             }
             state.isSilent = true
             state.silenceDuration = frameEnd - (state.silenceStart ?? frame.t)
-            if let n = noise { noise = n + tuning.noiseAdaptAlpha * (frame.rms - n) }
+            if let n = noise, frame.rms < n * tuning.adaptCeiling { noise = n + tuning.noiseAdaptAlpha * (frame.rms - n) }
         } else {
             if state.isSilent, heardVoice, let silenceStart = state.silenceStart {
                 let pause = frame.t - silenceStart
@@ -132,6 +137,12 @@ public struct PauseDetector: Sendable {
         stationaryStart = since
         guard frameEnd - since >= tuning.stationarySeconds - 1e-9 else { return nil }
         return Self.median(levels)
+    }
+
+    static func percentile(_ values: [Double], _ p: Double) -> Double? {
+        guard !values.isEmpty else { return nil }
+        let sorted = values.sorted()
+        return sorted[min(sorted.count - 1, max(0, Int((Double(sorted.count - 1) * p).rounded())))]
     }
 
     static func median(_ values: [Double]) -> Double? {
