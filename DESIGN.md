@@ -1,9 +1,8 @@
 # Diseño de Labkia
 
-> **Elegido hasta ahora:** Brisa (ronda 1) → variante **Aire** e ícono **B** (ronda 2). En la ronda 3 Joahan y
-> Cristopher eligen una variación de Aire (Amanecer, Foco o Nube) y una versión del ícono (B1–B4) viendo
-> `docs/design-lock/index.html`. Después se borran las otras dos de `App/DesignSystem/`, `Theme.current` queda fijo y
-> el ícono va a `App/Assets.xcassets/`.
+> **Ronda 4 (en elección):** tres conceptos de experiencia sobre la paleta de Brisa (Clima, Escenario, Respira),
+> cada uno con inicio, ensayo y tablero, en `docs/design-lock/index.html`. Ícono: B (ronda 2), versión por elegir.
+> Las rondas 1–3 (Brisa → Aire → variaciones de Aire) no convencieron y quedan en `docs/design-lock/screens/ronda-N/`.
 
 Punto de partida (IDEA §0): **azul pastel** y el motivo del **viento**, porque la app *te sopla* lo que sigue. Referencias de producto: Granola y Wispr Flow (sobrias, cálidas, poca interfaz). Reglas en `docs/ios/GUIDE.md` §3.
 
@@ -25,15 +24,21 @@ Punto de partida (IDEA §0): **azul pastel** y el motivo del **viento**, porque 
 
 Tipografía: SF Pro Rounded (títulos semibold). El mapa de calor no depende solo del color: dominada sin marca, casi subrayado con puntos, se traba resaltado y en negrita, con leyenda. El viento va siempre en su propio espacio (nunca bajo texto), reacciona al nivel de voz y se queda quieto con Reduce Motion.
 
-## Variaciones de Aire (ronda 3)
-Todas: cielo en degradado con nubes difusas (`SkyBackground`) y superficies de cristal (`glassEffect`, iOS 26).
-| | Amanecer | Foco | Nube |
+## Principios de UX (valen para cualquier concepto)
+1. **El ensayo se usa con el teléfono en la mesa.** La pista es lo más grande de la pantalla (≥ 56 pt) y es lo único que cambia al trabarte; se lee a un metro.
+2. **Con guion o de memoria.** El usuario elige si ve el guion; de memoria es el modo que más entrena.
+3. **Al trabarte, contexto y pista:** dónde ibas («…Labkia te sopla») y lo que sigue, con su escalón (corta → media → larga).
+4. **Cada tablero termina en una acción** (calentamiento de la sección o del momento más débil).
+5. **Lo importante para el día de la presentación:** cuenta regresiva, duración contra meta, ritmo y en qué sección te trabas.
+
+## Conceptos de la ronda 4
+| | Clima | Escenario | Respira |
 |---|---|---|---|
-| Cielo | azul pastel que baja a durazno (`dawn`, `sun`) | azul | azul con nubes de cristal (`DriftingClouds`) |
-| La oración | lo dicho en tinta, la pista resaltada en la oración, lo que sigue atenuado | igual, dentro de una lente de cristal; anterior y siguiente desenfocadas | igual que Amanecer |
-| La pista | resaltada + línea «Te soplé…» con la escalera | resaltada + `CueBubble` con la escalera | resaltada + `CloudCue` (una nube) |
-| Controles | barra de cristal: pausa, viento de tu voz, terminar | pausa, terminar con anillo de viento (`WindRing`), ver guion | Pausa y Terminar (`QuietButton`) |
-| Héroe del tablero | `SunriseGauge`: la preparación es un sol que sale | «Practica «al oído»» con el calentamiento; cifras en mosaicos | la preparación en una nube grande |
+| Metáfora | el clima de tu discurso | monitor de confianza de teatro | una esfera de aire que te escucha |
+| Inicio | pronóstico de la presentación y por sección | boleto con cuenta regresiva, duración, ritmo | esfera, una frase de qué hacer hoy, un botón |
+| Ensayo | ráfaga: pista de 64 pt con estelas; con guion o de memoria | siempre oscuro con foco; pista centrada; cronómetro y función completa | de memoria; esfera reacciona a la voz; «ibas en…» + pista |
+| Tablero | pronóstico por sección, ráfagas, últimos ensayos | cinta oración por oración, duración/ritmo/trabas, momentos críticos | recorrido con nudos, consejo del día, tendencia |
+| Superficies | cristal sobre cielo | tarjetas sólidas sobre papel | cristal sobre calma |
 
 ## Recetas por pantalla
 | Pantalla | Recipe | Hero | Tarea |
@@ -46,9 +51,9 @@ Todas: cielo en degradado con nubes difusas (`SkyBackground`) y superficies de c
 
 ## Componentes (`App/DesignSystem/`)
 - `Theme`: tokens; se pasa por el entorno (`\.theme`). Ninguna vista escribe un color a mano.
-- `WindView` (viento con `intensity` 0–1), `SkyBackground`, `SunriseGauge`, `WindRing`, `CloudShape`, `DriftingClouds`, `CloudCue`.
+- `WindView` (viento con `intensity` 0–1), `SkyBackground`. Piezas de los conceptos (en `DesignLockScreens.swift` hasta elegir): `ForecastStrip`, `GustStreaks`, `TicketShape`, `TalkTimeline`, `Ribbon`, `AirOrb`, `PathMap`.
 - `LabkiaCard`, `CueBubble`, `CueLadder`, `PrimaryButton`, `QuietButton`, `ReadinessRing`, `HeatScript`, `HeatLegend`.
 - Ícono: `WindGlyph`, dibujado a mano (la licencia de SF Symbols no permite usarlos en íconos de app).
 
 ## Capturas
-`bash docs/design-lock/shoot.sh` regenera las capturas en el simulador del agente: 3 variaciones × ensayo y tablero × claro y oscuro, más `icons.png`. Las rondas anteriores están en `docs/design-lock/screens/ronda-1/` y `ronda-2/`.
+`bash docs/design-lock/shoot.sh` regenera las capturas en el simulador del agente: 3 conceptos × inicio, ensayo y tablero × claro y oscuro. Las rondas anteriores están en `docs/design-lock/screens/ronda-1/` a `ronda-3/`.

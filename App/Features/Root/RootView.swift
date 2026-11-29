@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Navegación de Labkia: Guiones, Progreso y Ajustes (las pantallas reales llegan con LBK-018, LBK-032 y LBK-028).
-/// Con los argumentos de arranque `-designLock rehearsal|dashboard|icons` y `-designVariant amanecer|foco|nube`
+/// Con los argumentos de arranque `-designLock home|rehearsal|dashboard` y `-designVariant clima|escenario|respira`
 /// muestra una pantalla de muestra para las capturas del design lock (docs/design-lock/shoot.sh).
 struct RootView: View {
     private let theme = Theme.current
@@ -10,9 +10,9 @@ struct RootView: View {
     var body: some View {
         Group {
             switch designLockScreen {
+            case "home": HomeMock()
             case "rehearsal": RehearsalMock()
             case "dashboard": DashboardMock()
-            case "icons": IconsMock()
             default: tabs
             }
         }
@@ -35,7 +35,6 @@ struct RootView: View {
     }
 }
 
-#Preview("Ensayo · Amanecer") { RehearsalMock().environment(\.theme, .make(.amanecer)) }
-#Preview("Ensayo · Foco") { RehearsalMock().environment(\.theme, .make(.foco)) }
-#Preview("Ensayo · Nube") { RehearsalMock().environment(\.theme, .make(.nube)) }
-#Preview("Tu progreso · Amanecer") { DashboardMock().environment(\.theme, .make(.amanecer)) }
+#Preview("Inicio · Clima") { HomeMock().environment(\.theme, .make(.clima)) }
+#Preview("Ensayo · Escenario") { RehearsalMock().environment(\.theme, .make(.escenario)) }
+#Preview("Tu progreso · Respira") { DashboardMock().environment(\.theme, .make(.respira)) }
