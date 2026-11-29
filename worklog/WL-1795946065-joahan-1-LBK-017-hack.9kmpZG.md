@@ -11,3 +11,4 @@
 ## History
 - 1795946065 | CLAIMED | joahan-1 | claim; next: leer IDEA §0 y `docs/ios/GUIDE.md` §3, y abrir granola.ai y wisprflow.ai antes de proponer las tres direcciones.; lessons shown #1 | Harness: unknown | Model: unknown
 - 1795946485 | BLOCKED | joahan-1 | Tres direcciones listas (Brisa, Cielo, Papel) con 12 capturas en docs/design-lock/ (abrir index.html). Falta la elección humana; con ella fijo tokens, ícono y abro el PR. | Harness: unknown | Model: unknown
+- 1795946512 | AVAILABLE | joahan-1 | release; claim released by joahan-1; reason: -; summary kept | Harness: unknown | Model: unknown
