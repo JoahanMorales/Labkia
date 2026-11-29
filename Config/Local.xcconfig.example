@@ -1,0 +1,13 @@
+// Copia este archivo a Config/Local.xcconfig (está en .gitignore) y pon tu equipo de firma.
+// Lo encuentras en Xcode → Settings → Accounts, o en developer.apple.com/account → Membership.
+
+// Cristopher (titular de la membresía de pago): su Team ID, sin sufijo y con iCloud.
+// DEVELOPMENT_TEAM = ABCDE12345
+// LABKIA_BUNDLE_SUFFIX =
+// LABKIA_ENTITLEMENTS = App/Labkia.entitlements
+
+// Joahan con equipo personal gratuito (si la membresía de Cristopher es Individual):
+// otro bundle id para no chocar con el de pago, y sin iCloud.
+// DEVELOPMENT_TEAM = FGHIJ67890
+// LABKIA_BUNDLE_SUFFIX = .joahan
+// LABKIA_ENTITLEMENTS = App/Labkia-Dev.entitlements

@@ -1,0 +1,84 @@
+# Proyecto de Xcode generado con XcodeGen (decisión autorizada en LBK-041). El .xcodeproj no se sube:
+# `xcodegen generate` lo crea. Toda la carpeta App/ son fuentes: una carpeta nueva no requiere editar este archivo
+# (docs/infra/INFRA.md §2.7).
+name: Labkia
+options:
+  bundleIdPrefix: com.labkia
+  deploymentTarget:
+    iOS: "26.0"
+  developmentLanguage: es-MX
+  createIntermediateGroups: true
+  xcodeVersion: "27.2"
+  generateEmptyDirectories: false
+configFiles:
+  Debug: Config/Shared.xcconfig
+  Release: Config/Shared.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_USER_SCRIPT_SANDBOXING: "YES"
+    DEAD_CODE_STRIPPING: "YES"
+packages:
+  LabkiaCore:
+    path: Packages/LabkiaCore
+targets:
+  Labkia:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      # El modo demostración lee estos archivos del bundle (LBK-020).
+      - path: Fixtures/scripts
+        buildPhase: resources
+      - path: Fixtures/timelines
+        includes: ["*.json"]
+        buildPhase: resources
+    dependencies:
+      - package: LabkiaCore
+    settings:
+      base:
+        PRODUCT_NAME: Labkia
+        PRODUCT_BUNDLE_IDENTIFIER: com.labkia.app$(LABKIA_BUNDLE_SUFFIX)
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: $(LABKIA_ENTITLEMENTS)
+        CODE_SIGN_STYLE: Automatic
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: "YES"
+        LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
+        SWIFT_EMIT_LOC_STRINGS: "YES"
+      configs:
+        Debug:
+          # LABKIA_LAB: modo laboratorio, solo en builds de desarrollo (LBK-040).
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG LABKIA_LAB
+        Release:
+          SWIFT_TREAT_WARNINGS_AS_ERRORS: "YES"
+          GCC_TREAT_WARNINGS_AS_ERRORS: "YES"
+  AppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: AppTests
+    dependencies:
+      - target: Labkia
+      - package: LabkiaCore
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: "YES"
+        PRODUCT_BUNDLE_IDENTIFIER: com.labkia.app.tests$(LABKIA_BUNDLE_SUFFIX)
+schemes:
+  Labkia:
+    build:
+      targets:
+        Labkia: all
+        AppTests: [test]
+    test:
+      config: Debug
+      targets:
+        - AppTests
+    run:
+      config: Debug
+    archive:
+      config: Release
