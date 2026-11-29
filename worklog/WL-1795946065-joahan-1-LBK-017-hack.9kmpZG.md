@@ -1,7 +1,7 @@
 # worklog/WL-1795946065-joahan-1-LBK-017-hack.9kmpZG.md · LBK-017
 
 ## Live summary
-- Done: Verify BUILD SUCCEEDED; test-app APP_TESTS_PASS; Release BUILD SUCCEEDED; design-critic SHIP 23e1813; Joahan eligió Escenario + ícono B1
+- Done: Verify BUILD SUCCEEDED; test-app APP_TESTS_PASS; Release BUILD SUCCEEDED; design-critic SHIP 70bd6be
 - Decision: rondas 1-3 no convencieron; se replantea UX: pista enorme legible a 1 m, con guion/de memoria, tablero termina en acción
 - Why: Joahan: más creativo y mejor UX/UI
 - Failing: containerRelativeFrame en ScrollView dejó la pantalla en blanco (ciclo de layout); se cambió por GeometryReader
@@ -17,3 +17,4 @@
 - 1795982148 | CLAIMED | joahan-1 | checkpoint; next: humanos eligen variación y B1-B4; fijar Theme.current, borrar el resto, AppIcon 1024, PR, done | Harness: unknown | Model: unknown
 - 1795983387 | CLAIMED | joahan-1 | checkpoint; next: humanos eligen concepto (o mezcla) y versión del ícono B | Harness: unknown | Model: unknown
 - 1795984601 | REVIEW | joahan-1 | done; PR https://github.com/JoahanMorales/Labkia/pull/35; evidence: Verify BUILD SUCCEEDED; test-app APP_TESTS_PASS; Release BUILD SUCCEEDED; design-critic SHIP 23e1813; Joahan eligió Escenario + ícono B1; reviewer: - | Harness: unknown | Model: unknown
+- 1795984847 | REVIEW | joahan-1 | done; PR https://github.com/JoahanMorales/Labkia/pull/35; evidence: Verify BUILD SUCCEEDED; test-app APP_TESTS_PASS; Release BUILD SUCCEEDED; design-critic SHIP 70bd6be; reviewer: - | Harness: unknown | Model: unknown
