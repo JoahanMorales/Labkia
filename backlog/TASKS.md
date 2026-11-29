@@ -85,3 +85,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Bug: la app se cae al sonar la primera pista (búfer mono en reproductor estéreo)
 - **Verify:** `xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
+
+## LBK-051 · Bug: salir de la demo mientras se prepara deja sonando el audio (follow-up of LBK-020)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** LBK-020
+- **Follow-up of:** LBK-020
+- **Paths:** App/Features/Demo/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Bug: salir de la demo mientras se prepara deja sonando el audio
+- **Verify:** `xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
