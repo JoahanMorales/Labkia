@@ -22,3 +22,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1795993700 | LBK-051 | follow-up of LBK-020 by joahan-1: Bug: salir de la demo mientras se prepara deja sonando el audio | Why: same Paths, no scope change
 - 1795993926 | LBK-052 | follow-up of LBK-018 by joahan-1: «Ver demostración» en el estado vacío y al negar el micrófono (LBK-020) | Why: same Paths, no scope change
 - 1795993939 | deadline lease/LBK-021/1795993739 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1795994961 | LBK-053 | follow-up of LBK-018 by joahan-1: ScriptsScreen recibe la biblioteca de afuera para compartir el store con Progreso | Why: same Paths, no scope change
