@@ -14,3 +14,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1795988704 | LBK-048 | follow-up of LBK-017 by joahan-1: La pestaña Guiones muestra ScriptsScreen (LBK-018) | Why: same Paths, no scope change
 - 1795988722 | deadline decision/LBK-018-1795985580/1795986480 | BLOCKED_OTHER_TASK | Option: Tocar App/Features/Root/RootView.swift (dueño LBK-017, ya integrada, mismo agente) solo para que la pestaña Guiones muestre ScriptsScreen; Why: Sin esa línea la pantalla de LBK-018 no se ve en la app; abrir un followup de LBK-017 para una línea retrasa sin beneficio; no money, accounts, publishing or scope expansion.
 - 1795990608 | LBK-021 | Etiqueta con SessionRecorder(store:clock:session:).label sin start(); solo cuenta la respuesta .usuario | Why: start() reabriría la sesión cerrada; la implícita no es respuesta
+- 1795990749 | LBK-038 | Record con forma Codable sintetizada congelada; empate se queda lo local | Why: LBK-039 reutiliza RecordMerger
