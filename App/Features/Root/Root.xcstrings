@@ -1,0 +1,28 @@
+{
+  "sourceLanguage" : "es-MX",
+  "strings" : {
+    "root.tagline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te sopla lo que sigue cuando te trabas."
+          }
+        }
+      }
+    },
+    "root.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labkia"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
