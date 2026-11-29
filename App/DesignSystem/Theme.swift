@@ -21,13 +21,18 @@ struct Theme: Sendable {
     let stage = Color.fixed(0x09121F)
     let spot = Color.fixed(0x8CC2F5)          // foco y pista
     let stageInk = Color.fixed(0xF1F6FC)      // lo dicho
-    let stageDim = Color.fixed(0x6F86A3)      // lo que sigue y textos secundarios (≥ 4.5:1)
+    let stageSoft = Color.fixed(0xA3B7CF)     // lo que sigue de la oración, sobre el foco (≥ 4.5:1 sobre el foco)
+    let stageDim = Color.fixed(0x6F86A3)      // textos secundarios fuera del foco (≥ 4.5:1 sobre `stage`)
 
-    /// Mapa de calor. No depende solo del color (daltonismo): «dudaste» va subrayado con puntos o en ámbar con
-    /// leyenda; «te trabaste» va resaltado, en negrita y numerado. Fluida no lleva marca.
-    let heatAlmost = Color.dynamic(light: 0xB7791F, dark: 0xE8B85A)
-    let heatStuck = Color.dynamic(light: 0xF8D3CA, dark: 0x5A2C35)
-    let heatStuckInk = Color.dynamic(light: 0x8A2A1C, dark: 0xFFD9D2)
+    /// Mapa de calor, todo en azules (sin rojo ni amarillo): más intenso = más te costó. No depende solo del color
+    /// (daltonismo): la diferencia es de luminosidad, «te trabaste» va en negrita y numerado, y en el texto
+    /// «dudaste» va subrayado con puntos.
+    /// Las tres barras tienen ≥ 3:1 contra `surface` (gráfico con significado, WCAG 1.4.11).
+    let heatFluent = Color.dynamic(light: 0x6497CE, dark: 0x3F6E9E)     // fluida
+    let heatAlmost = Color.dynamic(light: 0x2F6AAE, dark: 0x6FA8E0)     // dudaste
+    let heatStuck = Color.dynamic(light: 0xD3E7FA, dark: 0x1F4670)      // fondo del resaltado en texto
+    let heatStuckInk = Color.dynamic(light: 0x0F2D52, dark: 0xBFE2FF)   // te trabaste: lo más intenso
+    let shadow = Color.fixed(0x0F2D52).opacity(0.10)                    // sombra del boleto
 
     static let current = Theme()
 

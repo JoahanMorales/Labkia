@@ -53,17 +53,21 @@ struct HomeReference: View {
                 Text("Viernes 4 de diciembre").font(theme.body(.subheadline)).foregroundStyle(theme.inkSoft)
             }
             .padding(22)
-            .frame(height: 230, alignment: .topLeading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(TicketHalf(top: true).fill(theme.surface))
             DashedLine().stroke(theme.line, style: StrokeStyle(lineWidth: 1.5, dash: [5, 6])).frame(height: 1)
                 .padding(.horizontal, 22)
+                .background(theme.surface.padding(.horizontal, 14))
             HStack {
                 stat("2:41", "duración")
                 stat("128", "pal/min")
                 stat("72%", "listo")
             }
             .padding(.horizontal, 22).padding(.vertical, 18)
+            .background(TicketHalf(top: false).fill(theme.surface))
         }
-        .background(TicketShape(notchAt: 230 / 312).fill(theme.surface).shadow(color: .black.opacity(0.08), radius: 16, y: 8))
+        .compositingGroup()
+        .shadow(color: theme.shadow, radius: 16, y: 8)
         .accessibilityElement(children: .combine)
     }
 
@@ -95,26 +99,40 @@ struct HomeReference: View {
     }
 }
 
-/// Boleto: rectángulo con muescas a los lados donde se corta.
-struct TicketShape: Shape {
-    var notchAt: CGFloat = 0.62
+/// Media de un boleto: esquinas redondeadas por fuera y media muesca en cada lado donde se corta.
+struct TicketHalf: Shape {
+    let top: Bool
+    var notch: CGFloat = 14
+    var corner: CGFloat = 22
 
     func path(in rect: CGRect) -> Path {
-        let r: CGFloat = 14, corner: CGFloat = 22, y = rect.minY + rect.height * notchAt
+        let r = notch, c = corner
         var path = Path()
-        path.move(to: CGPoint(x: rect.minX + corner, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX - corner, y: rect.minY))
-        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + corner), control: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: y - r))
-        path.addArc(center: CGPoint(x: rect.maxX, y: y), radius: r, startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: true)
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - corner))
-        path.addQuadCurve(to: CGPoint(x: rect.maxX - corner, y: rect.maxY), control: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX + corner, y: rect.maxY))
-        path.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.maxY - corner), control: CGPoint(x: rect.minX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: y + r))
-        path.addArc(center: CGPoint(x: rect.minX, y: y), radius: r, startAngle: .degrees(90), endAngle: .degrees(-90), clockwise: true)
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + corner))
-        path.addQuadCurve(to: CGPoint(x: rect.minX + corner, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.minY))
+        if top {
+            path.move(to: CGPoint(x: rect.minX + c, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX - c, y: rect.minY))
+            path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + c), control: CGPoint(x: rect.maxX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - r))
+            path.addArc(center: CGPoint(x: rect.maxX, y: rect.maxY), radius: r, startAngle: .degrees(-90),
+                        endAngle: .degrees(-180), clockwise: true)
+            path.addLine(to: CGPoint(x: rect.minX + r, y: rect.maxY))
+            path.addArc(center: CGPoint(x: rect.minX, y: rect.maxY), radius: r, startAngle: .degrees(0),
+                        endAngle: .degrees(-90), clockwise: true)
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + c))
+            path.addQuadCurve(to: CGPoint(x: rect.minX + c, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.minY))
+        } else {
+            path.move(to: CGPoint(x: rect.minX, y: rect.minY + r))
+            path.addArc(center: CGPoint(x: rect.minX, y: rect.minY), radius: r, startAngle: .degrees(90),
+                        endAngle: .degrees(0), clockwise: true)
+            path.addLine(to: CGPoint(x: rect.maxX - r, y: rect.minY))
+            path.addArc(center: CGPoint(x: rect.maxX, y: rect.minY), radius: r, startAngle: .degrees(180),
+                        endAngle: .degrees(90), clockwise: true)
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - c))
+            path.addQuadCurve(to: CGPoint(x: rect.maxX - c, y: rect.maxY), control: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX + c, y: rect.maxY))
+            path.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.maxY - c), control: CGPoint(x: rect.minX, y: rect.maxY))
+        }
+        path.closeSubpath()
         return path
     }
 }
@@ -138,9 +156,9 @@ struct RehearsalReference: View {
         ZStack {
             theme.stage
                 .overlay {
-                    Ellipse().fill(RadialGradient(colors: [theme.spot.opacity(0.32), theme.spot.opacity(0)],
-                                                  center: .center, startRadius: 0, endRadius: 260))
-                        .frame(width: 560, height: 520).offset(y: -40)
+                    Ellipse().fill(RadialGradient(colors: [theme.spot.opacity(0.2), theme.spot.opacity(0)],
+                                                  center: .center, startRadius: 0, endRadius: 240))
+                        .frame(width: 520, height: 440).offset(y: -130)
                 }
                 .clipped()
                 .ignoresSafeArea()
@@ -160,7 +178,7 @@ struct RehearsalReference: View {
                         .foregroundStyle(theme.spot).minimumScaleFactor(0.5).lineLimit(2)
                     HStack(spacing: 8) {
                         Text("PISTA CORTA").font(theme.body(.caption).weight(.bold)).tracking(1.2)
-                            .foregroundStyle(theme.stageDim)
+                            .foregroundStyle(theme.stageSoft)
                         CueLadder(level: 1)
                     }
                 }
@@ -181,7 +199,7 @@ struct RehearsalReference: View {
         var said = AttributedString(ReferenceSample.said + " ")
         said.foregroundColor = theme.stageInk
         var rest = AttributedString(ReferenceSample.cue + " " + ReferenceSample.rest)
-        rest.foregroundColor = theme.stageDim
+        rest.foregroundColor = theme.stageSoft
         return Text(said + rest).font(theme.title(.title2).weight(.medium))
     }
 }
@@ -234,7 +252,7 @@ struct DashboardReference: View {
                     Text("Tu función, oración por oración").font(theme.title(.headline)).foregroundStyle(theme.ink)
                     Ribbon()
                     HStack(spacing: 14) {
-                        legend(theme.wind, "Fluida"); legend(theme.heatAlmost, "Dudaste"); legend(theme.heatStuckInk, "Te trabaste")
+                        legend(theme.heatFluent, "Fluida"); legend(theme.heatAlmost, "Dudaste"); legend(theme.heatStuckInk, "Te trabaste")
                     }
                 }
                 HStack(spacing: 10) {
@@ -279,7 +297,7 @@ struct DashboardReference: View {
                     .frame(width: 24, height: 24).background(Circle().fill(theme.heatStuckInk))
                 Text(place).font(theme.body(.subheadline).weight(.semibold)).foregroundStyle(theme.inkSoft)
             }
-            Text("\(Text(before).foregroundStyle(theme.inkSoft)) \(Text(words).foregroundStyle(theme.heatStuckInk).bold()) \(Text(after).foregroundStyle(theme.inkSoft))")
+            Text("\(Text(before.isEmpty ? "" : before + " ").foregroundStyle(theme.inkSoft))\(Text(words).foregroundStyle(theme.heatStuckInk).bold()) \(Text(after).foregroundStyle(theme.inkSoft))")
                 .font(theme.title(.title3).weight(.medium))
             Text(detail).font(theme.body(.footnote)).foregroundStyle(theme.inkSoft)
             Label("Ensayar este momento", systemImage: "play.fill").font(theme.body(.subheadline).weight(.semibold))
@@ -304,9 +322,11 @@ struct Ribbon: View {
                             Text(i == 6 ? "1" : "2").font(theme.body(.caption2).weight(.bold))
                                 .foregroundStyle(theme.surface).frame(width: 18, height: 18)
                                 .background(Circle().fill(theme.heatStuckInk))
+                        } else if f < 0.85 {
+                            Circle().fill(theme.heatAlmost).frame(width: 6, height: 6)
                         }
                         RoundedRectangle(cornerRadius: 3)
-                            .fill(f < 0.6 ? theme.heatStuckInk : f < 0.85 ? theme.heatAlmost : theme.wind)
+                            .fill(f < 0.6 ? theme.heatStuckInk : f < 0.85 ? theme.heatAlmost : theme.heatFluent)
                             .frame(height: 20 + 70 * f)
                     }
                     .frame(maxWidth: .infinity)
