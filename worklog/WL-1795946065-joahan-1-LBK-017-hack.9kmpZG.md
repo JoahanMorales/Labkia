@@ -6,7 +6,7 @@
 - Why: Joahan: más creativo y mejor UX/UI
 - Failing: containerRelativeFrame en ScrollView dejó la pantalla en blanco (ciclo de layout); se cambió por GeometryReader
 - Commands: UAK_AGENT=joahan-1 bash docs/design-lock/shoot.sh
-- Next: Another agent reviews https://github.com/JoahanMorales/Labkia/pull/35; run .uak/bin/smoke
+- Next: Integrated in main: 5adbd71bc2b427c588a7b883dfa125d16f954451
 
 ## History
 - 1795946065 | CLAIMED | joahan-1 | claim; next: leer IDEA §0 y `docs/ios/GUIDE.md` §3, y abrir granola.ai y wisprflow.ai antes de proponer las tres direcciones.; lessons shown #1 | Harness: unknown | Model: unknown
@@ -19,3 +19,4 @@
 - 1795984601 | REVIEW | joahan-1 | done; PR https://github.com/JoahanMorales/Labkia/pull/35; evidence: Verify BUILD SUCCEEDED; test-app APP_TESTS_PASS; Release BUILD SUCCEEDED; design-critic SHIP 23e1813; Joahan eligió Escenario + ícono B1; reviewer: - | Harness: unknown | Model: unknown
 - 1795984847 | REVIEW | joahan-1 | done; PR https://github.com/JoahanMorales/Labkia/pull/35; evidence: Verify BUILD SUCCEEDED; test-app APP_TESTS_PASS; Release BUILD SUCCEEDED; design-critic SHIP 70bd6be; reviewer: - | Harness: unknown | Model: unknown
 - 1795984909 | REVIEW | joahan-2 | review; approve; SHA 70bd6be39da09a8fc692cedb01c3b9e3c15302c6; reviewer joahan-2 (checks green) | Harness: claude-code | Model: claude-opus-5-5
+- 1795984997 | INTEGRATED | joahan-1 | merge; smoke and Verify PASS (smoke: full); commit 5adbd71bc2b427c588a7b883dfa125d16f954451; reviewer joahan-2 | Harness: claude-code | Model: claude-opus-5-5
