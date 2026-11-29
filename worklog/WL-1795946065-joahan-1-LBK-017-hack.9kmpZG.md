@@ -4,9 +4,10 @@
 - Done: Claim created; implementation pending
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
-- Failing: No validation run yet
+- Failing: Tres direcciones listas (Brisa, Cielo, Papel) con 12 capturas en docs/design-lock/ (abrir index.html). Falta la elección humana; con ella fijo tokens, ícono y abro el PR.
 - Commands: `test -s DESIGN.md && ls docs/design-lock/screens/*.png && xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
 - Next: leer IDEA §0 y `docs/ios/GUIDE.md` §3, y abrir granola.ai y wisprflow.ai antes de proponer las tres direcciones.
 
 ## History
 - 1795946065 | CLAIMED | joahan-1 | claim; next: leer IDEA §0 y `docs/ios/GUIDE.md` §3, y abrir granola.ai y wisprflow.ai antes de proponer las tres direcciones.; lessons shown #1 | Harness: unknown | Model: unknown
+- 1795946485 | BLOCKED | joahan-1 | Tres direcciones listas (Brisa, Cielo, Papel) con 12 capturas en docs/design-lock/ (abrir index.html). Falta la elección humana; con ella fijo tokens, ícono y abro el PR. | Harness: unknown | Model: unknown
