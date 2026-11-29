@@ -12,6 +12,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1795933055	clock	-	0	-	0	-	claude-code
 1795932961	lint	-	1	-	4000	-	claude-code
 1795933055	graph	-	0	-	1000	-	claude-code
@@ -366,3 +367,9 @@
 1795947447	merge	LBK-025	0	-	43000	joahan-1	claude-code
 1795950769	board	-	0	-	1000	-	claude-code
 1795950769	hook-digest	-	0	-	2000	-	claude-code
+1795981277	status	LBK-017	0	-	3000	-	claude-code
+1795981300	claim	LBK-017	0	-	4000	joahan-1	claude-code
+1795983382
+1795981307	status	LBK-017	1	-	0	joahan-1	claude-code
+1795981736	checkpoint	LBK-017	0	-	3000	joahan-1	claude-code
+1795982148	checkpoint	LBK-017	0	-	4000	joahan-1	claude-code
