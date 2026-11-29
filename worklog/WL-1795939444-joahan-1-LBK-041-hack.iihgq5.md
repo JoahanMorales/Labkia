@@ -10,3 +10,4 @@
 
 ## History
 - 1795939444 | CLAIMED | joahan-1 | claim; next: `brew install xcodegen` (tras la decisión autorizada), luego escribir `project.yml` y `Config/Shared.xcconfig`. | Harness: unknown | Model: unknown
+- 1795939877 | CLAIMED | joahan-1 | pending decision LBK-041-1795939877; option: UI-Paths: - en PROJECT.md; Why: design-lint lee clases de CSS web, no SwiftUI (IDEA §12); la calidad visual se cuida con el design lock, swiftui-pro y capturas | Harness: unknown | Model: unknown
