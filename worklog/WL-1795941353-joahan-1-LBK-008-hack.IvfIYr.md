@@ -11,3 +11,4 @@
 ## History
 - 1795941353 | CLAIMED | joahan-1 | claim; next: escribir las pruebas en `Tests/LabkiaCoreTests/DoubtDetector/SilenceRuleTests.swift` y `uak red LBK-008`. | Harness: unknown | Model: unknown
 - 1795941418 | REVIEW | joahan-1 | done; PR https://github.com/JoahanMorales/Labkia/pull/11; evidence: uak red RED_OK por aserción; Verify --filter SilenceRule 5/5; suite completa en verde; smoke PRODUCT_PASS · red at 356aeef: ✘ Test no_da_pista_en_pausa_de_fin_de_oracion() recorded an issue at SilenceRuleTests.swift:50:9: Expectation failed: ; reviewer: - | Harness: unknown | Model: unknown
+- 1795941518 | REVIEW | joahan-2 | review; approve; SHA 4d0be15ef167361010487e36a3fe9163ef7b1038; reviewer joahan-2 (checks running) | Harness: unknown | Model: unknown
