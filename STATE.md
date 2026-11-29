@@ -1,23 +1,24 @@
 # STATE
 
 Phase: execution
-Updated: 1795988704
+Updated: 1795988722
 AVAILABLE: LBK-019 LBK-020 LBK-021 LBK-024 LBK-027 LBK-028 LBK-032 LBK-035 LBK-036 LBK-038 LBK-039 
-CLAIMED: -
+CLAIMED: LBK-048 
 BLOCKED: -
 REVIEW: -
 INTEGRATED: (36; last 12) ... LBK-031 LBK-033 LBK-034 LBK-037 LBK-040 LBK-041 LBK-042 LBK-043 LBK-044 LBK-045 LBK-046 LBK-047 
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
+LBK-048 | CLAIMED | joahan-1 | until 1795991422
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1795943467 | LBK-047 | follow-up of LBK-007 by joahan-1: Alineador: una palabra improvisada corta (y, de, la) no salta adelante; el contexto exige palabras cercanas y no cortas |
 - 1795981736 | LBK-017 | Brisa elegida por los humanos; mapa de calor por forma (puntos/resaltado) en vez de solo color | Why: petición de Joahan: otra ronda para mejorar Brisa
 - 1795982148 | LBK-017 | Aire + ícono B elegidos en ronda 2; ronda 3 pedida por Joahan | Why: explorar más antes de fijar
 - 1795983387 | LBK-017 | rondas 1-3 no convencieron; se replantea UX: pista enorme legible a 1 m, con guion/de memoria, tablero termina en acción | Why: Joahan: más creativo y me
 - 1795988704 | LBK-048 | follow-up of LBK-017 by joahan-1: La pestaña Guiones muestra ScriptsScreen (LBK-018) | Why: same Paths, no scope change
+- 1795988722 | deadline decision/LBK-018-1795985580/1795986480 | BLOCKED_OTHER_TASK | Option: Tocar App/Features/Root/RootView.swift (dueño LBK-017, ya integrada, mismo agente) so
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
