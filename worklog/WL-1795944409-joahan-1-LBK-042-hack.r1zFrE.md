@@ -11,3 +11,4 @@
 ## History
 - 1795944409 | CLAIMED | joahan-1 | claim; next: escribir `scripts/archive.sh` con `--dry-run` primero. | Harness: unknown | Model: unknown
 - 1795944462 | REVIEW | joahan-1 | done; PR https://github.com/JoahanMorales/Labkia/pull/25; evidence: bash -n ok; dry-run exit 0 (build 54); corrida real fuera de main exit 1 antes de leer el llavero; README de release; reviewer: - | Harness: unknown | Model: unknown
+- 1795945577 | REVIEW | joahan-2 | review; approve; SHA afddf2ab661aac07576f9ae0d8d2de751bf05302; reviewer joahan-2 (checks running) | Harness: unknown | Model: unknown
