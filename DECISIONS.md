@@ -9,3 +9,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1795942814 | LBK-046 | follow-up of LBK-012 by joahan-1: SessionSummary: solo cuentan como días limpios las oraciones que la sesión alcanzó (interrumpidas y oraciones nuevas no dominan por error) | Why: same Paths, no scope change
 - 1795943467 | LBK-047 | follow-up of LBK-007 by joahan-1: Alineador: una palabra improvisada corta (y, de, la) no salta adelante; el contexto exige palabras cercanas y no cortas | Why: same Paths, no scope change
 - 1795981736 | LBK-017 | Brisa elegida por los humanos; mapa de calor por forma (puntos/resaltado) en vez de solo color | Why: petición de Joahan: otra ronda para mejorar Brisa
+- 1795982148 | LBK-017 | Aire + ícono B elegidos en ronda 2; ronda 3 pedida por Joahan | Why: explorar más antes de fijar
