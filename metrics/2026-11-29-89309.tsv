@@ -1,0 +1,6 @@
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+1795933055	clock	-	0	-	0	-	claude-code
+1795932961	lint	-	1	-	4000	-	claude-code
+1795933055	graph	-	0	-	1000	-	claude-code
+1795932971	lint	-	0	-	4000	-	claude-code
+1795933055	start	-	1	-	8000	-	claude-code
