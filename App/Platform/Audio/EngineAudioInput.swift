@@ -29,6 +29,7 @@ actor EngineAudioInput: AudioInput {
     private var observers: [NSObjectProtocol] = []
     private let eventStream: AsyncStream<AudioEvent>
     private let eventContinuation: AsyncStream<AudioEvent>.Continuation
+    private var forwarder: (@Sendable (AVAudioPCMBuffer) -> Void)?
 
     init(engine: AVAudioEngine) {
         self.engine = engine
@@ -49,6 +50,12 @@ actor EngineAudioInput: AudioInput {
         }
     }
 
+    /// Reenvía cada búfer del micrófono (una copia) a otro consumidor, p. ej. el reconocedor de voz (LBK-014), porque
+    /// el micrófono solo admite un tap. Se llama antes de `start()`.
+    func setBufferForwarder(_ forwarder: (@Sendable (AVAudioPCMBuffer) -> Void)?) {
+        self.forwarder = forwarder
+    }
+
     func start() async throws -> AsyncStream<AudioFrame> {
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playAndRecord, mode: .default, options: AudioTuning.options)
@@ -63,9 +70,19 @@ actor EngineAudioInput: AudioInput {
         self.continuation = continuation
         let accumulator = FrameAccumulator(sampleRate: format.sampleRate, blockSeconds: AudioTuning.blockSeconds,
                                            continuation: continuation)
+        let forward = forwarder
         input.removeTap(onBus: 0)
         input.installTap(onBus: 0, bufferSize: AVAudioFrameCount(format.sampleRate * AudioTuning.blockSeconds), format: format) { buffer, _ in
             accumulator.consume(buffer)
+            // El tap reutiliza su búfer: se reenvía una copia (pequeña: un bloque de ~20 ms).
+            if let forward, let copy = AVAudioPCMBuffer(pcmFormat: buffer.format, frameCapacity: buffer.frameLength),
+               let source = buffer.floatChannelData, let target = copy.floatChannelData {
+                copy.frameLength = buffer.frameLength
+                for channel in 0..<Int(buffer.format.channelCount) {
+                    target[channel].update(from: source[channel], count: Int(buffer.frameLength))
+                }
+                forward(copy)
+            }
         }
         engine.prepare()
         try engine.start()
