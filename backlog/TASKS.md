@@ -97,3 +97,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Bug: salir de la demo mientras se prepara deja sonando el audio
 - **Verify:** `xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
+
+## LBK-052 · «Ver demostración» en el estado vacío y al negar el micrófono (LBK-020) (follow-up of LBK-018)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** LBK-018
+- **Follow-up of:** LBK-018
+- **Paths:** App/Features/ScriptEditor/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - «Ver demostración» en el estado vacío y al negar el micrófono (LBK-020)
+- **Verify:** `xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
