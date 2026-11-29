@@ -11,3 +11,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1795981736 | LBK-017 | Brisa elegida por los humanos; mapa de calor por forma (puntos/resaltado) en vez de solo color | Why: petición de Joahan: otra ronda para mejorar Brisa
 - 1795982148 | LBK-017 | Aire + ícono B elegidos en ronda 2; ronda 3 pedida por Joahan | Why: explorar más antes de fijar
 - 1795983387 | LBK-017 | rondas 1-3 no convencieron; se replantea UX: pista enorme legible a 1 m, con guion/de memoria, tablero termina en acción | Why: Joahan: más creativo y mejor UX/UI
+- 1795988704 | LBK-048 | follow-up of LBK-017 by joahan-1: La pestaña Guiones muestra ScriptsScreen (LBK-018) | Why: same Paths, no scope change

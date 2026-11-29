@@ -49,3 +49,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Alineador: una palabra improvisada corta (y, de, la) no salta adelante; el contexto exige palabras cercanas y no cortas
 - **Verify:** `swift test --package-path Packages/LabkiaCore --filter Aligner`
+
+## LBK-048 · La pestaña Guiones muestra ScriptsScreen (LBK-018) (follow-up of LBK-017)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** LBK-017
+- **Follow-up of:** LBK-017
+- **Paths:** DESIGN.md, App/DesignSystem/, App/Features/Root/, App/Assets.xcassets/, docs/design-lock/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - La pestaña Guiones muestra ScriptsScreen (LBK-018)
+- **Verify:** `test -s DESIGN.md && ls docs/design-lock/screens/*.png && xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
