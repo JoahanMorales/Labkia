@@ -1,0 +1,325 @@
+{
+  "sourceLanguage": "es-MX",
+  "strings": {
+    "summary.cue.place %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oración %1$lld · %2$@"
+          }
+        }
+      }
+    },
+    "summary.cues.no": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No"
+          }
+        }
+      }
+    },
+    "summary.cues.no.a11y": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, me sobraba"
+          }
+        }
+      }
+    },
+    "summary.cues.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este ensayo no tuvo pistas."
+          }
+        }
+      }
+    },
+    "summary.cues.optional": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responder es opcional: nos ayuda a soplarte solo cuando hace falta."
+          }
+        }
+      }
+    },
+    "summary.cues.question": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿La necesitabas?"
+          }
+        }
+      }
+    },
+    "summary.cues.saveFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se guardó tu respuesta. Intenta de nuevo."
+          }
+        }
+      }
+    },
+    "summary.cues.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pistas de este ensayo"
+          }
+        }
+      }
+    },
+    "summary.cues.yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí"
+          }
+        }
+      }
+    },
+    "summary.cues.yes.a11y": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, la necesitaba"
+          }
+        }
+      }
+    },
+    "summary.empty.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al terminar tu primer ensayo verás aquí tu guion coloreado y dónde te trabaste."
+          }
+        }
+      }
+    },
+    "summary.empty.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no has ensayado"
+          }
+        }
+      }
+    },
+    "summary.failed.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus ensayos siguen guardados en el teléfono. Intenta de nuevo."
+          }
+        }
+      }
+    },
+    "summary.failed.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pudimos abrir el resumen"
+          }
+        }
+      }
+    },
+    "summary.level.corta": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pista corta"
+          }
+        }
+      }
+    },
+    "summary.level.larga": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pista larga"
+          }
+        }
+      }
+    },
+    "summary.level.media": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pista media"
+          }
+        }
+      }
+    },
+    "summary.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        }
+      }
+    },
+    "summary.script.a11y": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu guion por oración"
+          }
+        }
+      }
+    },
+    "summary.script.counts %lld %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dominadas: %1$lld · casi: %2$lld · se traban: %3$lld"
+          }
+        }
+      }
+    },
+    "summary.script.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu guion"
+          }
+        }
+      }
+    },
+    "summary.sentence %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oración %lld"
+          }
+        }
+      }
+    },
+    "summary.subtitle %@ %@ %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · ensayo %3$lld"
+          }
+        }
+      }
+    },
+    "summary.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen"
+          }
+        }
+      }
+    },
+    "summary.trouble.detail %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@times@ · necesitaste la %2$@"
+          },
+          "substitutions": {
+            "times": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "1 vez"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg veces"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "summary.trouble.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No te trabaste en este ensayo."
+          }
+        }
+      }
+    },
+    "summary.trouble.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dónde te trabaste"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
