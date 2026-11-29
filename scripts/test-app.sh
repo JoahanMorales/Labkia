@@ -45,6 +45,6 @@ fi
 only=()
 [ -n "$filter" ] && only=(-only-testing:"AppTests/$filter")
 set -o pipefail
-xcodebuild test -scheme Labkia -destination "id=$udid" -derivedDataPath .build/DerivedData "${only[@]}" \
+xcodebuild test -scheme Labkia -destination "id=$udid" -derivedDataPath .build/DerivedData ${only[@]+"${only[@]}"} \
   CODE_SIGNING_ALLOWED=NO -quiet
 echo "APP_TESTS_PASS ${filter:-AppTests} en $name"
