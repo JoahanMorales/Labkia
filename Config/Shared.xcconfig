@@ -1,0 +1,8 @@
+// Configuración común. La firma es por desarrollador y vive en Local.xcconfig, que no se sube a git
+// (docs/infra/INFRA.md §2.2). Sin Local.xcconfig, la app compila para el simulador sin firmar.
+DEVELOPMENT_TEAM =
+LABKIA_BUNDLE_SUFFIX =
+// Sin iCloud por defecto: los equipos personales gratuitos no pueden usarlo.
+LABKIA_ENTITLEMENTS = App/Labkia-Dev.entitlements
+
+#include? "Local.xcconfig"
