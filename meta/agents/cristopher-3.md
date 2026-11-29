@@ -1,11 +1,11 @@
 # cristopher-3
 Agent: cristopher-3
 Started: 1795990125
-Events: 2
-Events-Since-Checkpoint: 2
-Checkpoints: 0
+Events: 3
+Events-Since-Checkpoint: 0
+Checkpoints: 1
 Sessions: 1
-Last-Checkpoint: 0
+Last-Checkpoint: 1795990608
 Human: crisMmolina
 Last-Session: cristopher-3-1795990124
-Updated: 1795990193
+Updated: 1795990608
