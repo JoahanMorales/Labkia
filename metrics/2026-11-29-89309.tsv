@@ -6,6 +6,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1795933055	clock	-	0	-	0	-	claude-code
 1795932961	lint	-	1	-	4000	-	claude-code
 1795933055	graph	-	0	-	1000	-	claude-code
@@ -93,3 +94,59 @@
 1795940524	red	LBK-005	0	-	6000	joahan-1	claude-code
 1795940524	red	LBK-005	0	-	3000	joahan-1	claude-code
 1795940511	done	LBK-005	0	-	13000	joahan-1	claude-code
+1795941909	bb	-	0	-	4000	joahan-1	claude-code
+1795940535	claim	LBK-006	0	-	5000	joahan-1	claude-code
+1795940540	inbox	-	0	-	2000	joahan-1	claude-code
+1795940544	review	LBK-041	0	-	7000	joahan-2	claude-code
+1795940551	review	LBK-004	0	-	6000	joahan-2	claude-code
+1795941909	red	LBK-006	0	-	2000	joahan-1	claude-code
+1795940728	merge	LBK-041	0	-	104000	joahan-1	claude-code
+1795940767	merge	LBK-004	0	-	37000	joahan-1	claude-code
+1795940775	review	LBK-005	0	-	5000	joahan-2	claude-code
+1795940781	status	LBK-005	0	-	1000	joahan-2	claude-code
+1795940826	review	LBK-005	0	-	6000	joahan-2	claude-code
+1795941909	red	LBK-006	0	-	1000	joahan-1	claude-code
+1795940886	merge	LBK-005	0	-	38000	joahan-1	claude-code
+1795940903	done	LBK-006	0	-	6000	joahan-1	claude-code
+1795940925	claim	LBK-007	0	-	5000	joahan-1	claude-code
+1795940930	inbox	-	0	-	2000	joahan-1	claude-code
+1795940931	review	LBK-006	0	-	11000	joahan-2	claude-code
+1795940936	status	LBK-006	0	-	0	joahan-2	claude-code
+1795940987	review	LBK-006	0	-	6000	joahan-2	claude-code
+1795941909	red	LBK-007	0	-	3000	joahan-1	claude-code
+1795941057	merge	LBK-006	0	-	36000	joahan-1	claude-code
+1795941063	followup	LBK-006	0	-	4000	joahan-1	claude-code
+1795941201	done	LBK-007	0	-	6000	joahan-1	claude-code
+1795941225	claim	LBK-044	0	-	4000	joahan-1	claude-code
+1795941229	inbox	-	0	-	2000	joahan-1	claude-code
+1795941231	status	LBK-044	0	-	0	-	claude-code
+1795941230	review	LBK-007	0	-	10000	joahan-2	claude-code
+1795941236	status	LBK-007	0	-	0	joahan-2	claude-code
+1795941909	red	LBK-044	0	-	15000	joahan-1	claude-code
+1795941299	done	LBK-044	0	-	6000	joahan-1	claude-code
+1795941312	review	LBK-007	0	-	6000	joahan-2	claude-code
+1795941353	claim	LBK-008	0	-	5000	joahan-1	claude-code
+1795941358	inbox	-	0	-	2000	joahan-1	claude-code
+1795941909	red	LBK-008	0	-	3000	joahan-1	claude-code
+1795941418	done	LBK-008	0	-	6000	joahan-1	claude-code
+1795941439	review	LBK-044	0	-	5000	joahan-2	claude-code
+1795941444	status	LBK-044	0	-	0	joahan-2	claude-code
+1795941444	review	LBK-008	0	-	5000	joahan-2	claude-code
+1795941450	status	LBK-008	0	-	0	joahan-2	claude-code
+1795941511	review	LBK-044	0	-	6000	joahan-2	claude-code
+1795941518	review	LBK-008	0	-	5000	joahan-2	claude-code
+1795941526	done	LBK-007	0	-	5000	joahan-1	claude-code
+1795941575	merge	LBK-044	0	-	37000	joahan-1	claude-code
+1795941612	merge	LBK-008	0	-	36000	joahan-1	claude-code
+1795941621	review	LBK-007	0	-	6000	joahan-2	claude-code
+1795941627	status	LBK-007	0	-	0	joahan-2	claude-code
+1795941683	claim	LBK-009	0	-	5000	joahan-1	claude-code
+1795941688	inbox	-	0	-	2000	joahan-1	claude-code
+1795941909	red	LBK-009	0	-	3000	joahan-1	claude-code
+1795941909	red	LBK-009	0	-	3000	joahan-1	claude-code
+1795941909	red	LBK-009	0	-	2000	joahan-1	claude-code
+1795941796	done	LBK-009	0	-	6000	joahan-1	claude-code
+1795941841	claim	LBK-037	0	-	4000	joahan-1	claude-code
+1795941845	inbox	-	0	-	2000	joahan-1	claude-code
+1795941909	red	LBK-037	0	-	3000	joahan-1	claude-code
+1795941862	review	LBK-007	0	-	7000	joahan-2	claude-code
