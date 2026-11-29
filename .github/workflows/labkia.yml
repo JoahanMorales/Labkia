@@ -1,0 +1,25 @@
+# Labkia: pruebas del núcleo y suite del detector en cada PR (LBK-001, docs/infra/INFRA.md §1).
+# La app no se compila aquí: los runners tardan en tener la versión de Xcode fijada en .xcode-version;
+# se compila en cada Mac antes de `uak done` (INFRA §2.15).
+name: labkia
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: labkia-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: swift --version
+      - name: Pruebas del núcleo
+        run: swift test --package-path Packages/LabkiaCore
+      - name: Suite del detector
+        run: swift run --package-path Packages/LabkiaCore labkia-eval --check Fixtures
