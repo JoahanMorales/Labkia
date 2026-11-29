@@ -17,3 +17,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1795990749 | LBK-038 | Record con forma Codable sintetizada congelada; empate se queda lo local | Why: LBK-039 reutiliza RecordMerger
 - 1795990828 | LBK-038 | evidencia parcial honesta | Why: Mac sin Xcode
 - 1795991024 | LBK-049 | follow-up of LBK-018 by joahan-1: Botón Ensayar en el guion y en el boleto abre el ensayo (LBK-019) | Why: same Paths, no scope change
+- 1795992875 | LBK-050 | follow-up of LBK-015 by joahan-1: Bug: la app se cae al sonar la primera pista (búfer mono en reproductor estéreo) | Why: same Paths, no scope change

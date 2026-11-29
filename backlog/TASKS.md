@@ -73,3 +73,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Botón Ensayar en el guion y en el boleto abre el ensayo (LBK-019)
 - **Verify:** `xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
+
+## LBK-050 · Bug: la app se cae al sonar la primera pista (búfer mono en reproductor estéreo) (follow-up of LBK-015)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** LBK-015
+- **Follow-up of:** LBK-015
+- **Paths:** App/Platform/TTS/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Bug: la app se cae al sonar la primera pista (búfer mono en reproductor estéreo)
+- **Verify:** `xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
