@@ -38,9 +38,14 @@ public actor SessionRecorder {
         try await store.upsert(session)
     }
 
-    /// Sonó una pista nueva (primer escalón) en `t` segundos de la sesión.
+    /// Sonó una pista nueva (primer escalón) en `t` segundos de la sesión. Si había otra pendiente (no retomó y
+    /// se trabó otra vez), la anterior se guarda primero como "no retomó": nunca se pierde una traba.
     public func cueStarted(t: Double, segment: Segment, wordIndex: Int, trigger: CueTrigger, silenceBefore: Double,
-                           level: CueLevel, anticipated: Bool) {
+                           level: CueLevel, anticipated: Bool) async throws {
+        if let previous = pending {
+            pending = nil
+            try await store.append(.cueEvent(event(for: previous, resumed: false, secondsToResume: nil)))
+        }
         pending = PendingCue(id: newID(), t: t, segment: segment, wordIndex: wordIndex,
                              trigger: trigger, silenceBefore: silenceBefore, maxLevel: level, anticipated: anticipated)
     }
@@ -86,6 +91,8 @@ public actor SessionRecorder {
     @discardableResult
     public func finish(at t: Double, status: SessionStatus = .completa, wordsSpoken: Int, fillers: Int,
                        completion: Double?) async throws -> Session {
+        // Cerrar dos veces no reescribe la sesión ya cerrada.
+        if session.status != .enCurso, session.endedAt != nil { return session }
         if let cue = pending {
             pending = nil
             try await store.append(.cueEvent(event(for: cue, resumed: false, secondsToResume: nil)))
@@ -100,14 +107,12 @@ public actor SessionRecorder {
     }
 
     /// La etiqueta que vale para una pista: la del usuario más reciente; si no hay, la implícita más reciente.
+    /// "Más reciente" es la última agregada (los hechos se guardan en orden), así un empate de hora no es arbitrario.
     public static func effectiveLabel(for eventID: UUID, in records: [Record]) -> CueLabel? {
         let labels = records.compactMap { record -> CueLabelEvent? in
             if case .cueLabel(let label) = record, label.cueEventID == eventID { label } else { nil }
         }
-        let latest: ([CueLabelEvent]) -> CueLabelEvent? = { list in
-            list.max { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
-        }
-        return (latest(labels.filter { $0.source == .usuario }) ?? latest(labels))?.label
+        return (labels.last { $0.source == .usuario } ?? labels.last)?.label
     }
 
     private func newID() -> UUID {

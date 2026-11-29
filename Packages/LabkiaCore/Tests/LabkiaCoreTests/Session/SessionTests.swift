@@ -24,7 +24,7 @@ import Testing
     @Test func registra_evento_con_palabra_y_silencio_previo() async throws {
         let (recorder, store, _, session) = Self.make()
         try await recorder.start()
-        await recorder.cueStarted(t: 55.4, segment: Self.segment, wordIndex: 10, trigger: .silencio,
+        try await recorder.cueStarted(t: 55.4, segment: Self.segment, wordIndex: 10, trigger: .silencio,
                                   silenceBefore: 1.0, level: .corta, anticipated: false)
         try await recorder.pointerAdvanced(spokenAt: 55.9)
 
@@ -43,13 +43,13 @@ import Testing
     @Test func marca_que_retomo_cuando_el_puntero_avanza() async throws {
         let (recorder, store, _, session) = Self.make()
         try await recorder.start()
-        await recorder.cueStarted(t: 20, segment: Self.segment, wordIndex: 2, trigger: .atasco, silenceBefore: 0,
+        try await recorder.cueStarted(t: 20, segment: Self.segment, wordIndex: 2, trigger: .atasco, silenceBefore: 0,
                                   level: .corta, anticipated: true)
         await recorder.cueEscalated(to: .media)
         await recorder.cueEscalated(to: .larga)
         try await recorder.pointerAdvanced(spokenAt: 23.2)
         // Una pista sin avance antes de cerrar queda como "no retomó".
-        await recorder.cueStarted(t: 40, segment: Self.segment, wordIndex: 3, trigger: .silencio, silenceBefore: 2.1,
+        try await recorder.cueStarted(t: 40, segment: Self.segment, wordIndex: 3, trigger: .silencio, silenceBefore: 2.1,
                                   level: .corta, anticipated: false)
         try await recorder.finish(at: 45, wordsSpoken: 90, fillers: 4, completion: 0.8)
 
@@ -69,10 +69,10 @@ import Testing
     @Test func etiqueta_sobraba_si_retoma_antes_de_0_3_segundos() async throws {
         let (recorder, store, _, session) = Self.make()
         try await recorder.start()
-        await recorder.cueStarted(t: 10, segment: Self.segment, wordIndex: 1, trigger: .silencio, silenceBefore: 1.0,
+        try await recorder.cueStarted(t: 10, segment: Self.segment, wordIndex: 1, trigger: .silencio, silenceBefore: 1.0,
                                   level: .corta, anticipated: false)
         try await recorder.pointerAdvanced(spokenAt: 10.2)       // retomó solo: la pista sobraba
-        await recorder.cueStarted(t: 30, segment: Self.segment, wordIndex: 2, trigger: .silencio, silenceBefore: 1.1,
+        try await recorder.cueStarted(t: 30, segment: Self.segment, wordIndex: 2, trigger: .silencio, silenceBefore: 1.1,
                                   level: .corta, anticipated: false)
         try await recorder.pointerAdvanced(spokenAt: 31)         // retomó con la pista: ayudó
 
@@ -87,7 +87,7 @@ import Testing
     @Test func las_etiquetas_se_agregan_sin_borrar_las_anteriores() async throws {
         let (recorder, store, clock, session) = Self.make()
         try await recorder.start()
-        await recorder.cueStarted(t: 10, segment: Self.segment, wordIndex: 1, trigger: .silencio, silenceBefore: 1.0,
+        try await recorder.cueStarted(t: 10, segment: Self.segment, wordIndex: 1, trigger: .silencio, silenceBefore: 1.0,
                                   level: .corta, anticipated: false)
         try await recorder.pointerAdvanced(spokenAt: 10.1)       // implícita: sobraba
         let id = try #require(Self.cues(await store.records(sessionID: session.id)).first?.id)
@@ -126,5 +126,23 @@ import Testing
         #expect(abs((closed.wordsPerMinute ?? 0) - 130) < 1e-9)    // 390 palabras en 3 min
         #expect(closed.fillerCount == 5)
         #expect(await store.sessions(scriptID: nil).first == closed)
+    }
+
+    @Test func una_pista_nueva_con_otra_pendiente_guarda_la_anterior() async throws {
+        let (recorder, store, _, session) = Self.make()
+        try await recorder.start()
+        try await recorder.cueStarted(t: 10, segment: Self.segment, wordIndex: 1, trigger: .silencio, silenceBefore: 1.0,
+                                      level: .corta, anticipated: false)
+        try await recorder.cueStarted(t: 14, segment: Self.segment, wordIndex: 1, trigger: .atasco, silenceBefore: 0,
+                                      level: .corta, anticipated: false)
+        try await recorder.pointerAdvanced(spokenAt: 15)
+        let first = try await recorder.finish(at: 20, wordsSpoken: 10, fillers: 0, completion: 0.1)
+        let second = try await recorder.finish(at: 99, wordsSpoken: 999, fillers: 9, completion: 1)
+
+        let cues = Self.cues(await store.records(sessionID: session.id))
+        try #require(cues.count == 2)
+        #expect(!cues[0].resumed && cues[0].t == 10)
+        #expect(cues[1].resumed && cues[1].t == 14)
+        #expect(second == first)                                  // cerrar dos veces no reescribe
     }
 }
