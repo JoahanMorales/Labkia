@@ -1,24 +1,15 @@
 import SwiftUI
 
-/// Tarjeta base. Corriente: superficie sólida; Aire: cristal sobre el cielo; Susurro: sin caja, solo un divisor.
+/// Tarjeta base: cristal (Liquid Glass) sobre el cielo.
 struct LabkiaCard<Content: View>: View {
     @Environment(\.theme) private var theme
     @ViewBuilder var content: Content
 
     var body: some View {
-        let stack = VStack(alignment: .leading, spacing: 12) { content }
+        VStack(alignment: .leading, spacing: 12) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
-        switch theme.variant {
-        case .corriente:
-            stack.padding(18).background(theme.surface, in: .rect(cornerRadius: theme.cornerRadius))
-        case .aire:
-            stack.padding(18).glassEffect(.regular, in: .rect(cornerRadius: theme.cornerRadius))
-        case .susurro:
-            VStack(alignment: .leading, spacing: 20) {
-                stack
-                Rectangle().fill(theme.line).frame(height: 1)
-            }
-        }
+            .padding(18)
+            .glassEffect(.regular, in: .rect(cornerRadius: theme.cornerRadius))
     }
 }
 
@@ -58,13 +49,7 @@ struct CueBubble: View {
             }
         }
         .padding(.leading, 16).padding(.trailing, 22).padding(.vertical, 12)
-        .background {
-            if theme.variant == .aire {
-                Capsule().fill(.clear).glassEffect(.regular.tint(theme.accent.opacity(0.4)), in: .capsule)
-            } else {
-                Capsule().fill(theme.cueGlow)
-            }
-        }
+        .glassEffect(.regular.tint(theme.accent.opacity(0.4)), in: .capsule)
         .accessibilityElement(children: .combine)
     }
 }
@@ -99,13 +84,7 @@ struct QuietButton: View {
                 .padding(.horizontal, 16).padding(.vertical, 10)
         }
         .foregroundStyle(theme.ink)
-        .background {
-            if theme.variant == .aire {
-                Capsule().fill(.clear).glassEffect(.regular, in: .capsule)
-            } else {
-                Capsule().strokeBorder(theme.line, lineWidth: 1.5)
-            }
-        }
+        .glassEffect(.regular.interactive(), in: .capsule)
     }
 }
 

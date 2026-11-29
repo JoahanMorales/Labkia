@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Navegación de Labkia: Guiones, Progreso y Ajustes (las pantallas reales llegan con LBK-018, LBK-032 y LBK-028).
-/// Con los argumentos de arranque `-designLock rehearsal|dashboard|icons` y `-designVariant corriente|aire|susurro`
+/// Con los argumentos de arranque `-designLock rehearsal|dashboard|icons` y `-designVariant amanecer|foco|nube`
 /// muestra una pantalla de muestra para las capturas del design lock (docs/design-lock/shoot.sh).
 struct RootView: View {
     private let theme = Theme.current
@@ -35,7 +35,7 @@ struct RootView: View {
     }
 }
 
-#Preview("Ensayo · Corriente") { RehearsalMock().environment(\.theme, .make(.corriente)) }
-#Preview("Ensayo · Aire") { RehearsalMock().environment(\.theme, .make(.aire)) }
-#Preview("Ensayo · Susurro") { RehearsalMock().environment(\.theme, .make(.susurro)) }
-#Preview("Tu progreso · Corriente") { DashboardMock().environment(\.theme, .make(.corriente)) }
+#Preview("Ensayo · Amanecer") { RehearsalMock().environment(\.theme, .make(.amanecer)) }
+#Preview("Ensayo · Foco") { RehearsalMock().environment(\.theme, .make(.foco)) }
+#Preview("Ensayo · Nube") { RehearsalMock().environment(\.theme, .make(.nube)) }
+#Preview("Tu progreso · Amanecer") { DashboardMock().environment(\.theme, .make(.amanecer)) }
