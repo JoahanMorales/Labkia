@@ -34,16 +34,20 @@ final class DemoModel {
     private var speaker: SynthesizedCueSpeaker?
     private var playback: Task<Void, Never>?
     private var hideCue: Task<Void, Never>?
+    /// Sube con cada `play()` y cada `stop()`: una preparación vieja no arranca el audio si ya saliste.
+    private var run = 0
     /// Cuánto sigue a la vista la pista después de que retomas, para alcanzar a leerla.
     static let cueHoldSeconds = 1.5
 
     /// Prepara el audio de las pistas del pitch y reproduce la línea de tiempo desde el principio.
     func play() async {
         stop()
+        let current = run
         phase = .preparing
         activeCue = nil
         elapsed = 0
         stalls = 0
+        cueCount = 0
         do {
             let (segments, timeline) = try Self.loadBundle()
             self.segments = segments
@@ -55,6 +59,9 @@ final class DemoModel {
             let avEngine = AVAudioEngine()
             let speaker = SynthesizedCueSpeaker(engine: avEngine, directory: LabkiaStorage.cueAudioDirectory)
             _ = try await speaker.prepare(CueBuilder.build(segments: segments))
+            // Si el usuario salió mientras se preparaba (la tarea de la vista se canceló), no arrancar el audio.
+            try Task.checkCancellation()
+            guard current == run else { return }
             audioEngine = avEngine
             self.speaker = speaker
             let engine = RehearsalEngine(segments: segments, speaker: speaker)
@@ -80,6 +87,8 @@ final class DemoModel {
                 self.activeCue = nil
                 self.phase = .finished
             }
+        } catch is CancellationError {
+            return
         } catch {
             log.error("demo: \(error.localizedDescription)")
             phase = .failed("No se pudo abrir la demostración.")
@@ -88,6 +97,7 @@ final class DemoModel {
 
     /// Salir o volver a empezar: corta la reproducción y el audio.
     func stop() {
+        run += 1
         playback?.cancel()
         playback = nil
         hideCue?.cancel()
