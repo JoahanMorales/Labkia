@@ -758,14 +758,14 @@ Convenciones para todas las tareas:
 - **Paths:** App/Platform/Sync/, App/Labkia.entitlements, AppTests/Sync/, docs/data/CLOUDKIT.md
 - **Freeze-Allowed:** no
 - **Acceptance:**
-  - Requiere la membresía de Apple (tarea humana H6). Activa iCloud con CloudKit en la base privada del contenedor de Labkia y cambia el `ModelConfiguration` de LBK-016 a sincronizar.
+  - Requiere la membresía de pago de Cristopher (tarea humana H6); el contenedor de iCloud vive en su equipo. Activa iCloud con CloudKit en la base privada del contenedor de Labkia y cambia el `ModelConfiguration` de LBK-016 a sincronizar.
   - Inicializa el esquema de CloudKit en Desarrollo (con un paso de depuración que lo crea completo) y deja escrito en `docs/data/CLOUDKIT.md` cómo publicarlo en Producción desde la consola de CloudKit (tarea humana H9) antes del primer TestFlight con iCloud; sin eso la sincronización falla en silencio fuera de Xcode.
   - Como CloudKit no garantiza unicidad, deduplica por id con `RecordMerger` (LBK-038) al recibir cambios; al ser hechos de solo agregar, mezclar es unir.
   - Sin cuenta de iCloud o sin espacio, la app sigue guardando en el teléfono y lo dice en Ajustes ("Solo en este iPhone"). Con iCloud muestra cuándo fue el último respaldo.
   - El equipo no tiene acceso a esos datos (etiqueta de privacidad: "Datos no recolectados").
 - **Tests:** deduplica_registros_repetidos_que_llegan_de_icloud, sin_icloud_sigue_guardando_en_el_telefono
 - **Verify:** `bash scripts/test-app.sh SyncTests && xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
-- **Next step:** confirmar con Joahan que la membresía está activa y crear el contenedor de iCloud.
+- **Next step:** pedir a Cristopher que cree el contenedor de iCloud en su equipo de pago.
 
 ## LBK-040 · Modo laboratorio (solo builds de desarrollo): grabar el audio de los ensayos del equipo
 
@@ -796,9 +796,9 @@ Convenciones para todas las tareas:
 - **Paths:** scripts/archive.sh, scripts/ExportOptions.plist, docs/release/
 - **Freeze-Allowed:** yes
 - **Acceptance:**
-  - `scripts/archive.sh` (lo corre Joahan en su Mac): revisa herramientas, genera el proyecto, pone el número de build en `git rev-list --count HEAD`, archiva en Release y sube a App Store Connect con la llave de API leída del llavero de la Mac (nunca de un archivo del repositorio).
+  - `scripts/archive.sh` (lo corre Cristopher, titular de la membresía, en su Mac): revisa herramientas, genera el proyecto, pone el número de build en `git rev-list --count HEAD`, archiva en Release y sube a App Store Connect con la llave de API leída del llavero de la Mac (nunca de un archivo del repositorio).
   - Se niega a subir si hay cambios sin commit, si `main` local no coincide con `origin/main` o si `scripts/check-privacy.sh` falla.
-  - `docs/release/README.md`: cómo crear la llave de API y guardarla en el llavero, cómo invitar a Cristopher como tester interno, cuándo enviar a revisión beta (antes del 20 de diciembre) y las notas de cada build.
+  - `docs/release/README.md`: cómo crear la llave de API y guardarla en el llavero, cómo invitar a Joahan como tester interno, cuándo enviar a revisión beta (antes del 20 de diciembre) y las notas de cada build.
 - **Test-First:** no (script de distribución: se verifica con `bash -n` y una corrida en seco)
 - **Verify:** `bash -n scripts/archive.sh && bash scripts/archive.sh --dry-run && test -s docs/release/README.md`
 - **Next step:** escribir `scripts/archive.sh` con `--dry-run` primero.

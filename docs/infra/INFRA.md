@@ -21,8 +21,8 @@ Planeado el 2026-11-29. Labkia no tiene servidor: su "infraestructura" son dos M
 | # | Cuello de botella | Impacto si no se atiende | Mitigación | Dónde |
 |---|---|---|---|---|
 | 1 | **La autorización de XcodeGen bloqueaba todo**: el setup juntaba paquete y app, y el contrato esperaba la app | Nadie empieza el núcleo hasta que Joahan autorice | El setup se partió: LBK-001 (paquete, 30 min, sin XcodeGen) desbloquea el contrato; LBK-041 (app) va en paralelo | TASKS |
-| 2 | **Firma con una membresía individual**: solo el titular obtiene certificados de su equipo (verificar al darse de alta) | Cristopher no puede instalar en su iPhone con el equipo de Joahan | Cristopher firma con su equipo personal gratuito y su sufijo de bundle id en `Local.xcconfig`; sin iCloud en esos builds (`Labkia-Dev.entitlements`); prueba iCloud vía TestFlight interno. Pasar a membresía de organización requiere D-U-N-S y tarda semanas | LBK-041, H6, H10 |
-| 3 | **La membresía de Apple llega tarde** | Sin iCloud ni TestFlight; todo se descubre en la semana 5 | Darse de alta el día 1 (la aprobación puede tardar 48 h) | H6 |
+| 2 | **Una sola membresía de pago, la de Cristopher** (decidido 2026-11-29). Si es Individual, solo él obtiene certificados de ese equipo | Joahan no podría instalar con el equipo de Cristopher | Si es Organization, Cristopher invita a Joahan al equipo. Si es Individual, Joahan firma con su equipo personal gratuito y su sufijo de bundle id en `Local.xcconfig`, sin iCloud en esos builds (`Labkia-Dev.entitlements`), y prueba iCloud vía TestFlight interno. Cristopher archiva y sube | LBK-041, H6, H10 |
+| 3 | **La membresía de Apple** | Sin iCloud ni TestFlight; todo se descubre en la semana 5 | Resuelto: Cristopher ya tiene una activa; falta confirmar su tipo (H6) | H6 |
 | 4 | **El esquema de CloudKit no se publica en Producción** | En TestFlight y en la App Store la sincronización falla en silencio | Inicializar el esquema en Desarrollo y publicarlo en Producción antes del primer TestFlight con iCloud. Producción solo acepta agregar, igual que nuestra regla | LBK-039, H9 |
 | 5 | **Dos agentes usan el mismo simulador a la vez** | Pruebas que fallan sin razón, simuladores colgados | `scripts/test-app.sh` crea y usa un simulador propio por agente (`Labkia-<agente>`), y `DerivedData` por worktree en `.build/` | LBK-041 |
 | 6 | **16 GB de RAM con 2 agentes + Xcode + simulador** | Builds lentos, Mac congelada | Máximo un trabajo con simulador a la vez por Mac (el segundo agente toma tareas del núcleo, que no usan simulador); el kit ya limita a 2 agentes por persona | INFRA, PROJECT |
@@ -35,7 +35,7 @@ Planeado el 2026-11-29. Labkia no tiene servidor: su "infraestructura" son dos M
 | 13 | **Reconocimiento largo** (sesiones de 30 min, calor, batería) | El reconocedor se detiene; el teléfono se calienta | Reinicio transparente si el reconocedor se cae, con el hueco marcado en el diario; medir batería y temperatura por 30 min en la lista de comprobación | LBK-014, LBK-026, LBK-043 |
 | 14 | **Crecimiento de datos** (miles de sesiones) | Tablero lento, arranque lento | Consultas con límite; cachés derivadas recalculadas en segundo plano; bloques de flujo en almacenamiento externo; nunca cargar todas las sesiones al abrir | LBK-016, LBK-031 |
 | 15 | **CI sin la versión nueva de Xcode** | PRs en rojo por la herramienta, no por el código | CI solo compila el núcleo (Swift 6.0 basta); la app se compila en las Mac con la versión fijada | LBK-001 |
-| 16 | **Secretos** (llave de App Store Connect para subir builds) | Una llave filtrada en git | La llave `.p8` vive en el llavero de la Mac de Joahan; `scripts/archive.sh` la lee de ahí; `secret-scan` del kit en cada commit | LBK-042 |
+| 16 | **Secretos** (llave de App Store Connect para subir builds) | Una llave filtrada en git | La llave `.p8` vive en el llavero de la Mac de Cristopher; `scripts/archive.sh` la lee de ahí; `secret-scan` del kit en cada commit | LBK-042 |
 | 17 | **Números de build en conflicto** | Subidas rechazadas por repetir número | Número de build = número de commits de `main` (`git rev-list --count HEAD`), calculado al archivar | LBK-042 |
 | 18 | **Uso del plan de los agentes** (ventana de 5 h) | Agentes detenidos a media tarea | `uak pace` y los límites del kit; tareas de 60 min o menos con un siguiente paso exacto | kit |
 
@@ -46,7 +46,7 @@ Planeado el 2026-11-29. Labkia no tiene servidor: su "infraestructura" son dos M
 ## 4. Calendario
 | Semana | Fechas | Meta de salida |
 |---|---|---|
-| 1 | 30 nov – 6 dic | Día 1: XcodeGen autorizado (H4), membresía pedida (H6), firma de Cristopher (H10). Spikes H1–H3. Núcleo con `Replay` verde (LBK-011). App vacía corriendo en los dos iPhone. Dirección visual elegida (H5) |
+| 1 | 30 nov – 6 dic | Día 1: XcodeGen autorizado (H4, hecho), tipo de membresía de Cristopher confirmado (H6), firma en las dos Mac (H10). Spikes H1–H3. Núcleo con `Replay` verde (LBK-011). App vacía corriendo en los dos iPhone. Dirección visual elegida (H5) |
 | 2 | 7 – 13 dic | Ensayo real en los dos iPhone con pistas, diario y almacenamiento; modo demostración; **primer TestFlight interno** |
 | 3 | 14 – 20 dic | Capa 2, análisis, tablero, práctica, exportar, respaldo, iCloud con esquema en Producción (H9); video plan B v1 (17 dic); **TestFlight externo enviado antes del 20**; ensayo diario con etiquetas (H7, H8) |
 | 4 | 21 – 26 dic | Ajuste de umbrales con `labkia-eval` y sesiones reales; diagnóstico; auditoría de la App Store |

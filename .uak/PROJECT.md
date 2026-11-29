@@ -12,7 +12,7 @@
 | Freeze | 2026-12-27 00:00 America/Mexico_City = semana de pulido antes de TestFlight (IDEA §12). Se fijó a mano en vez del 15 % de `uak clock`, que daba 2027-01-03 17:59 |
 | Clean rehearsal / plan B | 2027-01-02: ensayo completo desde un clon limpio en iPhone real, más video del modo demostración |
 | Internal submission | 2027-01-03: build en TestFlight con al menos un tester invitado |
-| Humans | Joahan: construye, elige la dirección visual, aprueba el plan y dependencias · Cristopher: construye junto con Joahan, revisa y ensaya con la app · los dos tienen Mac e iPhone: spikes repartidos (H1–H3) y pruebas en los dos teléfonos · submission owner: Joahan (TestFlight y membresía de Apple) |
+| Humans | Joahan: construye, elige la dirección visual, aprueba el plan y dependencias · Cristopher: construye junto con Joahan, revisa y ensaya con la app · los dos tienen Mac e iPhone: spikes repartidos (H1–H3) y pruebas en los dos teléfonos · submission owner: Cristopher (titular de la membresía de Apple, pagada entre los dos: firma, TestFlight, iCloud) |
 | Agents | joahan-1, joahan-2 · cristopher-1, cristopher-2 (máximo 2 por persona; empezar con 1 por persona hasta la ola 3, que tiene 17 tareas en paralelo; con 16 GB de RAM, máximo un trabajo con simulador a la vez por Mac: el segundo agente toma tareas del núcleo) |
 | Machines | MacBook de Joahan con Xcode 27.2 y Swift 6.4 · Mac de Cristopher (Xcode y `brew install xcodegen`) · iPhone de Joahan y de Cristopher (spikes y pruebas reales) · puertos: ninguno (no hay servidor) |
 
@@ -54,9 +54,9 @@ No hay jurado: es la definición propia de "funciona" (IDEA §8, **[Recomendado]
 | H3 | Spike 3 (30 min): ¿se entiende la voz de AVSpeechSynthesizer a volumen bajo mientras hablas? ¿suena natural cortarla por palabra? | Joahan | LBK-015 | IDEA §7 |
 | H4 | Autorizar la decisión de XcodeGen (`brew install xcodegen`) el día 1 | Joahan | LBK-041 | `uak decision` |
 | H5 | Elegir la dirección visual viendo capturas | Joahan y Cristopher | LBK-017 | DESIGN.md |
-| H6 | Membresía del Apple Developer Program **el día 1** (la aprobación puede tardar 48 h; la necesitan iCloud y TestFlight). Individual es inmediata pero solo el titular obtiene certificados; organización permite sumar a Cristopher al equipo pero pide D-U-N-S y tarda semanas. Recomendado: individual ahora | Joahan | LBK-039, LBK-042 | `docs/infra/INFRA.md` §2.2 |
-| H9 | Publicar el esquema de CloudKit de Desarrollo a Producción en la consola de CloudKit antes del primer TestFlight con iCloud | Joahan | LBK-039 en TestFlight | `docs/data/CLOUDKIT.md` |
-| H10 | Configurar la firma en su Mac: copiar `Config/Local.xcconfig.example` a `Config/Local.xcconfig` con su equipo (Cristopher: equipo personal gratuito y su sufijo de bundle id, sin iCloud); invitar a Cristopher en App Store Connect como tester interno | Joahan y Cristopher | instalar en los iPhone | `docs/release/README.md` |
+| H6 | Se usa la membresía que Cristopher ya tiene (decidido 2026-11-29). Revisar en developer.apple.com/account → Membership si es Individual u Organization: con Organization, invitar a Joahan al equipo; con Individual, solo Cristopher firma con el equipo de pago | Cristopher | LBK-039, LBK-042 | `docs/infra/INFRA.md` §2.2 |
+| H9 | Publicar el esquema de CloudKit de Desarrollo a Producción en la consola de CloudKit antes del primer TestFlight con iCloud | Cristopher | LBK-039 en TestFlight | `docs/data/CLOUDKIT.md` |
+| H10 | Configurar la firma en su Mac: copiar `Config/Local.xcconfig.example` a `Config/Local.xcconfig`. Cristopher: su equipo de pago. Joahan: el equipo de Cristopher si la membresía es Organization; si es Individual, su equipo personal gratuito con su sufijo de bundle id y sin iCloud. Cristopher invita a Joahan en App Store Connect (Users and Access) como tester interno | Joahan y Cristopher | instalar en los iPhone | `docs/release/README.md` |
 | H7 | Ensayar a diario con la app, responder "¿la necesitabas?" y registrar qué estorbó (`uak msg human` o `uak bb add friction`) | Joahan y Cristopher | ajuste de umbrales | IDEA §14 |
 | H8 | Cuando exista LBK-035: exportar una sesión real etiquetada al día cada uno (meta: 30 sesiones al final de la semana 5, lo mínimo para evaluar la capa 3) | Joahan y Cristopher | LBK-036 | `Fixtures/real/` (privado) |
 
