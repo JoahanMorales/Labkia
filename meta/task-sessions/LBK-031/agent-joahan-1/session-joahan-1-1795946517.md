@@ -1,0 +1,5 @@
+Agent: joahan-1
+Session: joahan-1-1795946517
+Started: 1795946518
+Harness: unknown
+Model: unknown
