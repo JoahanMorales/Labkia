@@ -9,6 +9,9 @@ struct ScriptsScreen: View {
     @State private var path: [UUID] = []
     @State private var editor: EditorRequest?
     @State private var rehearsal: RehearsalLaunch?
+    @State private var showDemo = false
+    /// Micrófono negado en el ensayo: abrir la demostración en cuanto el ensayo termine de cerrarse.
+    @State private var demoAfterRehearsal = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -16,6 +19,9 @@ struct ScriptsScreen: View {
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     if !library.items.isEmpty {
+                        ToolbarItem(placement: .primaryAction) {
+                            Button("Ver demostración", systemImage: "play.rectangle") { showDemo = true }
+                        }
                         ToolbarItem(placement: .primaryAction) {
                             Button("Nuevo guion", systemImage: "plus") { editor = EditorRequest(existing: nil) }
                         }
@@ -35,9 +41,15 @@ struct ScriptsScreen: View {
                 Task { await library.prepareCues(for: saved) }
             }
         }
-        .fullScreenCover(item: $rehearsal) { launch in
+        .fullScreenCover(item: $rehearsal, onDismiss: {
+            if demoAfterRehearsal {
+                demoAfterRehearsal = false
+                showDemo = true
+            }
+        }) { launch in
             rehearsalScreen(launch)
         }
+        .fullScreenCover(isPresented: $showDemo) { DemoModeView() }
         .task {
             await library.load()
             openFromLaunchArgument()
@@ -76,6 +88,9 @@ struct ScriptsScreen: View {
                 .font(theme.body(.body)).foregroundStyle(theme.inkSoft).multilineTextAlignment(.center)
             PrimaryButton(title: "Nuevo guion") { editor = EditorRequest(existing: nil) }
                 .padding(.top, 8)
+            Button("Ver demostración") { showDemo = true }
+                .font(theme.body(.headline)).foregroundStyle(theme.cue)
+                .padding(.vertical, 8)
             Spacer()
         }
         .padding(.horizontal, 28)
@@ -122,11 +137,15 @@ struct ScriptsScreen: View {
     }
 
     private func liveRehearsal(_ launch: RehearsalLaunch) -> some View {
-        RehearsalView(request: launch.request, store: library.eventStore) { _ in
+        RehearsalView(request: launch.request, store: library.eventStore, onFinish: { _ in
             // El resumen (LBK-021) se abrirá aquí con la sesión; mientras, vuelve al guion con su preparación al día.
             rehearsal = nil
             Task { await library.load() }
-        }
+        }, onDemo: {
+            // Micrófono negado: cierra el ensayo; la demostración (LBK-020) se abre en su onDismiss.
+            demoAfterRehearsal = true
+            rehearsal = nil
+        })
     }
 
     /// Capturas: `-labkiaScreen editor|detail` abre el editor vacío o el primer guion (solo Debug).
