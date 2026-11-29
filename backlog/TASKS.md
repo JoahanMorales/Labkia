@@ -25,3 +25,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - SessionJournal: begin guarda lo pendiente de la sesión anterior antes de empezar otra
 - **Verify:** `swift test --package-path Packages/LabkiaCore --filter Journal`
+
+## LBK-046 · SessionSummary: solo cuentan como días limpios las oraciones que la sesión alcanzó (interrumpidas y oraciones nuevas no dominan por error) (follow-up of LBK-012)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** LBK-012
+- **Follow-up of:** LBK-012
+- **Paths:** Packages/LabkiaCore/Sources/LabkiaCore/Progress/SessionSummary.swift, Packages/LabkiaCore/Tests/LabkiaCoreTests/Progress/SessionSummaryTests.swift
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - SessionSummary: solo cuentan como días limpios las oraciones que la sesión alcanzó (interrumpidas y oraciones nuevas no dominan por error)
+- **Verify:** `swift test --package-path Packages/LabkiaCore --filter SessionSummary`
