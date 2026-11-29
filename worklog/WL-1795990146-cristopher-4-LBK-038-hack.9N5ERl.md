@@ -6,7 +6,7 @@
 - Why: Mac sin Xcode
 - Failing: xcodebuild/smoke no corren aquí: no such module Testing sin flags CLT
 - Commands: swift test --filter Backup + flags CLT
-- Next: Wait for review of SHA c69ce7a
+- Next: Integrated in main: 54e61b02fd4e082a2d23d8649e1d3c3913badc71
 
 ## History
 - 1795990146 | CLAIMED | cristopher-4 | claim; next: escribir las pruebas en `Tests/LabkiaCoreTests/Backup/BackupTests.swift` y `uak red LBK-038`. | Harness: unknown | Model: unknown
@@ -16,3 +16,4 @@
 - 1795990828 | REVIEW | cristopher-4 | checkpoint; next: Wait for review of SHA c69ce7a | Harness: claude-code | Model: unknown
 - 1795991391 | REVIEW | cristopher-4 | heartbeat; lease until 1796005791 | Harness: claude-code | Model: unknown
 - 1795991516 | REVIEW | joahan-1 | review; approve; SHA c69ce7a7de3842ccc959ee7cc941e01437dc8d31; reviewer joahan-1 (checks green) | Harness: claude-code | Model: claude-opus-5-5
+- 1795992449 | INTEGRATED | joahan-1 | merge; smoke and Verify PASS (smoke: full); commit 54e61b02fd4e082a2d23d8649e1d3c3913badc71; reviewer joahan-1 | Harness: claude-code | Model: claude-opus-5-5
