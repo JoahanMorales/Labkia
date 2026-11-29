@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Ronda 4 del design lock: 3 conceptos × 3 pantallas (inicio, ensayo, tablero) × claro/oscuro.
-# Uso: bash docs/design-lock/shoot.sh   → docs/design-lock/screens/<concepto>-<pantalla>-<apariencia>.png
+# Capturas de la dirección elegida (Escenario): inicio, ensayo y tablero en claro y oscuro, más las pestañas.
+# Uso: bash docs/design-lock/shoot.sh   → docs/design-lock/screens/<pantalla>-<apariencia>.png
 set -euo pipefail
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 cd "$root"
@@ -20,19 +20,16 @@ xcrun simctl status_bar "$udid" override --time 9:41 --batteryLevel 100 --cellul
 mkdir -p docs/design-lock/screens
 shot() {
   xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
-  xcrun simctl launch "$udid" "$bundle" -designLock "$1" -designVariant "$2" >/dev/null
+  xcrun simctl launch "$udid" "$bundle" -designLock "$1" >/dev/null
   sleep 3
-  xcrun simctl io "$udid" screenshot "docs/design-lock/screens/$3.png" >/dev/null 2>&1
-  echo "captura $3"
+  xcrun simctl io "$udid" screenshot "docs/design-lock/screens/$2.png" >/dev/null 2>&1
+  echo "captura $2"
 }
 for appearance in light dark; do
   xcrun simctl ui "$udid" appearance "$appearance"
-  for variant in clima escenario respira; do
-    for screen in home rehearsal dashboard; do
-      shot "$screen" "$variant" "$variant-$screen-$appearance"
-    done
+  for screen in home rehearsal dashboard tabs; do
+    shot "$screen" "$screen-$appearance"
   done
 done
-xcrun simctl ui "$udid" appearance light
 xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
 xcrun simctl ui "$udid" appearance light

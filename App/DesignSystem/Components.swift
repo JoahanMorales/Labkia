@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Tarjeta base: cristal (Liquid Glass) sobre el cielo.
+/// Tarjeta base: superficie sólida sobre el papel.
 struct LabkiaCard<Content: View>: View {
     @Environment(\.theme) private var theme
     @ViewBuilder var content: Content
@@ -9,7 +9,7 @@ struct LabkiaCard<Content: View>: View {
         VStack(alignment: .leading, spacing: 12) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(18)
-            .glassEffect(.regular, in: .rect(cornerRadius: theme.cornerRadius))
+            .background(theme.surface, in: .rect(cornerRadius: theme.cornerRadius))
     }
 }
 
@@ -49,7 +49,7 @@ struct CueBubble: View {
             }
         }
         .padding(.leading, 16).padding(.trailing, 22).padding(.vertical, 12)
-        .glassEffect(.regular.tint(theme.accent.opacity(0.4)), in: .capsule)
+        .background(theme.cueGlow, in: .capsule)
         .accessibilityElement(children: .combine)
     }
 }
@@ -71,7 +71,7 @@ struct PrimaryButton: View {
     }
 }
 
-/// Botón secundario: no compite con el guion durante el ensayo.
+/// Botón secundario.
 struct QuietButton: View {
     @Environment(\.theme) private var theme
     let title: String
@@ -84,31 +84,7 @@ struct QuietButton: View {
                 .padding(.horizontal, 16).padding(.vertical, 10)
         }
         .foregroundStyle(theme.ink)
-        .glassEffect(.regular.interactive(), in: .capsule)
-    }
-}
-
-/// Anillo de preparación (Corriente y Aire).
-struct ReadinessRing: View {
-    @Environment(\.theme) private var theme
-    let value: Double
-
-    var body: some View {
-        ZStack {
-            Circle().stroke(theme.accent.opacity(0.35), lineWidth: 12)
-            Circle().trim(from: 0, to: value)
-                .stroke(AngularGradient(colors: [theme.wind, theme.cue], center: .center,
-                                        startAngle: .degrees(0), endAngle: .degrees(360 * value)),
-                        style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            VStack(spacing: 0) {
-                Text("\(Int(value * 100))").font(theme.title(.largeTitle).monospacedDigit()).foregroundStyle(theme.ink)
-                Text("%").font(theme.body(.caption).weight(.semibold)).foregroundStyle(theme.inkSoft)
-            }
-        }
-        .frame(width: 118, height: 118)
-        .accessibilityElement()
-        .accessibilityLabel("Preparación \(Int(value * 100)) por ciento")
+        .background(theme.surface, in: .capsule)
     }
 }
 

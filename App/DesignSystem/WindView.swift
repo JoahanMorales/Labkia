@@ -34,31 +34,3 @@ struct WindView: View {
         .accessibilityHidden(true)
     }
 }
-
-/// El cielo de Aire: degradado con nubes difusas que pasan despacio (quietas con Reduce Motion).
-struct SkyBackground: View {
-    @Environment(\.theme) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 20, paused: reduceMotion)) { context in
-            let time = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
-            GeometryReader { proxy in
-                let w = proxy.size.width, h = proxy.size.height
-                ZStack {
-                    LinearGradient(colors: [theme.sky, theme.background, theme.horizon], startPoint: .top, endPoint: .bottom)
-                    ForEach(0..<3, id: \.self) { i in
-                        let drift = sin(time / 9 + Double(i) * 2) * 40
-                        Ellipse()
-                            .fill(theme.accent.opacity(0.55))
-                            .frame(width: w * 0.9, height: h * 0.22)
-                            .blur(radius: 50)
-                            .offset(x: drift + Double(i - 1) * w * 0.35, y: h * (-0.32 + 0.3 * Double(i)))
-                    }
-                }
-            }
-        }
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
-    }
-}
