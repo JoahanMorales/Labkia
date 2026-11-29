@@ -114,4 +114,39 @@ import Testing
         let final = aligner.advance(with: RecognizedWord(text: "tu", isFinal: true, spokenAt: 13.3, receivedAt: 15))
         #expect(final.fillersSinceAdvance == 2)
     }
+
+    static let talk = ScriptSegmenter.segment(
+        "Hola a todos y bienvenidos a nuestra presentación de hoy. Vamos a hablar de la importancia del ensayo en voz alta.")
+
+    @Test func ordena_por_spoken_at_aunque_lleguen_desordenadas() {
+        var aligner = ScriptAligner(segments: Self.talk)
+        // "a" (dicha en 1.3) llega después de "todos" (dicha en 1.6): se procesa en el orden en que se dijeron.
+        for (text, spoken) in [("hola", 1.0), ("todos", 1.6), ("a", 1.3), ("y", 1.9), ("bienvenidos", 2.2)] {
+            aligner.advance(with: RecognizedWord(text: text, isFinal: false, spokenAt: spoken, receivedAt: 2.5))
+        }
+        #expect(aligner.state.segmentIndex == 0 && aligner.state.wordIndex == 5)
+        // Una corrección del reconocedor (mismo spokenAt, otro texto) también se reprocesa en su lugar.
+        var corrected = ScriptAligner(segments: Self.talk)
+        for (text, spoken) in [("hola", 1.0), ("a", 1.3), ("todas", 1.6), ("y", 1.9)] {
+            corrected.advance(with: RecognizedWord(text: text, isFinal: false, spokenAt: spoken, receivedAt: 2.5))
+        }
+        corrected.advance(with: RecognizedWord(text: "todos", isFinal: true, spokenAt: 1.6, receivedAt: 3))
+        #expect(corrected.state.wordIndex == 4)
+    }
+
+    @Test func repetir_una_frase_desde_el_inicio_no_adelanta_el_puntero() {
+        var aligner = ScriptAligner(segments: Self.talk)
+        Self.say("hola a todos y bienvenidos a nuestra presentación de hoy vamos a hablar de la importancia",
+                 to: &aligner, from: 1)
+        #expect(aligner.state.segmentIndex == 1 && aligner.state.wordIndex == 6)
+        let repeated = Self.say("vamos a hablar de la importancia", to: &aligner, from: 10)
+        #expect(repeated.segmentIndex == 1 && repeated.wordIndex == 6)
+        #expect(repeated.fillersSinceAdvance == 6)
+        let onward = Self.say("del ensayo", to: &aligner, from: 13)
+        #expect(onward.wordIndex == 8)
+        #expect(onward.fillersSinceAdvance == 0)
+        // "o sea" es una muletilla.
+        let filler = Self.say("o sea", to: &aligner, from: 15)
+        #expect(filler.wordIndex == 8)
+    }
 }
