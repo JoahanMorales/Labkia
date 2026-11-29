@@ -149,4 +149,17 @@ import Testing
         let filler = Self.say("o sea", to: &aligner, from: 15)
         #expect(filler.wordIndex == 8)
     }
+
+    @Test func una_palabra_improvisada_corta_no_salta_adelante() {
+        // Al empezar la oración 6 (segment 5) improvisa "y esto lo digo con mis propias palabras". El "y" está 11
+        // palabras adelante en el guion; un "tu" reciente no basta como contexto para saltar hasta ahí.
+        var aligner = ScriptAligner(segments: Self.pitch, startingAt: 4)
+        Self.say("pegas tu guion tocas ensayar y hablas como si ya estuvieras frente a tu público", to: &aligner, from: 1)
+        #expect(aligner.state.segmentIndex == 5 && aligner.state.wordIndex == 0)
+        let improvised = Self.say("y esto lo digo con mis propias palabras", to: &aligner, from: 7)
+        #expect(improvised.segmentIndex == 5 && improvised.wordIndex == 0)
+        let back = Self.say("la app escucha tu voz", to: &aligner, from: 10)
+        #expect(back.segmentIndex == 5 && back.wordIndex == 5)
+        #expect(back.fillersSinceAdvance == 0)
+    }
 }
