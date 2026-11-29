@@ -6,10 +6,11 @@
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
 - Commands: `xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
-- Next: Another agent reviews https://github.com/JoahanMorales/Labkia/pull/36; run .uak/bin/smoke
+- Next: Humano: Edits a file outside Paths: App/Features/Root/RootView.swift. Revert that file on the branch (git checkout origin/main -- App/Features/Root/RootView.swift), or the human merges the PR
 
 ## History
 - 1795985049 | CLAIMED | joahan-1 | claim; next: crear `App/Features/ScriptEditor/ScriptEditorView.swift` con los componentes de `App/DesignSystem/`. | Harness: unknown | Model: unknown
 - 1795985580 | CLAIMED | joahan-1 | pending decision LBK-018-1795985580; option: Tocar App/Features/Root/RootView.swift (dueño LBK-017, ya integrada, mismo agente) solo para que la pestaña Guiones muestre ScriptsScreen; Why: Sin esa línea la pantalla de LBK-018 no se ve en la app; abrir un followup de LBK-017 para una línea retrasa sin beneficio | Harness: unknown | Model: unknown
 - 1795985658 | REVIEW | joahan-1 | done; PR https://github.com/JoahanMorales/Labkia/pull/36; evidence: Verify BUILD SUCCEEDED; test-app APP_TESTS_PASS; Release BUILD SUCCEEDED; design-critic SHIP 5dcfb3e; reviewer: - | Harness: unknown | Model: unknown
 - 1795985746 | REVIEW | joahan-2 | review; approve; SHA 5dcfb3ee5532a06991b196137787b9d1c20902bb; reviewer joahan-2 (checks green) | Harness: claude-code | Model: claude-opus-5-5
+- 1795985797 | REVIEW | joahan-1 | merge rechazado; Edits a file outside Paths: App/Features/Root/RootView.swift. Revert that file on the branch (git checkout origin/main -- App/Features/Root/RootView.swift), or the human merges the PR | Harness: claude-code | Model: claude-opus-5-5
