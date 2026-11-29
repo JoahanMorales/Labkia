@@ -23,7 +23,7 @@ struct RootView: View {
 
     private var tabs: some View {
         TabView {
-            Tab(String(localized: "root.tab.scripts", table: "Root"), systemImage: "text.alignleft") {
+            Tab(String(localized: "root.tab.scripts", table: "Root"), systemImage: "theatermasks") {
                 placeholder(String(localized: "root.tab.scripts", table: "Root"), "wind",
                             Text("root.tagline", tableName: "Root"))
             }
