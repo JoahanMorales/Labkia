@@ -10,6 +10,8 @@ struct ScriptsScreen: View {
     @State private var editor: EditorRequest?
     @State private var rehearsal: RehearsalLaunch?
     @State private var showDemo = false
+    /// Micrófono negado en el ensayo: abrir la demostración en cuanto el ensayo termine de cerrarse.
+    @State private var demoAfterRehearsal = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -39,7 +41,12 @@ struct ScriptsScreen: View {
                 Task { await library.prepareCues(for: saved) }
             }
         }
-        .fullScreenCover(item: $rehearsal) { launch in
+        .fullScreenCover(item: $rehearsal, onDismiss: {
+            if demoAfterRehearsal {
+                demoAfterRehearsal = false
+                showDemo = true
+            }
+        }) { launch in
             rehearsalScreen(launch)
         }
         .fullScreenCover(isPresented: $showDemo) { DemoModeView() }
@@ -135,12 +142,9 @@ struct ScriptsScreen: View {
             rehearsal = nil
             Task { await library.load() }
         }, onDemo: {
-            // Micrófono negado: cierra el ensayo y abre la demostración (LBK-020) cuando termine de cerrarse.
+            // Micrófono negado: cierra el ensayo; la demostración (LBK-020) se abre en su onDismiss.
+            demoAfterRehearsal = true
             rehearsal = nil
-            Task {
-                try? await Task.sleep(for: .milliseconds(450))
-                showDemo = true
-            }
         })
     }
 
