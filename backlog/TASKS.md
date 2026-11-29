@@ -37,3 +37,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - SessionSummary: solo cuentan como días limpios las oraciones que la sesión alcanzó (interrumpidas y oraciones nuevas no dominan por error)
 - **Verify:** `swift test --package-path Packages/LabkiaCore --filter SessionSummary`
+
+## LBK-047 · Alineador: una palabra improvisada corta (y, de, la) no salta adelante; el contexto exige palabras cercanas y no cortas (follow-up of LBK-007)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** LBK-007
+- **Follow-up of:** LBK-007
+- **Paths:** Packages/LabkiaCore/Sources/LabkiaCore/Aligner/, Packages/LabkiaCore/Tests/LabkiaCoreTests/Aligner/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Alineador: una palabra improvisada corta (y, de, la) no salta adelante; el contexto exige palabras cercanas y no cortas
+- **Verify:** `swift test --package-path Packages/LabkiaCore --filter Aligner`
