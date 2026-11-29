@@ -8,6 +8,7 @@ struct ScriptDetailView: View {
     let library: ScriptLibrary
     let scriptID: UUID
     let onEdit: (ScriptItem) -> Void
+    let onRehearse: (ScriptItem) -> Void
 
     private var item: ScriptItem? { library.items.first { $0.id == scriptID } }
 
@@ -20,6 +21,7 @@ struct ScriptDetailView: View {
                         CueAudioBanner(state: library.cueState(for: item.id)) {
                             Task { await library.prepareCues(for: item) }
                         }
+                        PrimaryButton(title: "Ensayar", systemImage: "theatermasks.fill") { onRehearse(item) }
                         sentences(item)
                     }
                     .padding(.horizontal, 20).padding(.vertical, 8)
