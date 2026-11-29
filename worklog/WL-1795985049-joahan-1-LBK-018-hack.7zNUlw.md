@@ -10,3 +10,4 @@
 
 ## History
 - 1795985049 | CLAIMED | joahan-1 | claim; next: crear `App/Features/ScriptEditor/ScriptEditorView.swift` con los componentes de `App/DesignSystem/`. | Harness: unknown | Model: unknown
+- 1795985580 | CLAIMED | joahan-1 | pending decision LBK-018-1795985580; option: Tocar App/Features/Root/RootView.swift (dueño LBK-017, ya integrada, mismo agente) solo para que la pestaña Guiones muestre ScriptsScreen; Why: Sin esa línea la pantalla de LBK-018 no se ve en la app; abrir un followup de LBK-017 para una línea retrasa sin beneficio | Harness: unknown | Model: unknown
