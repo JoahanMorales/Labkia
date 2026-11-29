@@ -1,22 +1,39 @@
-import LabkiaCore
 import SwiftUI
 
-/// Marcador de posición: el design lock (LBK-017) lo reemplaza por la navegación con Guiones, Progreso y Ajustes.
+/// Navegación de Labkia: Guiones, Progreso y Ajustes (las pantallas reales llegan con LBK-018, LBK-032 y LBK-028).
+/// Con los argumentos de arranque `-designLock rehearsal|dashboard` y `-designDirection brisa|cielo|papel` muestra
+/// una pantalla de muestra para las capturas del design lock (docs/design-lock/shoot.sh).
 struct RootView: View {
+    private let theme = Theme.current
+    private let designLockScreen = UserDefaults.standard.string(forKey: "designLock")
+
     var body: some View {
-        ContentUnavailableView {
-            Label {
-                Text("root.title", tableName: "Root")
-            } icon: {
-                Image(systemName: "wind")
+        Group {
+            switch designLockScreen {
+            case "rehearsal": RehearsalMock()
+            case "dashboard": DashboardMock()
+            default: tabs
             }
-        } description: {
-            Text("root.tagline", tableName: "Root")
         }
-        .accessibilityElement(children: .combine)
+        .environment(\.theme, theme)
+        .tint(theme.cue)
+    }
+
+    private var tabs: some View {
+        TabView {
+            Tab(String(localized: "root.tab.scripts", table: "Root"), systemImage: "text.alignleft") {
+                ContentUnavailableView(String(localized: "root.tab.scripts", table: "Root"), systemImage: "wind", description: Text("root.tagline", tableName: "Root"))
+            }
+            Tab(String(localized: "root.tab.progress", table: "Root"), systemImage: "chart.bar.xaxis") {
+                DashboardMock()
+            }
+            Tab(String(localized: "root.tab.settings", table: "Root"), systemImage: "gearshape") {
+                ContentUnavailableView(String(localized: "root.tab.settings", table: "Root"), systemImage: "gearshape")
+            }
+        }
     }
 }
 
-#Preview {
-    RootView()
-}
+#Preview("Ensayo · Brisa") { RehearsalMock().environment(\.theme, .make(.brisa)) }
+#Preview("Tablero · Cielo") { DashboardMock().environment(\.theme, .make(.cielo)) }
+#Preview("Ensayo · Papel") { RehearsalMock().environment(\.theme, .make(.papel)) }
