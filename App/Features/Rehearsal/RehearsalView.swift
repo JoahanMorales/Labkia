@@ -8,6 +8,7 @@ struct RehearsalView: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("labkiaHaptics") private var haptics = true
     @State private var model: RehearsalModel
     /// Al terminar: la sesión guardada (el resumen, LBK-021, la abre).
@@ -43,6 +44,7 @@ struct RehearsalView: View {
                 .accessibilityHidden(true)
             content
                 .padding(.horizontal, 22).padding(.vertical, 8)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
         .environment(\.colorScheme, .dark)
         .sensoryFeedback(.impact(weight: .light), trigger: model.cueCount) { _, _ in haptics }
@@ -120,7 +122,7 @@ struct RehearsalView: View {
                 VStack(spacing: 8) {
                     Text(cue.text).font(.system(size: Self.cueSize(cue.level), weight: .bold, design: .rounded))
                         .foregroundStyle(theme.spot).multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.4).lineLimit(3)
+                        .minimumScaleFactor(0.5).lineLimit(5)
                     HStack(spacing: 8) {
                         Text(Self.label(for: cue)).font(theme.body(.caption).weight(.bold)).tracking(1.2)
                             .foregroundStyle(theme.stageSoft)
@@ -129,7 +131,7 @@ struct RehearsalView: View {
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("\(Self.label(for: cue).capitalized): \(cue.text)")
-                .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             }
         }
     }
@@ -147,7 +149,7 @@ struct RehearsalView: View {
         return Text(spoken + rest).font(theme.title(.title2).weight(.medium))
             .multilineTextAlignment(.center).lineSpacing(6)
             .accessibilityLabel(segment?.text ?? "")
-            .animation(.easeOut(duration: 0.2), value: said)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: said)
     }
 
     // MARK: Permisos y errores
@@ -231,13 +233,9 @@ struct RehearsalView: View {
         }
     }
 
-    /// La pista es siempre lo más grande; baja un poco con el escalón para que la larga quepa sin cortarse.
+    /// La pista es siempre lo más grande y nunca menos de 56 pt (DESIGN.md); si una larga no cabe, se encoge sola.
     static func cueSize(_ level: CueLevel) -> CGFloat {
-        switch level {
-        case .corta: 66
-        case .media: 52
-        case .larga: 42
-        }
+        level == .corta ? 66 : 56
     }
 
     static func step(_ level: CueLevel) -> Int {
