@@ -24,6 +24,7 @@ public actor SessionJournal {
     }
 
     public func begin(session: Session, context: SessionContext) async throws {
+        try await flush()   // lo pendiente de la sesión anterior se guarda antes de empezar otra
         var started = session
         started.status = .enCurso
         sessionID = session.id
