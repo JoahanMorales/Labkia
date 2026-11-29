@@ -1,12 +1,12 @@
 # worklog/WL-1795992520-joahan-1-LBK-020-hack.EmNvvt.md · LBK-020
 
 ## Live summary
-- Done: DemoModel + DemoModeView compilan (Debug y Release); demo arranca y avanza en simulador
+- Done: Debug y Release BUILD SUCCEEDED; demo en vivo en simulador: pistas a 0:56 y 1:53, fin 2:33 con 2 trabas; design-critic SHIP aaf36b5
 - Decision: misma escena que RehearsalView con piezas compartidas; no guarda sesión
 - Why: acceptance LBK-020
 - Failing: crash al sonar la primera pista (SynthesizedCueSpeaker: búfer mono en player estéreo) → LBK-050
 - Commands: hook local temporal en ScriptsScreen (-labkiaDemo live|shot), NO commitear
-- Next: commit demo, critic, PR
+- Next: Another agent reviews https://github.com/JoahanMorales/Labkia/pull/42; run .uak/bin/smoke
 
 ## History
 - 1795992520 | CLAIMED | joahan-1 | claim; next: crear `App/Features/Demo/DemoModeView.swift` que alimente la vista de ensayo con `TimelineReplayer`. | Harness: unknown | Model: unknown
@@ -14,3 +14,4 @@
 - 1795992893 | CLAIMED | joahan-1 | checkpoint; next: tras LBK-050: rebase, demo en vivo con capturas en las dos pistas y al final, quitar hook, critic, PR | Harness: unknown | Model: unknown
 - 1795992902 | AVAILABLE | joahan-1 | release; claim released by joahan-1; reason: -; summary kept | Harness: unknown | Model: unknown
 - 1795993484 | CLAIMED | joahan-1 | claim; next: commit demo, critic, PR | Harness: unknown | Model: unknown
+- 1795993568 | REVIEW | joahan-1 | done; PR https://github.com/JoahanMorales/Labkia/pull/42; evidence: Debug y Release BUILD SUCCEEDED; demo en vivo en simulador: pistas a 0:56 y 1:53, fin 2:33 con 2 trabas; design-critic SHIP aaf36b5; reviewer: - | Harness: unknown | Model: unknown
