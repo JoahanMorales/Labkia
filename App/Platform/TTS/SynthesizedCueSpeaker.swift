@@ -1,0 +1,257 @@
+import AVFoundation
+import Foundation
+import LabkiaCore
+
+/// Voz de las pistas (IDEA §5.2, LBK-015). Implementa `CueSpeaking`:
+/// - `prepare`: al guardar el guion genera un archivo por oración con `AVSpeechSynthesizer` (voz es-MX) y guarda en
+///   qué segundo empieza cada palabra. Nunca sintetiza durante el ensayo. Solo regenera las oraciones que cambiaron.
+/// - `play`: reproduce solo el tramo de palabras de la pista, desde audio precargado en memoria, con un desvanecido
+///   corto; se cancela al instante. Si falta el archivo suena un tono corto (respaldo de IDEA §7).
+/// Comparte el `AVAudioEngine` de la sesión de audio (LBK-013) para no pelear por la ruta de audio.
+actor SynthesizedCueSpeaker: CueSpeaking {
+    private let engine: AVAudioEngine
+    private let player = AVAudioPlayerNode()
+    private let directory: URL
+    private var audios: [String: SegmentAudio] = [:]
+    private var buffers: [String: AVAudioPCMBuffer] = [:]
+    private var attached = false
+    /// Milisegundos entre la orden de reproducir y el inicio del sonido de la última pista (meta < 150 ms).
+    private(set) var lastLatencyMilliseconds: Double?
+
+    /// `directory`: la carpeta de audios de pistas en Caches (`LabkiaStorage.cueAudioDirectory`, LBK-016).
+    init(engine: AVAudioEngine,
+         directory: URL = URL.cachesDirectory.appending(path: "Labkia/cues", directoryHint: .isDirectory)) {
+        self.engine = engine
+        self.directory = directory
+    }
+
+    // MARK: CueSpeaking
+
+    func prepare(_ requests: [CueAudioRequest]) async throws -> [SegmentAudio] {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        var result: [SegmentAudio] = []
+        for request in requests {
+            let fileName = "\(request.segmentStableID).caf"
+            if let cached = audios[request.segmentStableID] ?? loadIndex(request.segmentStableID),
+               FileManager.default.fileExists(atPath: directory.appending(path: fileName).path(percentEncoded: false)) {
+                result.append(cached)       // la oración no cambió: no se regenera
+                continue
+            }
+            let audio = try await synthesize(request, fileName: fileName)
+            audios[request.segmentStableID] = audio
+            saveIndex(audio)
+            result.append(audio)
+        }
+        return result
+    }
+
+    func play(_ cue: Cue) async {
+        let requested = ContinuousClock.now
+        attachIfNeeded()
+        let buffer = slice(for: cue) ?? Self.tone(format: player.outputFormat(forBus: 0))
+        guard let buffer else { return }
+        player.stop()
+        Self.schedule(buffer, on: player)
+        if !engine.isRunning { try? engine.start() }
+        player.play()
+        let elapsed = ContinuousClock.now - requested
+        lastLatencyMilliseconds = Double(elapsed.components.attoseconds) / 1e15 + Double(elapsed.components.seconds) * 1000
+    }
+
+    /// Programa el búfer sin esperar a que termine de sonar (la variante async esperaría la reproducción completa).
+    private static func schedule(_ buffer: AVAudioPCMBuffer, on player: AVAudioPlayerNode) {
+        player.scheduleBuffer(buffer, at: nil, options: .interrupts, completionHandler: nil)
+    }
+
+    func cancel() async {
+        player.stop()
+    }
+
+    /// Deja en memoria el audio de estas oraciones (la actual y la siguiente) para no leer disco al dar la pista.
+    func preload(_ stableIDs: [String]) {
+        for id in stableIDs where buffers[id] == nil {
+            let url = directory.appending(path: "\(id).caf")
+            guard let file = try? AVAudioFile(forReading: url),
+                  let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)),
+                  (try? file.read(into: buffer)) != nil else { continue }
+            buffers[id] = buffer
+        }
+        let keep = Set(stableIDs)
+        if buffers.count > 4 { buffers = buffers.filter { keep.contains($0.key) } }
+    }
+
+    // MARK: Síntesis
+
+    private func synthesize(_ request: CueAudioRequest, fileName: String) async throws -> SegmentAudio {
+        let url = directory.appending(path: fileName)
+        let utterance = AVSpeechUtterance(string: request.text)
+        utterance.voice = AVSpeechSynthesisVoice(language: "es-MX")
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.95
+        let tokenRanges = Self.tokenRanges(in: request.text, count: request.words.count)
+        let collector = SynthesisCollector(url: url, tokenRanges: tokenRanges)
+        let synthesizer = AVSpeechSynthesizer()
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            collector.onFinish = { error in
+                if let error { continuation.resume(throwing: error) } else { continuation.resume() }
+            }
+            synthesizer.write(utterance, toBufferCallback: { buffer in
+                collector.append(buffer)
+            }, toMarkerCallback: { markers in
+                collector.mark(markers)
+            })
+        }
+        return SegmentAudio(segmentStableID: request.segmentStableID, fileName: fileName,
+                            wordStartTimes: collector.wordStartTimes(count: request.words.count))
+    }
+
+    /// El rango de texto de cada palabra (tokens con letras o números, igual que `CueBuilder`).
+    static func tokenRanges(in text: String, count: Int) -> [NSRange] {
+        let ns = text as NSString
+        var ranges: [NSRange] = []
+        var location = 0
+        for token in text.split(whereSeparator: \.isWhitespace) where token.contains(where: { $0.isLetter || $0.isNumber }) {
+            let range = ns.range(of: String(token), range: NSRange(location: location, length: ns.length - location))
+            guard range.location != NSNotFound else { break }
+            ranges.append(range)
+            location = range.location + range.length
+        }
+        return ranges.count == count ? ranges : []
+    }
+
+    // MARK: Reproducción
+
+    private func attachIfNeeded() {
+        guard !attached else { return }
+        engine.attach(player)
+        engine.connect(player, to: engine.mainMixerNode, format: nil)
+        attached = true
+    }
+
+    /// Solo el tramo de la pista: de la palabra de inicio hasta la siguiente a la última, con 10 ms de desvanecido.
+    private func slice(for cue: Cue) -> AVAudioPCMBuffer? {
+        if buffers[cue.segmentStableID] == nil { preload([cue.segmentStableID]) }
+        guard let audio = audios[cue.segmentStableID] ?? loadIndex(cue.segmentStableID),
+              let source = buffers[cue.segmentStableID], audio.wordStartTimes.indices.contains(cue.startWord) else { return nil }
+        let rate = source.format.sampleRate
+        let start = AVAudioFramePosition(audio.wordStartTimes[cue.startWord] * rate)
+        let endWord = cue.startWord + cue.wordCount
+        let end = endWord < audio.wordStartTimes.count
+            ? AVAudioFramePosition(audio.wordStartTimes[endWord] * rate)
+            : AVAudioFramePosition(source.frameLength)
+        let length = AVAudioFrameCount(max(0, min(end, AVAudioFramePosition(source.frameLength)) - start))
+        guard length > 0, let out = AVAudioPCMBuffer(pcmFormat: source.format, frameCapacity: length),
+              let input = source.floatChannelData, let output = out.floatChannelData else { return nil }
+        out.frameLength = length
+        let fade = min(Int(rate * 0.01), Int(length) / 2)
+        for channel in 0..<Int(source.format.channelCount) {
+            for i in 0..<Int(length) {
+                var gain: Float = 1
+                if i < fade { gain = Float(i) / Float(max(1, fade)) }
+                if i >= Int(length) - fade { gain = min(gain, Float(Int(length) - i) / Float(max(1, fade))) }
+                output[channel][i] = input[channel][Int(start) + i] * gain
+            }
+        }
+        return out
+    }
+
+    /// Tono corto de 880 Hz (0.15 s): la pista cuando no hay audio de la oración.
+    static func tone(format: AVAudioFormat) -> AVAudioPCMBuffer? {
+        let rate = format.sampleRate > 0 ? format.sampleRate : 44_100
+        guard let mono = AVAudioFormat(standardFormatWithSampleRate: rate, channels: max(1, format.channelCount)),
+              let buffer = AVAudioPCMBuffer(pcmFormat: mono, frameCapacity: AVAudioFrameCount(rate * 0.15)),
+              let data = buffer.floatChannelData else { return nil }
+        buffer.frameLength = buffer.frameCapacity
+        for channel in 0..<Int(mono.channelCount) {
+            for i in 0..<Int(buffer.frameLength) {
+                let envelope = sin(Double.pi * Double(i) / Double(buffer.frameLength))
+                data[channel][i] = Float(sin(2 * Double.pi * 880 * Double(i) / rate) * 0.25 * envelope)
+            }
+        }
+        return buffer
+    }
+
+    // MARK: Índice (tiempos por palabra) junto al audio
+
+    private func indexURL(_ stableID: String) -> URL { directory.appending(path: "\(stableID).json") }
+
+    private func saveIndex(_ audio: SegmentAudio) {
+        try? JSONEncoder().encode(audio).write(to: indexURL(audio.segmentStableID), options: .atomic)
+    }
+
+    private func loadIndex(_ stableID: String) -> SegmentAudio? {
+        guard let data = try? Data(contentsOf: indexURL(stableID)),
+              let audio = try? JSONDecoder().decode(SegmentAudio.self, from: data) else { return nil }
+        audios[stableID] = audio
+        return audio
+    }
+}
+
+/// Junta los búferes y marcadores que entrega `AVSpeechSynthesizer.write` desde su propio hilo.
+/// `@unchecked Sendable`: todo el estado está protegido por `lock`.
+private final class SynthesisCollector: @unchecked Sendable {
+    private let lock = NSLock()
+    private let url: URL
+    private let tokenRanges: [NSRange]
+    private var file: AVAudioFile?
+    private var framesWritten: AVAudioFramePosition = 0
+    private var sampleRate: Double = 0
+    private var starts: [Int: Double] = [:]
+    private var finished = false
+    var onFinish: ((Error?) -> Void)?
+
+    init(url: URL, tokenRanges: [NSRange]) {
+        self.url = url
+        self.tokenRanges = tokenRanges
+    }
+
+    func append(_ buffer: AVAudioBuffer) {
+        lock.lock(); defer { lock.unlock() }
+        guard !finished else { return }
+        guard let pcm = buffer as? AVAudioPCMBuffer, pcm.frameLength > 0 else {
+            finished = true
+            file = nil      // cierra el archivo
+            onFinish?(nil)
+            return
+        }
+        do {
+            if file == nil {
+                try? FileManager.default.removeItem(at: url)
+                file = try AVAudioFile(forWriting: url, settings: pcm.format.settings,
+                                       commonFormat: pcm.format.commonFormat, interleaved: pcm.format.isInterleaved)
+                sampleRate = pcm.format.sampleRate
+            }
+            try file?.write(from: pcm)
+            framesWritten += AVAudioFramePosition(pcm.frameLength)
+        } catch {
+            finished = true
+            onFinish?(error)
+        }
+    }
+
+    /// Cada marcador de palabra llega en orden con el audio: su inicio es lo ya escrito en ese momento.
+    func mark(_ markers: [AVSpeechSynthesisMarker]) {
+        lock.lock(); defer { lock.unlock() }
+        let seconds = sampleRate > 0 ? Double(framesWritten) / sampleRate : 0
+        for marker in markers where marker.mark == .word {
+            guard let index = tokenRanges.firstIndex(where: { NSLocationInRange(marker.textRange.location, $0) }),
+                  starts[index] == nil else { continue }
+            starts[index] = seconds
+        }
+    }
+
+    /// Un tiempo por palabra; las que no tuvieron marcador se interpolan entre sus vecinas.
+    func wordStartTimes(count: Int) -> [Double] {
+        lock.lock(); defer { lock.unlock() }
+        let total = sampleRate > 0 ? Double(framesWritten) / sampleRate : 0
+        var times = (0..<count).map { starts[$0] }
+        var last = 0.0
+        for i in 0..<count {
+            if let t = times[i] { last = t; continue }
+            let next = (i + 1..<count).first { times[$0] != nil }.flatMap { times[$0] } ?? total
+            let gap = (next - last) / Double((i + 1..<count).first { times[$0] != nil }.map { $0 - i + 1 } ?? (count - i + 1))
+            times[i] = last + gap
+            last = times[i]!
+        }
+        return times.map { $0 ?? 0 }
+    }
+}
