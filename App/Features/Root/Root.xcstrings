@@ -1,28 +1,61 @@
 {
-  "sourceLanguage" : "es-MX",
-  "strings" : {
-    "root.tagline" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te sopla lo que sigue cuando te trabas."
+  "sourceLanguage": "es-MX",
+  "strings": {
+    "root.tagline": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te sopla lo que sigue cuando te trabas."
           }
         }
       }
     },
-    "root.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Labkia"
+    "root.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Labkia"
+          }
+        }
+      }
+    },
+    "root.tab.scripts": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guiones"
+          }
+        }
+      }
+    },
+    "root.tab.progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progreso"
+          }
+        }
+      }
+    },
+    "root.tab.settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
           }
         }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }
