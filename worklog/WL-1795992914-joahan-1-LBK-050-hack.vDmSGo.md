@@ -11,3 +11,4 @@
 ## History
 - 1795992914 | CLAIMED | joahan-1 | claim; next: Write its tests, see them fail (uak red LBK-050), then implement until this passes: `xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build` | Harness: unknown | Model: unknown
 - 1795993196 | REVIEW | joahan-1 | done; PR https://github.com/JoahanMorales/Labkia/pull/41; evidence: antes: SIGABRT en scheduleBuffer a los 56 s de la demo (primera pista); después: demo completa sin excepciones; Debug y Release BUILD SUCCEEDED · no red: AppTests fuera de los Paths de LBK-015; reproducción en simulador antes/después como evidencia; reviewer: - | Harness: unknown | Model: unknown
+- 1795993249 | REVIEW | joahan-2 | review; approve; SHA 2ae770efe6508bae695017808ffac24f888c003f; reviewer joahan-2 (checks running) | Harness: claude-code | Model: claude-opus-5-5
