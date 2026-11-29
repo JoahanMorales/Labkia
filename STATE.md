@@ -1,9 +1,9 @@
 # STATE
 
 Phase: execution
-Updated: 1795938336
-AVAILABLE: (41; last 12) ... LBK-031 LBK-032 LBK-033 LBK-034 LBK-035 LBK-036 LBK-037 LBK-038 LBK-039 LBK-040 LBK-042 LBK-043 
-CLAIMED: -
+Updated: 1795938351
+AVAILABLE: (40; last 12) ... LBK-031 LBK-032 LBK-033 LBK-034 LBK-035 LBK-036 LBK-037 LBK-038 LBK-039 LBK-040 LBK-042 LBK-043 
+CLAIMED: LBK-026 
 BLOCKED: -
 REVIEW: LBK-001 LBK-002 
 INTEGRATED: -
@@ -12,9 +12,11 @@ CANCELLED: -
 Claims (first 24; status --task ID shows detail):
 LBK-001 | REVIEW | joahan-1 | until 1795952200
 LBK-002 | REVIEW | joahan-1 | until 1795952736
+LBK-026 | CLAIMED | joahan-1 | until 1795941051
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
+- 1795938351 | deadline decision/LBK-041-1795937387/1795938287 | BLOCKED_OTHER_TASK | Option: XcodeGen 2.49.0 genera el proyecto; .xcodeproj no se sube; Why: evita conflictos entre
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
