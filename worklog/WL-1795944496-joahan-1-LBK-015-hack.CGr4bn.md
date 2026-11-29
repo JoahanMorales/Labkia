@@ -11,3 +11,4 @@
 ## History
 - 1795944496 | CLAIMED | joahan-1 | claim; next: crear `App/Platform/TTS/SynthesizedCueSpeaker.swift` que implemente `CueSpeaking`. | Harness: unknown | Model: unknown
 - 1795944789 | REVIEW | joahan-1 | done; PR https://github.com/JoahanMorales/Labkia/pull/26; evidence: Build Debug y Release exit 0 sin advertencias; PRIVACY_OK; validación de audio pendiente en iPhone (spike H3); reviewer: - | Harness: unknown | Model: unknown
+- 1795945641 | REVIEW | joahan-2 | review; approve; SHA 5fba142e347ec19b0a94f9d8a466102578615ea5; reviewer joahan-2 (checks running) | Harness: unknown | Model: unknown
