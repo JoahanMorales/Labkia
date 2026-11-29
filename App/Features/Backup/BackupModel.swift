@@ -55,15 +55,18 @@ final class BackupModel {
             return String(localized: "Ya tenías todo lo de este respaldo. No se agregó nada ni se duplicó nada.")
         }
         var parts: [String] = []
-        if summary.scriptsAdded > 0 { parts.append(String(localized: "\(summary.scriptsAdded) guiones")) }
-        if summary.versionsAdded > 0 { parts.append(String(localized: "\(summary.versionsAdded) versiones de guion")) }
-        if summary.sessionsAdded > 0 { parts.append(String(localized: "\(summary.sessionsAdded) sesiones")) }
-        if summary.recordsAdded > 0 { parts.append(String(localized: "\(summary.recordsAdded) registros de ensayo")) }
+        func count(_ n: Int, _ one: String, _ many: String) {
+            if n > 0 { parts.append("\(n) \(n == 1 ? one : many)") }
+        }
+        count(summary.scriptsAdded, String(localized: "guion"), String(localized: "guiones"))
+        count(summary.versionsAdded, String(localized: "versión de guion"), String(localized: "versiones de guion"))
+        count(summary.sessionsAdded, String(localized: "sesión"), String(localized: "sesiones"))
+        count(summary.recordsAdded, String(localized: "registro de ensayo"), String(localized: "registros de ensayo"))
         let added = parts.formatted(.list(type: .and))
         if summary.alreadyPresent > 0 {
-            return String(localized: "Se agregaron \(added). \(summary.alreadyPresent) que ya tenías no se duplicaron.")
+            return String(localized: "Se agregó: \(added). \(summary.alreadyPresent) que ya tenías no se duplicaron.")
         }
-        return String(localized: "Se agregaron \(added).")
+        return String(localized: "Se agregó: \(added).")
     }
 
     static func message(for error: BackupError) -> String {

@@ -26,7 +26,7 @@ public struct RestoreSummary: Sendable, Equatable {
 /// Mezcla datos de dos lados por id (UUIDv7, `docs/data/DATA.md` §1.6). Lo usan "Restaurar" (LBK-038) y la
 /// sincronización con iCloud (LBK-039).
 ///
-/// Reglas, siempre las mismas en los dos lados para que mezclar A con B dé lo mismo que B con A:
+/// Reglas deterministas (las mismas en restaurar y en sincronizar); en un empate se queda el lado de aquí:
 /// - **Hechos** (`Record`): inmutables, así que mezclar es unir; un id repetido se queda una sola vez.
 /// - **`Script`** (lo único que cambia es título, fecha y versión actual): gana el que apunta a la versión más
 ///   nueva, es decir el `currentVersionID` mayor (UUIDv7 ordena por tiempo). Si empatan, se queda el de aquí.
@@ -89,9 +89,12 @@ public enum RecordMerger {
         for session in existingSessions.values {
             for record in try await store.records(sessionID: session.id) { existingFacts.insert(record.id) }
         }
-        // Versiones ya guardadas de guiones del respaldo cuyo `Script` todavía no está (una restauración cortada).
+        // Hechos ya guardados de guiones o sesiones del respaldo que todavía no están (una restauración cortada).
         for script in archive.scripts where existingScripts[script.id] == nil {
             for version in try await store.versions(scriptID: script.id) { existingFacts.insert(version.id) }
+        }
+        for session in archive.sessions where existingSessions[session.id] == nil {
+            for record in try await store.records(sessionID: session.id) { existingFacts.insert(record.id) }
         }
 
         var summary = RestoreSummary()
