@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ronda 2 del design lock: 3 variantes de Brisa × 2 pantallas × claro/oscuro, más las propuestas de ícono.
+# Ronda 3 del design lock: 3 variaciones de Aire × 2 pantallas × claro/oscuro, más las propuestas de ícono.
 # Uso: bash docs/design-lock/shoot.sh   → docs/design-lock/screens/<variante>-<pantalla>-<apariencia>.png e icons.png
 set -euo pipefail
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
@@ -27,13 +27,13 @@ shot() {
 }
 for appearance in light dark; do
   xcrun simctl ui "$udid" appearance "$appearance"
-  for variant in corriente aire susurro; do
+  for variant in amanecer foco nube; do
     for screen in rehearsal dashboard; do
       shot "$screen" "$variant" "$variant-$screen-$appearance"
     done
   done
 done
 xcrun simctl ui "$udid" appearance light
-shot icons corriente icons
+shot icons amanecer icons
 xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
 xcrun simctl ui "$udid" appearance light

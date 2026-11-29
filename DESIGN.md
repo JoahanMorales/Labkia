@@ -1,8 +1,9 @@
 # Diseño de Labkia
 
-> **Dirección elegida (ronda 1): Brisa.** En la ronda 2, Joahan y Cristopher eligen una variante (Corriente, Aire o
-> Susurro) y un ícono (A–D) viendo `docs/design-lock/index.html`. Después se borran las otras dos variantes de
-> `App/DesignSystem/`, `Theme.current` queda fijo y el ícono elegido va a `App/Assets.xcassets/`.
+> **Elegido hasta ahora:** Brisa (ronda 1) → variante **Aire** e ícono **B** (ronda 2). En la ronda 3 Joahan y
+> Cristopher eligen una variación de Aire (Amanecer, Foco o Nube) y una versión del ícono (B1–B4) viendo
+> `docs/design-lock/index.html`. Después se borran las otras dos de `App/DesignSystem/`, `Theme.current` queda fijo y
+> el ícono va a `App/Assets.xcassets/`.
 
 Punto de partida (IDEA §0): **azul pastel** y el motivo del **viento**, porque la app *te sopla* lo que sigue. Referencias de producto: Granola y Wispr Flow (sobrias, cálidas, poca interfaz). Reglas en `docs/ios/GUIDE.md` §3.
 
@@ -24,14 +25,15 @@ Punto de partida (IDEA §0): **azul pastel** y el motivo del **viento**, porque 
 
 Tipografía: SF Pro Rounded (títulos semibold). El mapa de calor no depende solo del color: dominada sin marca, casi subrayado con puntos, se traba resaltado y en negrita, con leyenda. El viento va siempre en su propio espacio (nunca bajo texto), reacciona al nivel de voz y se queda quieto con Reduce Motion.
 
-## Variantes de la ronda 2
-| | Corriente | Aire | Susurro |
+## Variaciones de Aire (ronda 3)
+Todas: cielo en degradado con nubes difusas (`SkyBackground`) y superficies de cristal (`glassEffect`, iOS 26).
+| | Amanecer | Foco | Nube |
 |---|---|---|---|
-| Superficies | tarjetas sólidas, esquinas 22 pt | cristal (Liquid Glass) sobre cielo en degradado con nubes difusas | sin tarjetas; divisores |
-| Avance del ensayo | corriente con un punto por oración (`WindProgress`) | barra | texto «7 de 20» |
-| La pista | burbuja con la escalera corta → media → larga (`CueBubble`) | resaltada dentro de la oración, con la escalera debajo | nota al margen con trazo a mano (`WhisperStroke`) |
-| Controles del ensayo | Pausa y Terminar discretos | una barra de cristal: viento de tu voz y Terminar | enlace «Terminar ensayo» |
-| Héroe del tablero | anillo de preparación, cifras y tendencia | igual, en cristal | «72 % listo» grande con una frase y la tendencia |
+| Cielo | azul pastel que baja a durazno (`dawn`, `sun`) | azul | azul con nubes de cristal (`DriftingClouds`) |
+| La oración | lo dicho en tinta, la pista resaltada en la oración, lo que sigue atenuado | igual, dentro de una lente de cristal; anterior y siguiente desenfocadas | igual que Amanecer |
+| La pista | resaltada + línea «Te soplé…» con la escalera | resaltada + `CueBubble` con la escalera | resaltada + `CloudCue` (una nube) |
+| Controles | barra de cristal: pausa, viento de tu voz, terminar | pausa, terminar con anillo de viento (`WindRing`), ver guion | Pausa y Terminar (`QuietButton`) |
+| Héroe del tablero | `SunriseGauge`: la preparación es un sol que sale | «Practica «al oído»» con el calentamiento; cifras en mosaicos | la preparación en una nube grande |
 
 ## Recetas por pantalla
 | Pantalla | Recipe | Hero | Tarea |
@@ -44,9 +46,9 @@ Tipografía: SF Pro Rounded (títulos semibold). El mapa de calor no depende sol
 
 ## Componentes (`App/DesignSystem/`)
 - `Theme`: tokens; se pasa por el entorno (`\.theme`). Ninguna vista escribe un color a mano.
-- `WindView` (viento con `intensity` 0–1), `WindProgress`, `SkyBackground`, `WhisperStroke`.
+- `WindView` (viento con `intensity` 0–1), `SkyBackground`, `SunriseGauge`, `WindRing`, `CloudShape`, `DriftingClouds`, `CloudCue`.
 - `LabkiaCard`, `CueBubble`, `CueLadder`, `PrimaryButton`, `QuietButton`, `ReadinessRing`, `HeatScript`, `HeatLegend`.
 - Ícono: `WindGlyph`, dibujado a mano (la licencia de SF Symbols no permite usarlos en íconos de app).
 
 ## Capturas
-`bash docs/design-lock/shoot.sh` regenera las capturas en el simulador del agente: 3 variantes × ensayo y tablero × claro y oscuro, más `icons.png`. Las de la ronda 1 están en `docs/design-lock/screens/ronda-1/`.
+`bash docs/design-lock/shoot.sh` regenera las capturas en el simulador del agente: 3 variaciones × ensayo y tablero × claro y oscuro, más `icons.png`. Las rondas anteriores están en `docs/design-lock/screens/ronda-1/` y `ronda-2/`.
