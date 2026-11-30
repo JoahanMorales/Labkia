@@ -11,7 +11,10 @@ import LabkiaCore
 actor SynthesizedCueSpeaker: CueSpeaking {
     private let engine: AVAudioEngine
     private let player = AVAudioPlayerNode()
-    private let directory: URL
+    /// La carpeta base; los audios viven en una subcarpeta por voz, así cambiar de voz regenera todo.
+    private let baseDirectory: URL
+    private var directory: URL
+    private var voice: AVSpeechSynthesisVoice?
     private var audios: [String: SegmentAudio] = [:]
     private var buffers: [String: AVAudioPCMBuffer] = [:]
     private var attached = false
@@ -22,12 +25,14 @@ actor SynthesizedCueSpeaker: CueSpeaking {
     init(engine: AVAudioEngine,
          directory: URL = URL.cachesDirectory.appending(path: "Labkia/cues", directoryHint: .isDirectory)) {
         self.engine = engine
+        baseDirectory = directory
         self.directory = directory
     }
 
     // MARK: CueSpeaking
 
     func prepare(_ requests: [CueAudioRequest]) async throws -> [SegmentAudio] {
+        await selectVoice()
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         var result: [SegmentAudio] = []
         for request in requests {
@@ -91,12 +96,25 @@ actor SynthesizedCueSpeaker: CueSpeaking {
         if buffers.count > 4 { buffers = buffers.filter { keep.contains($0.key) } }
     }
 
+    // MARK: Voz
+
+    /// Elige la voz (`CueVoice.current`) y, si cambió, apunta a su carpeta y olvida el audio en memoria.
+    private func selectVoice() async {
+        let chosen = await CueVoice.current()
+        let folder = baseDirectory.appending(path: CueVoice.folderName(for: chosen?.identifier), directoryHint: .isDirectory)
+        guard folder != directory else { voice = chosen; return }
+        voice = chosen
+        directory = folder
+        audios = [:]
+        buffers = [:]
+    }
+
     // MARK: Síntesis
 
     private func synthesize(_ request: CueAudioRequest, fileName: String) async throws -> SegmentAudio {
         let url = directory.appending(path: fileName)
         let utterance = AVSpeechUtterance(string: request.text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "es-MX")
+        utterance.voice = voice ?? AVSpeechSynthesisVoice(language: "es-MX")
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.95
         let tokenRanges = Self.tokenRanges(in: request.text, count: request.words.count)
         let collector = SynthesisCollector(url: url, tokenRanges: tokenRanges)
