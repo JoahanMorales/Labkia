@@ -9,6 +9,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1795992449	merge	LBK-038	0	-	82000	joahan-1	claude-code
 1795992455	status	-	0	-	8000	-	claude-code
 1795992468	status	LBK-001	0	-	8000	-	claude-code
@@ -221,3 +222,7 @@
 1796020807	merge	LBK-028	0	-	232000	joahan-1	claude-code
 1796020837	claim	LBK-063	3	owned-path	9000	joahan-1	claude-code
 1796020855	claim	LBK-063	3	owned-path	8000	joahan-1	claude-code
+1796022969	status	LBK-063	0	-	7000	-	claude-code
+1796023327	plan	-	0	-	9000	Joahan	claude-code
+1796023346	claim	LBK-063	0	-	10000	joahan-1	claude-code
+1796023356	inbox	-	0	-	6000	joahan-1	claude-code
