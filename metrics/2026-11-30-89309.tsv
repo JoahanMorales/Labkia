@@ -1,0 +1,132 @@
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+1795992449	merge	LBK-038	0	-	82000	joahan-1	claude-code
+1795992455	status	-	0	-	8000	-	claude-code
+1795992468	status	LBK-001	0	-	8000	-	claude-code
+1795998394
+1795992476	status	LBK-041	1	-	0	-	claude-code
+1795998394
+1795992477	status	LBK-002	1	-	0	-	claude-code
+1795998394
+1795992477	status	LBK-003	1	-	0	-	claude-code
+1795998394
+1795992477	status	LBK-004	1	-	1000	-	claude-code
+1795998394
+1795992478	status	LBK-005	1	-	0	-	claude-code
+1795998394
+1795992478	status	LBK-006	1	-	0	-	claude-code
+1795998394
+1795992478	status	LBK-007	1	-	1000	-	claude-code
+1795998394
+1795992479	status	LBK-008	1	-	0	-	claude-code
+1795998394
+1795992479	status	LBK-009	1	-	0	-	claude-code
+1795998394
+1795992479	status	LBK-010	1	-	1000	-	claude-code
+1795998394
+1795992480	status	LBK-011	1	-	0	-	claude-code
+1795998394
+1795992480	status	LBK-012	1	-	0	-	claude-code
+1795998394
+1795992481	status	LBK-013	1	-	0	-	claude-code
+1795998394
+1795992481	status	LBK-014	1	-	0	-	claude-code
+1795998394
+1795992481	status	LBK-015	1	-	1000	-	claude-code
+1795998394
+1795992482	status	LBK-016	1	-	0	-	claude-code
+1795998394
+1795992482	status	LBK-017	1	-	0	-	claude-code
+1795998394
+1795992482	status	LBK-018	1	-	1000	-	claude-code
+1795998394
+1795992483	status	LBK-019	1	-	0	-	claude-code
+1795998394
+1795992483	status	LBK-020	1	-	0	-	claude-code
+1795998394
+1795992484	status	LBK-021	1	-	0	-	claude-code
+1795998394
+1795992484	status	LBK-022	1	-	0	-	claude-code
+1795998394
+1795992484	status	LBK-023	1	-	1000	-	claude-code
+1795998394
+1795992485	status	LBK-024	1	-	0	-	claude-code
+1795998394
+1795992485	status	LBK-025	1	-	0	-	claude-code
+1795998394
+1795992485	status	LBK-026	1	-	1000	-	claude-code
+1795998394
+1795992486	status	LBK-027	1	-	0	-	claude-code
+1795998394
+1795992486	status	LBK-028	1	-	0	-	claude-code
+1795998394
+1795992487	status	LBK-029	1	-	0	-	claude-code
+1795998394
+1795992487	status	LBK-030	1	-	0	-	claude-code
+1795998394
+1795992487	status	LBK-031	1	-	1000	-	claude-code
+1795992488	status	LBK-032	0	-	7000	-	claude-code
+1795998394
+1795992495	status	LBK-033	1	-	1000	-	claude-code
+1795998394
+1795992496	status	LBK-034	1	-	0	-	claude-code
+1795998394
+1795992496	status	LBK-035	1	-	0	-	claude-code
+1795998394
+1795992496	status	LBK-036	1	-	1000	-	claude-code
+1795998394
+1795992497	status	LBK-037	1	-	1000	-	claude-code
+1795998394
+1795992498	status	LBK-038	1	-	0	-	claude-code
+1795998394
+1795992498	status	LBK-039	1	-	0	-	claude-code
+1795998394
+1795992498	status	LBK-040	1	-	1000	-	claude-code
+1795998394
+1795992499	status	LBK-042	1	-	0	-	claude-code
+1795998394
+1795992499	status	LBK-043	1	-	0	-	claude-code
+1795992520	claim	LBK-020	0	-	10000	joahan-1	claude-code
+1795992530	inbox	-	0	-	8000	joahan-1	claude-code
+1795992865	log	LBK-020	0	-	10000	joahan-1	claude-code
+1795992875	followup	LBK-015	0	-	9000	joahan-1	claude-code
+1795992893	checkpoint	LBK-020	0	-	9000	joahan-1	claude-code
+1795992902	release	LBK-020	0	-	9000	joahan-1	claude-code
+1795992914	claim	LBK-050	0	-	10000	joahan-1	claude-code
+1795992924	inbox	-	0	-	8000	joahan-1	claude-code
+1795992936	status	LBK-050	0	-	9000	joahan-1	claude-code
+1795993196	done	LBK-050	0	-	14000	joahan-1	claude-code
+1795993220	review	LBK-050	0	-	13000	joahan-2	claude-code
+1795993233	status	LBK-050	0	-	1000	joahan-2	claude-code
+1795993249	review	LBK-050	0	-	13000	joahan-2	claude-code
+1795993468	merge	LBK-050	0	-	63000	joahan-1	claude-code
+1795993484	claim	LBK-020	0	-	10000	joahan-1	claude-code
+1795993542	dash	-	0	-	2026	-	claude-code
+1795993568	done	LBK-020	0	-	11000	joahan-1	claude-code
+1795993589	review	LBK-020	0	-	9000	joahan-2	claude-code
+1795993620	review	LBK-020	0	-	11000	joahan-2	claude-code
+1795993694	merge	LBK-020	0	-	58000	joahan-1	claude-code
+1795993700	followup	LBK-020	0	-	8000	joahan-1	claude-code
+1795993711	claim	LBK-051	0	-	9000	joahan-1	claude-code
+1795993720	inbox	-	0	-	9000	joahan-1	claude-code
+1795993788	done	LBK-051	0	-	19000	joahan-1	claude-code
+1795993815	review	LBK-051	0	-	9000	joahan-2	claude-code
+1795993837	review	LBK-051	0	-	12000	joahan-2	claude-code
+1795993920	merge	LBK-051	0	-	67000	joahan-1	claude-code
+1795993926	followup	LBK-018	0	-	10000	joahan-1	claude-code
+1795993939	claim	LBK-052	0	-	11000	joahan-1	claude-code
+1795993950	inbox	-	0	-	8000	joahan-1	claude-code
+1795994167	done	LBK-052	0	-	11000	joahan-1	claude-code
+1795994186	review	LBK-052	0	-	15000	joahan-2	claude-code
+1795994216	review	LBK-052	0	-	17000	joahan-2	claude-code
+1795994301	merge	LBK-052	0	-	64000	joahan-1	claude-code
+1795994308	status	-	0	-	7000	-	claude-code
+1795994323	claim	LBK-032	0	-	10000	joahan-1	claude-code
+1795994333	inbox	-	0	-	9000	joahan-1	claude-code
+1795994809	done	LBK-032	0	-	13000	joahan-1	claude-code
+1795994832	review	LBK-032	0	-	10000	joahan-2	claude-code
+1795994842	status	LBK-032	0	-	1000	joahan-2	claude-code
+1795994877	review	LBK-032	0	-	10000	joahan-2	claude-code
+1795994955	merge	LBK-032	0	-	60000	joahan-1	claude-code
+1795994961	followup	LBK-018	0	-	9000	joahan-1	claude-code
+1795994972	claim	LBK-053	0	-	10000	joahan-1	claude-code
+1795994982	inbox	-	0	-	7000	joahan-1	claude-code
