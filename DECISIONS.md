@@ -30,3 +30,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1796005443 | LBK-056 | follow-up of LBK-019 by joahan-1: Avance anticipado: con voz activa el resaltado avanza a tu ritmo hasta 4 palabras y nunca cruza la oración; se corrige al confirmar el reconocedor | Why: same Paths, no scope change
 - 1796005458 | LBK-057 | follow-up of LBK-040 by joahan-1: Audio del laboratorio blindado: protección de archivo completa, fuera de respaldos, borrado tras exportar y nunca en Release | Why: same Paths, no scope change
 - 1796010329 | LBK-058 | follow-up of LBK-032 by joahan-1: Tablero: botón Practicar abre la pantalla de práctica (PracticeEntryView) del guion elegido | Why: same Paths, no scope change
+- 1796017970 | LBK-027 | Reuse design-lock captures labeled sample data | Why: Paths is README.md only, cannot add images
