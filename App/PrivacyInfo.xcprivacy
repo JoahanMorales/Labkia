@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  Manifiesto de privacidad (docs/ios/GUIDE.md §4). Labkia no rastrea, no recolecta datos y no se conecta
+  Manifiesto de privacidad (docs/ios/GUIDE.md §4). Labkia no rastrea y no se conecta
   a dominios: el audio se procesa en el teléfono y los datos viven en el teléfono y en el iCloud privado del usuario.
   Si una tarea empieza a usar una API con motivo obligatorio (UserDefaults, fechas de archivos, espacio en disco,
   tiempo de arranque), agrega aquí su NSPrivacyAccessedAPIType con el motivo aprobado (p. ej. UserDefaults: CA92.1).
@@ -13,8 +13,33 @@
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
 	<key>NSPrivacyCollectedDataTypes</key>
-	<array/>
+	<array>
+		<!-- «Ayudar a mejorar Labkia» (LBK-035): apagado por defecto; el usuario comparte un ensayo a la vez, sin audio,
+		     y si lo manda al equipo el equipo lo ve. Decisión A de Joahan (2026-11-30, docs/app-store/CHECKLIST.md §4). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSPrivacyAccessedAPITypes</key>
-	<array/>
+	<array>
+		<!-- UserDefaults: vibración, el interruptor «Ayudar a mejorar Labkia»; solo los lee la propia app. -->
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
