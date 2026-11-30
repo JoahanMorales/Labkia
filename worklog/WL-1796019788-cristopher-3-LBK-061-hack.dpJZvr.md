@@ -6,7 +6,7 @@
 - Why: the task's Tests: live in AppTests
 - Failing: none
 - Commands: bash scripts/test-app.sh
-- Next: Wait for review of SHA b22977c
+- Next: Humano: New file outside Paths: AppTests/RehearsalCueTests.swift. Move it into the task's Paths, or a human adds its dir to Additive-Paths in PROJECT.md (new files there need no reservation)
 
 ## History
 - 1796019788 | CLAIMED | cristopher-3 | claim; next: escribir las dos pruebas en `AppTests/`, luego el volumen y el modo en `SynthesizedCueSpeaker`; `uak red LBK-061`.; lessons shown #6,#5 | Harness: unknown | Model: unknown
@@ -17,3 +17,4 @@
 - 1796021139 | REVIEW | cristopher-2 | review; approve; SHA b22977c0c26cb323ae3b29e5f5206938026d6b58; reviewer cristopher-2 (checks running) | Harness: unknown | Model: unknown
 - 1796021172 | REVIEW | cristopher-3 | heartbeat; lease until 1796035572 | Harness: claude-code | Model: unknown
 - 1796021220 | REVIEW | cristopher-3 | heartbeat; lease until 1796035620 | Harness: claude-code | Model: unknown
+- 1796021275 | REVIEW | cristopher-3 | merge rechazado; New file outside Paths: AppTests/RehearsalCueTests.swift. Move it into the task's Paths, or a human adds its dir to Additive-Paths in PROJECT.md (new files there need no reservation) | Harness: claude-code | Model: unknown
