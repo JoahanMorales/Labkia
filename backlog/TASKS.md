@@ -133,3 +133,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Pestaña Progreso: tablero con el store compartido y «Practicar» abre el ensayo
 - **Verify:** `test -s DESIGN.md && ls docs/design-lock/screens/*.png && xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
+
+## LBK-055 · Voz de las pistas: Voz personal del usuario (permiso de iOS) y, si no hay, la mejor voz es-MX instalada (Mejorada/Premium) (follow-up of LBK-050)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** LBK-050
+- **Follow-up of:** LBK-050
+- **Paths:** App/Platform/TTS/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Voz de las pistas: Voz personal del usuario (permiso de iOS) y, si no hay, la mejor voz es-MX instalada (Mejorada/Premium)
+- **Verify:** `xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
