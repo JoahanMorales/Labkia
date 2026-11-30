@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1796022358
+Updated: 1796023327
 AVAILABLE: LBK-036 LBK-039 LBK-062 LBK-063 
 CLAIMED: -
 BLOCKED: -
@@ -14,11 +14,11 @@ LBK-061 | REVIEW | cristopher-3 | until 1796035697
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1796020621 | LBK-059 | palabras opacas (sigla/número/paréntesis) absorben lo no coincidente; contexto empieza en lo último dicho; palabras vacías no saltan solas | Why: la si
 - 1796020677 | LBK-061 | Tests in AppTests/ per the task; Paths amendment requested from the human | Why: the task's Tests: live in AppTests
 - 1796020932 | LBK-059 | opacas absorben; contexto estricto solo en saltos >3; palabras vacías no saltan solas | Why: atasco falso por letras de sigla contadas como repetición
 - 1796021297 | LBK-061 | merge sent to the human (MERGE_HUMAN) | Why: AppTests/RehearsalCueTests.swift is outside Paths
 - 1796022100 | LBK-060 | campos apagados por defecto; tras cancelar por voz no hay traba nueva hasta silencio nuevo o avance | Why: sin eso StallRule repetía pista en atasco-mulet
+- 1796023327 | plan --amend | Joahan/Joahan | amended: LBK-063 Paths: project.yml, Config/, App/LabkiaApp.swift, App/Info.plist, App/PrivacyInfo.xcprivacy, App/Labkia.entitlements,
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
