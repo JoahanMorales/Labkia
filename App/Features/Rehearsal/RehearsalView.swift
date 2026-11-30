@@ -139,7 +139,7 @@ struct RehearsalView: View {
     /// La oración actual: lo dicho en tinta, lo que sigue atenuado.
     private var sentence: some View {
         let index = model.alignment?.segmentIndex ?? 0
-        let said = model.alignment?.wordIndex ?? 0
+        let said = model.displayedWord
         let segment = model.segments.first { $0.index == index }
         let tokens = segment?.text.split(separator: " ").map(String.init) ?? []
         var spoken = AttributedString(tokens.prefix(said).joined(separator: " "))
