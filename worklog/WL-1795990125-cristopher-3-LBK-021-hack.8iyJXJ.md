@@ -16,3 +16,4 @@
 - 1795991039 | BLOCKED | cristopher-3 | En espera por decisión humana (Cristopher): esta Mac no tiene Xcode; se retoma cuando lo instale. Código en feat/lbk-021 @ b049ccb. | Harness: claude-code | Model: unknown
 - 1795998168 | CLAIMED | cristopher-3 | Xcode instalado, retomo | Harness: claude-code | Model: unknown
 - 1795998205 | CLAIMED | cristopher-3 | heartbeat; lease until 1796000905 | Harness: claude-code | Model: unknown
+- 1795999559 | CLAIMED | cristopher-3 | heartbeat; lease until 1796002259 | Harness: claude-code | Model: unknown
