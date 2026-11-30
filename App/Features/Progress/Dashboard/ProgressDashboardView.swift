@@ -10,11 +10,16 @@ struct ProgressDashboardView: View {
     @State private var model: ProgressModel
     @State private var selectedWord: WordRef?
     @State private var showAllSentences = false
+    @State private var showPractice = false
+    /// El ensayo que pidió la pantalla de práctica: se abre cuando la hoja termina de cerrarse.
+    @State private var pendingPractice: RehearsalRequest?
+    private let store: any EventStore
     /// Abrir un ensayo (de un punto, o el primero).
     let onRehearse: (RehearsalRequest) -> Void
 
     init(store: any EventStore, onRehearse: @escaping (RehearsalRequest) -> Void) {
         _model = State(initialValue: ProgressModel(store: store))
+        self.store = store
         self.onRehearse = onRehearse
     }
 
@@ -44,13 +49,35 @@ struct ProgressDashboardView: View {
             }
             .presentationDetents([.medium, .large])
         }
+        .sheet(isPresented: $showPractice, onDismiss: {
+            if let request = pendingPractice {
+                pendingPractice = nil
+                onRehearse(request)
+            }
+        }) {
+            PracticeEntryView(store: store, scriptID: model.selectedID) { request in
+                pendingPractice = request
+                showPractice = false
+            }
+            .presentationDragIndicator(.visible)
+        }
     }
 
     // MARK: Encabezado
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Tu progreso").font(theme.title()).foregroundStyle(theme.ink).accessibilityAddTraits(.isHeader)
+            HStack(alignment: .firstTextBaseline) {
+                Text("Tu progreso").font(theme.title()).foregroundStyle(theme.ink).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                if model.hasData {
+                    Button("Practicar") { showPractice = true }
+                        .font(theme.body(.subheadline).weight(.semibold)).foregroundStyle(theme.cue)
+                        .padding(.horizontal, 12).padding(.vertical, 7)
+                        .background(theme.cueGlow, in: .capsule)
+                        .accessibilityHint("Abre tu práctica de hoy")
+                }
+            }
             if let selected = model.selected {
                 if model.scripts.count > 1 {
                     Menu {
@@ -97,7 +124,15 @@ struct ProgressDashboardView: View {
             spots
             patterns
             trend
+            practiceCall
         }
+    }
+
+    /// El tablero termina en una acción (DESIGN.md): la práctica del día de este guion.
+    private var practiceCall: some View {
+        PrimaryButton(title: "Calentamiento del día", systemImage: "play.fill") { showPractice = true }
+            .padding(.top, 8)
+            .accessibilityHint("Abre tu práctica de hoy: calentamiento, plan y lo difícil")
     }
 
     private func emptyCard(_ title: String, _ detail: String, action: (String, RehearsalRequest)?) -> some View {
@@ -189,7 +224,8 @@ struct ProgressDashboardView: View {
     }
 
     #if DEBUG
-    /// Capturas: `-labkiaProgressWord 6,10` abre la historia de esa palabra; `-labkiaProgressScroll spots|trend` baja.
+    /// Capturas: `-labkiaProgressWord 6,10` abre la historia de esa palabra; `-labkiaProgressScroll spots|trend` baja;
+    /// `-labkiaOpenPractice YES` abre la hoja de práctica.
     private func openFromLaunchArgument(_ proxy: ScrollViewProxy) {
         if let raw = UserDefaults.standard.string(forKey: "labkiaProgressWord") {
             let parts = raw.split(separator: ",").compactMap { Int($0) }
@@ -198,6 +234,7 @@ struct ProgressDashboardView: View {
         if let anchor = UserDefaults.standard.string(forKey: "labkiaProgressScroll") {
             proxy.scrollTo(anchor, anchor: .top)
         }
+        if UserDefaults.standard.bool(forKey: "labkiaOpenPractice") { showPractice = true }
     }
     #endif
 
