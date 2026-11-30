@@ -1,12 +1,12 @@
 # worklog/WL-1795990125-cristopher-3-LBK-021-hack.8iyJXJ.md · LBK-021
 
 ## Live summary
-- Done: Verify (xcodegen generate && xcodebuild ... build) ** BUILD SUCCEEDED ** exit 0; smoke PRODUCT_PASS exit 0; scripts/test-app.sh APP_TESTS_PASS en c9c8cf9; design-critic VERDICT: SHIP c9c8cf9; 8 capturas .uak-shots/LBK-021/; criterios: hero HeatScript+leyenda+cuentas, Dónde te trabaste top 3 con oración, pistas Sí/No con SessionRecorder.label, estado vacío
-- Decision: Etiqueta con SessionRecorder(store:clock:session:).label sin start(); solo cuenta la respuesta .usuario
-- Why: start() reabriría la sesión cerrada; la implícita no es respuesta
-- Failing: En espera por decisión humana (Cristopher): esta Mac no tiene Xcode; se retoma cuando lo instale. Código en feat/lbk-021 @ b049ccb.
-- Commands: xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build
-- Next: Another agent reviews https://github.com/JoahanMorales/Labkia/pull/46; run .uak/bin/smoke
+- Done: PR #46 abierto, REVIEW; Verify BUILD SUCCEEDED, smoke PRODUCT_PASS, APP_TESTS_PASS, design-critic SHIP
+- Decision: Resumen en Progress/Summary; entrada SummaryView(store:scriptID:sessionID:onRehearse:)
+- Why: RootView y Rehearsal no están en mis Paths
+- Failing: ninguna
+- Commands: xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build; bash scripts/test-app.sh
+- Next: Wait for review of SHA c9c8cf9
 
 ## History
 - 1795990125 | CLAIMED | cristopher-3 | claim; next: crear `App/Features/Progress/Summary/SummaryView.swift`. | Harness: unknown | Model: unknown
@@ -18,3 +18,4 @@
 - 1795998205 | CLAIMED | cristopher-3 | heartbeat; lease until 1796000905 | Harness: claude-code | Model: unknown
 - 1795999559 | CLAIMED | cristopher-3 | heartbeat; lease until 1796002259 | Harness: claude-code | Model: unknown
 - 1796000315 | REVIEW | cristopher-3 | done; PR https://github.com/JoahanMorales/Labkia/pull/46; evidence: Verify (xcodegen generate && xcodebuild ... build) ** BUILD SUCCEEDED ** exit 0; smoke PRODUCT_PASS exit 0; scripts/test-app.sh APP_TESTS_PASS en c9c8cf9; design-critic VERDICT: SHIP c9c8cf9; 8 capturas .uak-shots/LBK-021/; criterios: hero HeatScript+leyenda+cuentas, Dónde te trabaste top 3 con oración, pistas Sí/No con SessionRecorder.label, estado vacío; reviewer: - | Harness: claude-code | Model: unknown
+- 1796000332 | REVIEW | cristopher-3 | checkpoint; next: Wait for review of SHA c9c8cf9 | Harness: claude-code | Model: unknown
