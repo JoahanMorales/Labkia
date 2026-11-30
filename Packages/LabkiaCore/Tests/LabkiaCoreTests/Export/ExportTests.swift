@@ -4,7 +4,7 @@ import Testing
 
 @Suite struct ExportTests {
     /// Lo que se dijo fuera del guion en las pruebas; nunca debe salir en la exportación.
-    static let improvised = ["perro", "perrito", "tacos", "abuelita"]
+    static let improvised = ["jirafa", "jirafita", "tamales", "abuelita"]
 
     struct Stored {
         let store: InMemoryEventStore
@@ -25,9 +25,9 @@ import Testing
         let gap = (after.spokenAt - before.spokenAt) / 8
         func at(_ k: Int) -> Double { ((before.spokenAt + gap * Double(k)) * 1000).rounded() / 1000 }
         let extra: [RecognizedWord] = [
-            RecognizedWord(text: "mi perrito", isFinal: false, spokenAt: at(1), receivedAt: at(1) + 0.3),
-            RecognizedWord(text: "mi perro", isFinal: true, spokenAt: at(1), receivedAt: at(1) + 0.6),
-            RecognizedWord(text: "come tacos", isFinal: true, spokenAt: at(2), receivedAt: at(2) + 0.5),
+            RecognizedWord(text: "mi jirafita", isFinal: false, spokenAt: at(1), receivedAt: at(1) + 0.3),
+            RecognizedWord(text: "mi jirafa", isFinal: true, spokenAt: at(1), receivedAt: at(1) + 0.6),
+            RecognizedWord(text: "come tamales", isFinal: true, spokenAt: at(2), receivedAt: at(2) + 0.5),
             RecognizedWord(text: "eeeh", isFinal: true, spokenAt: at(3), receivedAt: at(3) + 0.5),
             RecognizedWord(text: "o sea", isFinal: true, spokenAt: at(4), receivedAt: at(4) + 0.5),
             RecognizedWord(text: "con mi abuelita", isFinal: true, spokenAt: at(5), receivedAt: at(5) + 0.5),
@@ -108,7 +108,7 @@ import Testing
         #expect(levels(exported.timeline) == levels(original))
         let vocabulary = Set(saved.segments.flatMap(\.words))
         for token in Self.wordEvents(exported.timeline).flatMap({ TextNormalization.words(in: $0.text) }) {
-            let known = token == exported.offScriptMark || ["eeeh", "o", "sea"].contains(token)
+            let known = token == exported.offScriptMark || ["eeeh", "o", "sea", "lab", "kia"].contains(token)   // "lab kia" se junta en "labkia"
                 || vocabulary.contains { ScriptAligner.similar($0, token) }
             #expect(known, "palabra que no es del guion ni muletilla: \(token)")
         }
