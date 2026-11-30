@@ -29,6 +29,22 @@ import Testing
         #expect(manifest["NSPrivacyTracking"] as? Bool == false)
     }
 
+    /// Decisión A (CHECKLIST §4): «Ayudar a mejorar Labkia» se declara como interacción con el producto, sin vincular
+    /// ni rastrear, para analítica. Es lo único recolectado: la etiqueta de App Store Connect dice lo mismo.
+    @Test func el_manifiesto_declara_solo_la_interaccion_compartida_sin_vincular() throws {
+        let url = try #require(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let manifest = try #require(try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
+            as? [String: Any])
+        let collected = try #require(manifest["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
+        #expect(collected.count == 1)
+        let entry = try #require(collected.first)
+        #expect(entry["NSPrivacyCollectedDataType"] as? String == "NSPrivacyCollectedDataTypeProductInteraction")
+        #expect(entry["NSPrivacyCollectedDataTypeLinked"] as? Bool == false)
+        #expect(entry["NSPrivacyCollectedDataTypeTracking"] as? Bool == false)
+        #expect(entry["NSPrivacyCollectedDataTypePurposes"] as? [String] == ["NSPrivacyCollectedDataTypePurposeAnalytics"])
+        #expect((manifest["NSPrivacyTrackingDomains"] as? [String])?.isEmpty == true)
+    }
+
     /// Ajustes muestra el commit exacto del build; el script de `project.yml` lo escribe en el Info.plist.
     @Test func el_info_plist_trae_el_commit_del_build() throws {
         let info = try #require(Bundle.main.infoDictionary)
