@@ -33,3 +33,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1796017970 | LBK-027 | Reuse design-lock captures labeled sample data | Why: Paths is README.md only, cannot add images
 - 1796018311 | LBK-035 | palabras parecidas al guion (similar del alineador), muletillas y fragmentos que se juntan se quedan; el resto cambia por una marca de 3 letras; se verifica por replay | Why: replay exacto sin tocar Aligner
 - 1796018851 | LBK-035 | parecidas al guion salen canonizadas; chequeo del alineador palabra por palabra | Why: consejo del asesor: fuga de 'perro'
+- 1796018909 | LBK-035 | redacción canónica + doble verificación | Why: privacidad y replay exacto
