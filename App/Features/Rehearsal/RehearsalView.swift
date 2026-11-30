@@ -10,6 +10,12 @@ struct RehearsalView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("labkiaHaptics") private var haptics = true
+    /// Voz o solo pantalla, y el volumen de la pista: se recuerdan entre ensayos (LBK-061).
+    @AppStorage(CueOutput.modeKey) private var cueMode = CueOutputMode.voice
+    @AppStorage(CueOutput.volumeKey) private var cueVolume = CueOutput.defaultVolume
+    @AppStorage(CueOutput.voiceNoticeKey) private var voiceNoticeShown = false
+    @State private var showCueControl = false
+    @State private var showVoiceNotice = false
     @State private var model: RehearsalModel
     /// Al terminar: la sesión guardada (el resumen, LBK-021, la abre).
     let onFinish: (Session?) -> Void
@@ -48,7 +54,13 @@ struct RehearsalView: View {
         }
         .environment(\.colorScheme, .dark)
         .sensoryFeedback(.impact(weight: .light), trigger: model.cueCount) { _, _ in haptics }
-        .task { await model.appear() }
+        .task {
+            model.setCueOutput(mode: cueMode, volume: cueVolume)
+            decideVoiceNotice()
+            await model.appear()
+        }
+        .onChange(of: cueMode) { _, mode in model.setCueOutput(mode: mode, volume: cueVolume) }
+        .onChange(of: cueVolume) { _, volume in model.setCueOutput(mode: cueMode, volume: volume) }
         .onChange(of: model.phase) { _, phase in
             if phase == .finished { onFinish(model.session) }
         }
@@ -72,10 +84,14 @@ struct RehearsalView: View {
                 Circle().fill(theme.spot).frame(width: 8, height: 8)
                 Text("EN ESCENA").font(theme.body(.caption).weight(.bold)).tracking(1.2)
                 Spacer()
+                cueControl
                 Text(Self.clock(model.elapsed)).font(theme.title(.title3).monospacedDigit())
                     .accessibilityLabel("Tiempo \(Self.clock(model.elapsed))")
             }
             .foregroundStyle(theme.stageInk)
+            if showVoiceNotice, cueMode == .voice, model.phase != .preparing {
+                voiceNotice.padding(.top, 10)
+            }
             if !model.recognitionAvailable, model.phase != .preparing {
                 Text("Sin reconocimiento de voz: te ayudo solo con los silencios.")
                     .font(theme.body(.footnote)).foregroundStyle(theme.stageSoft)
@@ -120,7 +136,8 @@ struct RehearsalView: View {
         default:
             if let cue = model.activeCue {
                 VStack(spacing: 8) {
-                    Text(cue.text).font(.system(size: Self.cueSize(cue.level), weight: .bold, design: .rounded))
+                    Text(cue.text).font(.system(size: Self.cueSize(cue.level, screenOnly: cueMode == .screen),
+                                                weight: .bold, design: .rounded))
                         .foregroundStyle(theme.spot).multilineTextAlignment(.center)
                         .minimumScaleFactor(0.5).lineLimit(5)
                     HStack(spacing: 8) {
@@ -150,6 +167,89 @@ struct RehearsalView: View {
             .multilineTextAlignment(.center).lineSpacing(6)
             .accessibilityLabel(segment?.text ?? "")
             .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: said)
+    }
+
+    // MARK: Cómo llega la pista (LBK-061)
+
+    /// Control discreto junto al cronómetro: Voz / Solo pantalla y el volumen del susurro.
+    private var cueControl: some View {
+        Button { showCueControl = true } label: {
+            Image(systemName: cueMode == .voice ? "speaker.wave.1.fill" : "text.bubble.fill")
+                .font(.body).foregroundStyle(theme.stageSoft)
+                .frame(width: 44, height: 44).contentShape(.rect)
+        }
+        .accessibilityLabel(String(localized: "rehearsal.cue.control.a11y", table: "Rehearsal"))
+        .accessibilityValue(cueMode == .voice ? String(localized: "rehearsal.cue.mode.voice", table: "Rehearsal")
+                                              : String(localized: "rehearsal.cue.mode.screen", table: "Rehearsal"))
+        .popover(isPresented: $showCueControl) {
+            cueControlPanel.presentationCompactAdaptation(.popover)
+        }
+    }
+
+    private var cueControlPanel: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(String(localized: "rehearsal.cue.title", table: "Rehearsal"))
+                .font(theme.body(.headline)).foregroundStyle(theme.stageInk)
+            Picker(String(localized: "rehearsal.cue.title", table: "Rehearsal"), selection: $cueMode) {
+                Text(String(localized: "rehearsal.cue.mode.voice", table: "Rehearsal")).tag(CueOutputMode.voice)
+                Text(String(localized: "rehearsal.cue.mode.screen", table: "Rehearsal")).tag(CueOutputMode.screen)
+            }
+            .pickerStyle(.segmented)
+            Text(cueMode == .voice ? String(localized: "rehearsal.cue.mode.voice.detail", table: "Rehearsal")
+                                   : String(localized: "rehearsal.cue.mode.screen.detail", table: "Rehearsal"))
+                .font(theme.body(.footnote)).foregroundStyle(theme.stageSoft)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                Image(systemName: "speaker.fill").accessibilityHidden(true)
+                Slider(value: $cueVolume, in: 0.1...1)
+                    .accessibilityLabel(String(localized: "rehearsal.cue.volume", table: "Rehearsal"))
+                    .accessibilityValue("\(Int((cueVolume * 100).rounded())) %")
+                Image(systemName: "speaker.wave.2.fill").accessibilityHidden(true)
+            }
+            .font(.footnote).foregroundStyle(theme.stageSoft).tint(theme.spot)
+            .disabled(cueMode == .screen).opacity(cueMode == .screen ? 0.4 : 1)
+        }
+        .padding(18)
+        .frame(width: 300)
+        .background(theme.stage)
+        .environment(\.colorScheme, .dark)
+    }
+
+    /// Una sola vez: sin voz en español Mejorada o Premium la pista suena robótica. Dice dónde descargarla; Labkia no
+    /// descarga nada. iOS no deja abrir esa pantalla directo: el botón abre Ajustes.
+    private var voiceNotice: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(String(localized: "rehearsal.voice.notice.title", table: "Rehearsal"))
+                .font(theme.body(.subheadline).weight(.semibold)).foregroundStyle(theme.stageInk)
+            Text(String(localized: "rehearsal.voice.notice.body", table: "Rehearsal"))
+                .font(theme.body(.footnote)).foregroundStyle(theme.stageSoft)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 18) {
+                Button(String(localized: "rehearsal.voice.notice.settings", table: "Rehearsal")) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+                .foregroundStyle(theme.spot)
+                Button(String(localized: "rehearsal.voice.notice.dismiss", table: "Rehearsal")) {
+                    showVoiceNotice = false
+                }
+                .foregroundStyle(theme.stageSoft)
+            }
+            .font(theme.body(.subheadline).weight(.semibold))
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(theme.stageInk.opacity(0.08), in: .rect(cornerRadius: 18))
+        .accessibilityElement(children: .contain)
+    }
+
+    /// El aviso de la voz sale en el primer ensayo con voz que lo necesita, y nunca más.
+    private func decideVoiceNotice() {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "labkiaVoiceNoticeForce") { showVoiceNotice = true; return }
+        #endif
+        guard !voiceNoticeShown, cueMode == .voice, CueVoice.needsBetterVoice() else { return }
+        showVoiceNotice = true
+        voiceNoticeShown = true
     }
 
     // MARK: Permisos y errores
@@ -234,8 +334,14 @@ struct RehearsalView: View {
     }
 
     /// La pista es siempre lo más grande y nunca menos de 56 pt (DESIGN.md); si una larga no cabe, se encoge sola.
-    static func cueSize(_ level: CueLevel) -> CGFloat {
-        level == .corta ? 66 : 56
+    /// En «Solo pantalla» es el único aviso: más grande todavía, para leerse a un metro.
+    static func cueSize(_ level: CueLevel, screenOnly: Bool = false) -> CGFloat {
+        switch (level, screenOnly) {
+        case (.corta, false): 66
+        case (_, false): 56
+        case (.corta, true): 84
+        case (_, true): 72
+        }
     }
 
     static func step(_ level: CueLevel) -> Int {
