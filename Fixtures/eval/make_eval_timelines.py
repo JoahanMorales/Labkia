@@ -2,7 +2,8 @@
 """Genera la suite de evaluación (Fixtures/eval/*.json) con los casos difíciles de IDEA §5.3.
 
 Determinista y solo con la biblioteca estándar. Usa el mismo orador que Fixtures/timelines/make_pitch_timeline.py
-(lo importa como biblioteca) sobre las primeras 8 oraciones del pitch, y en cada caso cambia una sola cosa.
+(lo importa como biblioteca) sobre las primeras 8 oraciones del pitch, y en cada caso cambia una sola cosa. Un caso
+puede traer su propio guion sintético (`script`) y deletrear o partir una palabra (`spell`).
 Uso: python3 -I Fixtures/eval/make_eval_timelines.py [--check]
 Los números esperados de cada caso están explicados en Fixtures/eval/README.md.
 """
@@ -20,12 +21,23 @@ pitch = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(pitch)
 
 SENTENCES = 8                      # oraciones 1 a 8 del pitch (segments 0 a 7)
+PITCH_SCRIPT = "Fixtures/scripts/pitch-labkia.txt"
 FILLERS = ["eeeh", "este", "eeeh", "mmm"]
 
 
+def read_script(relative: str) -> list[list[str]]:
+    """Las oraciones (una por línea) de un guion propio del caso, con sus palabras tal como se escriben."""
+    text = (ROOT / relative).read_text(encoding="utf-8")
+    return [line.split() for line in text.splitlines() if line.strip()]
+
+
 def speak(case: dict) -> dict:
-    sentences, _ = pitch.read_sentences()
-    sentences = sentences[:SENTENCES]
+    script = case.get("script", PITCH_SCRIPT)
+    if script == PITCH_SCRIPT:
+        sentences, _ = pitch.read_sentences()
+        sentences = sentences[:SENTENCES]
+    else:
+        sentences = read_script(script)
     lcg = pitch.Lcg(case.get("seed", 7))
     lag_min, lag_max = case.get("lag", (0.3, 0.9))
     noise_from = case.get("noise_from")            # (segundo, ruido nuevo)
@@ -48,7 +60,14 @@ def speak(case: dict) -> dict:
     for s, tokens in enumerate(sentences):
         replacements = case.get("replace", {}).get(s, {})
         for w, token in enumerate(tokens):
-            say(pitch.spoken_text(replacements.get(w, token)), s, w)
+            spelled = case.get("spell", {}).get((s, w))
+            if spelled:                                  # el reconocedor deletrea o parte la palabra (una sigla)
+                for i, part in enumerate(spelled):
+                    if i:
+                        t = pitch.grid(t + 0.06)
+                    say(part, s, w, scripted=False)
+            else:
+                say(pitch.spoken_text(replacements.get(w, token)), s, w)
             hook = case.get("after", {}).get((s, w))
             last = w == len(tokens) - 1
             if hook and hook[0] == "fillers":           # se atora diciendo muletillas, sin callarse
@@ -121,9 +140,9 @@ def speak(case: dict) -> dict:
     data = {
         "name": case["name"],
         "description": case["description"],
-        "script": "Fixtures/scripts/pitch-labkia.txt",
+        "script": script,
         "frame_seconds": pitch.FRAME,
-        "segments": SENTENCES,
+        "segments": len(sentences),
         "expected": case["expected"],
     }
     if case.get("history"):
@@ -179,6 +198,14 @@ CASES = [
             {"days_ago": 1, "cues": [{"segment": 6, "word": 10, "level": "corta", "trigger": "silencio", "after_silence": 1.0}]},
         ],
         "expected": [{"segment": 6, "word": 10, "level": "corta", "trigger": "silencio", "after_silence": 0.6}],
+    },
+    {
+        "name": "siglas-y-nombre-largo",
+        "description": "Guion propio (sintético): la oración 2 trae el nombre de una ley de 16 palabras y su sigla entre paréntesis; 'ley', 'de', 'la', 'proceso' y 'departamento' se repiten más adelante. Lo lee de corrido; el reconocedor deletrea la sigla ('ele efe pe de pe pe ce de': dos letras suenan como 'de', que acaba de decir) y cambia 'personas' por 'persona' y 'compra' por 'compras'. No debe dar pistas.",
+        "script": "Fixtures/eval/siglas-y-nombre-largo.txt",
+        "replace": {1: {14: "persona", 19: "compras"}},
+        "spell": {(1, 21): ["ele", "efe", "pe", "de", "pe", "pe", "ce", "de"]},
+        "expected": [],
     },
 ]
 
