@@ -14,6 +14,12 @@ import Foundation
 ///   corrección), vuelve al estado previo a ella y reprocesa en orden (memoria de las últimas 64 palabras).
 /// - Repetir lo que acabas de decir ("vamos a hablar… vamos a hablar") no mueve el puntero: sigue la frase
 ///   repetida y cuenta cada palabra como atasco hasta alcanzar donde ibas.
+/// - Palabras opacas (LBK-059): siglas ("LFPDPPCD"), números ("1,250") y lo que va entre paréntesis. El reconocedor
+///   las deletrea, parte o cambia; mientras el puntero está en una, lo que no coincide con el guion se escucha sin
+///   contarlo como muletilla ni repetición (una muletilla de verdad, "eeeh", sí cuenta), y el contexto de un salto
+///   mira a través de ella: lo que sigue a la sigla avanza el puntero aunque sean palabras cortas.
+/// - Saltarse palabras con una sola coincidencia no vale si la palabra es vacía ("como", "para", "cada"): esas
+///   necesitan contexto, porque se repiten por todo el guion.
 public struct ScriptAligner: Sendable {
     struct Location: Sendable { let segment: Int; let word: Int }
 
@@ -22,6 +28,8 @@ public struct ScriptAligner: Sendable {
     private let script: [String]
     private let locations: [Location]
     private let segmentStart: [Int]
+    /// Por palabra del guion: si es opaca (sigla, número o dentro de un paréntesis).
+    private let opaque: [Bool]
     /// Lo que cambia al procesar cada palabra; se guarda una copia antes de cada una para poder reordenar.
     struct Core: Sendable {
         var pointer: Int
@@ -57,13 +65,16 @@ public struct ScriptAligner: Sendable {
         var script: [String] = []
         var locations: [Location] = []
         var starts: [Int] = []
+        var opaque: [Bool] = []
         for segment in segments {
             starts.append(script.count)
             for (w, word) in segment.words.enumerated() {
                 script.append(word)
                 locations.append(Location(segment: segment.index, word: w))
             }
+            opaque += Self.opaqueWords(of: segment)
         }
+        self.opaque = opaque
         starts.append(script.count)
         self.script = script
         self.locations = locations
@@ -132,7 +143,15 @@ public struct ScriptAligner: Sendable {
         if matched == nil, let fragment = core.pendingFragment { matched = match(fragment + token) }
         if let j = matched {
             advance(to: j.index, score: j.score, token: token, at: spokenAt)
-        } else if isFiller(token) || isRepetition(token) {
+        } else if isFiller(token) {
+            core.fillers += 1
+        } else if opaque[core.pointer] {
+            // En una sigla, número o paréntesis: lo que no coincide es la palabra dicha de otro modo. No es
+            // muletilla ni repetición, y no entra al contexto (no borra las palabras de antes de la sigla).
+            // Se guarda como pedazo por si el reconocedor la partió ("lf pdp" → "lfpdp…"); de dos en dos, como en
+            // el resto del alineador (el exportador de LBK-035 cuenta con eso).
+            core.pendingFragment = token
+        } else if isRepetition(token) {
             core.fillers += 1
         } else if let k = recentlySaid(token) {
             // 4) Empieza a repetir una frase que ya dijo.
@@ -180,7 +199,8 @@ public struct ScriptAligner: Sendable {
         for j in (pointer + 1)..<end where Self.similar(script[j], token) {
             let score = contextScore(before: j) + 1
             let distance = j - pointer
-            let acceptable = distance <= 3 ? (token.count >= 4 || score >= 2) : score >= 2
+            let single = token.count >= 4 && !Self.functionWords.contains(script[j])
+            let acceptable = distance <= 3 ? (single || score >= 2) : score >= 2
             if acceptable, score > (best?.score ?? 0) { best = (j, score) }
         }
         return best
@@ -189,16 +209,28 @@ public struct ScriptAligner: Sendable {
     /// Cuántas palabras recientes coinciden, en orden y hacia atrás, con las del guion justo antes de `j`.
     /// Solo cuentan palabras de 3 letras o más ("tu", "y", "a" aparecen en todas partes) y cada coincidencia debe
     /// estar a lo mucho a 2 posiciones de donde se espera: así una palabra suelta lejana no confirma un salto.
+    /// Las palabras opacas justo antes de donde se espera se pasan de largo: tras una sigla, el contexto es lo
+    /// dicho antes de ella.
+    /// La cadena empieza en lo último dicho: si las dos palabras más recientes no coinciden, una más vieja no
+    /// confirma nada (un "procesos" de hace 5 palabras no lleva al "proceso de" de la oración siguiente). Una
+    /// palabra corta que no coincide también es fallo: así no importa el largo de lo dicho fuera del guion (el
+    /// exportador de LBK-035 lo cambia por una marca de 3 letras y el alineador debe decidir igual).
     private func contextScore(before j: Int) -> Int {
         var score = 0
+        var misses = 0
         var k = j - 1
         let floor = max(0, j - config.alignerRecentWordsMax - 2)
-        for token in core.recent.reversed() where token.count >= 3 {
-            guard k >= floor else { break }
+        while k >= 0, opaque[k] { k -= 1 }
+        let opaqueSkipped = j - 1 - k
+        let floorBelow = max(0, floor - opaqueSkipped)
+        for token in core.recent.reversed() {
+            guard k >= floorBelow, score > 0 || misses < 2 else { break }
             var search = k
-            let nearest = max(floor, k - 2)
+            let nearest = max(floorBelow, k - 2)
             while search >= nearest, !Self.similar(script[search], token) { search -= 1 }
-            if search >= nearest {
+            if search < nearest {
+                misses += 1
+            } else if token.count >= 3 {
                 score += 1
                 k = search - 1
             }
@@ -211,6 +243,31 @@ public struct ScriptAligner: Sendable {
         if token == "sea", core.previousToken == "o" { return true }   // "o sea"
         let collapsed = token.reduce(into: "") { if $0.last != $1 { $0.append($1) } }
         return ["eh", "e", "em", "m", "ah", "a", "hm", "mh", "uh"].contains(collapsed) && token.count >= 2
+    }
+
+    /// Palabras vacías de 4 letras o más: están por todo el guion, así que una sola no confirma un salto.
+    static let functionWords: Set<String> = [
+        "para", "como", "cada", "pero", "porque", "donde", "cuando", "desde", "hasta", "entre", "sobre", "hacia",
+        "segun", "sino", "esta", "estas", "esto", "estos", "este", "esos", "esas", "todo", "todos", "toda", "todas",
+        "unos", "unas", "nuestro", "nuestra", "nuestros", "nuestras", "tambien", "solo", "mientras", "durante",
+    ]
+
+    /// Por palabra de `segment.words`: si es una sigla (2 o más letras, todas mayúsculas), lleva un número o va entre
+    /// paréntesis. Se lee de `segment.text` con la misma regla del segmentador (los tokens que se normalizan vacíos no
+    /// son palabras); si no cuadra con `words`, ninguna es opaca.
+    static func opaqueWords(of segment: Segment) -> [Bool] {
+        var flags: [Bool] = []
+        var depth = 0
+        for token in segment.text.split(whereSeparator: \.isWhitespace).map(String.init) {
+            let opens = token.filter { $0 == "(" }.count, closes = token.filter { $0 == ")" }.count
+            let inside = depth > 0 || opens > 0
+            depth = max(0, depth + opens - closes)
+            guard !TextNormalization.normalize(token).isEmpty else { continue }
+            let letters = token.filter(\.isLetter)
+            let acronym = letters.count >= 2 && letters.allSatisfy(\.isUppercase)
+            flags.append(inside || acronym || token.contains(where: \.isNumber))
+        }
+        return flags.count == segment.words.count ? flags : Array(repeating: false, count: segment.words.count)
     }
 
     private func isRepetition(_ token: String) -> Bool {
