@@ -12,8 +12,8 @@ Auditoría hecha con la skill `app-store-review` el **2026-11-30**. Se revisó c
 
 | # | Qué falla | Requisito y fuente | Qué hacer | Tarea |
 |---|---|---|---|---|
-| B1 | El build Release usa `UserDefaults` (`@AppStorage("labkiaHaptics")` en el ensayo, en la demo y en Ajustes, y el interruptor de `ExportModel`), pero `App/PrivacyInfo.xcprivacy` declara `NSPrivacyAccessedAPITypes` vacío. App Store Connect rechaza la subida si falta el motivo (ITMS-91053). | APIs con motivo obligatorio, exigido desde el 1 de mayo de 2024 (Upcoming requirements) | Declarar `NSPrivacyAccessedAPICategoryUserDefaults` con el motivo `CA92.1`: datos que solo lee la propia app. | followup de LBK-041 |
-| B2 | La pestaña Ajustes muestra un marcador de posición vacío. `SettingsView` ya existe, pero `RootView` no la usa. | 2.1, app completa sin marcadores de posición | En `RootView`, cambiar `placeholder(...)` de la pestaña Ajustes por `SettingsView(store: library.eventStore)`. | followup de LBK-041 |
+| B1 | El build Release usa `UserDefaults` (`@AppStorage("labkiaHaptics")` en el ensayo, en la demo y en Ajustes, y el interruptor de `ExportModel`), pero `App/PrivacyInfo.xcprivacy` declara `NSPrivacyAccessedAPITypes` vacío. App Store Connect rechaza la subida si falta el motivo (ITMS-91053). | APIs con motivo obligatorio, exigido desde el 1 de mayo de 2024 (Upcoming requirements) | Declarar `NSPrivacyAccessedAPICategoryUserDefaults` con el motivo `CA92.1`: datos que solo lee la propia app. | **Resuelto** en LBK-063 (2026-11-30) |
+| B2 | La pestaña Ajustes muestra un marcador de posición vacío. `SettingsView` ya existe, pero `RootView` no la usa. | 2.1, app completa sin marcadores de posición | En `RootView`, cambiar `placeholder(...)` de la pestaña Ajustes por `SettingsView(store: library.eventStore)`. | **Resuelto** en LBK-063 (2026-11-30) |
 | B3 | La política de privacidad necesita una URL pública en App Store Connect, además de estar dentro de la app. Dentro de la app ya está: Ajustes → Privacidad. | 5.1.1(i) | Publicar `docs/app-store/privacy-policy.md` en una URL pública, por ejemplo GitHub Pages o un sitio del equipo, y pegarla en App Store Connect. | **humano** (publicar es decisión suya) |
 | B4 | Hace falta la membresía de pago de Apple Developer para el perfil de distribución, el archivo y la subida. Hoy se firma con el equipo personal gratuito. | Envío por App Store Connect | Inscribirse en el Apple Developer Program. | **humano** (cuesta dinero) |
 
@@ -21,7 +21,7 @@ Auditoría hecha con la skill `app-store-review` el **2026-11-30**. Se revisó c
 
 | # | Qué | Qué hacer |
 |---|---|---|
-| M1 | La versión de la app es siempre `0.1.0 (1)`, así que no se distingue qué build tiene un teléfono. | Ajustes ya muestra `LabkiaCommit` si el Info.plist lo trae. Falta que el build lo escriba (`git rev-parse --short HEAD`) y subir `CFBundleVersion` en cada entrega a TestFlight. Va en el mismo followup de LBK-041 que B1. |
+| M1 | La versión de la app es siempre `0.1.0 (1)`. | **Resuelto en parte** en LBK-063: el build escribe `LabkiaCommit` (con `*` si había cambios sin commit) y Ajustes lo muestra junto a la versión. Falta subir `CFBundleVersion` en cada entrega a TestFlight. |
 | M2 | Las fechas de archivos (`creationDateKey`) solo se leen en `LabAudioRecorder`, que existe únicamente con `LABKIA_LAB` (Debug). | Nada mientras el modo laboratorio siga fuera de Release. Si algún día entra a Release, declarar `NSPrivacyAccessedAPICategoryFileTimestamp` con `C617.1`. |
 | M3 | El nombre «Labkia» es provisional (IDEA §0). | Lo decide el humano antes de crear la ficha. |
 
@@ -49,11 +49,11 @@ Apple define «recolectar» como mandar datos fuera del teléfono de forma que t
 | Audio y voz | **No** | Se procesan en el teléfono y se descartan. No hay servidor. |
 | Guiones, ensayos, pistas | **No** | Viven en el teléfono. iCloud es la cuenta privada del usuario y el equipo no tiene acceso, así que no entra en la definición de Apple. |
 | «Exportar todo» (respaldo) | **No** | El usuario lo manda a donde él elija (Archivos, AirDrop). Nunca llega al equipo por diseño de la app. |
-| «Ayudar a mejorar Labkia» | **Decisión del humano**, ver abajo | Si el usuario lo manda al equipo, el equipo sí tiene acceso. |
+| «Ayudar a mejorar Labkia» | **Sí**: Interacción con el producto, no vinculada, sin rastreo, para Analítica (decisión A) | Si el usuario lo manda al equipo, el equipo sí tiene acceso. |
 
-**Decisión pendiente sobre «Ayudar a mejorar Labkia».** Apple deja de declarar un dato solo si se cumplen todos sus criterios, entre ellos que «el nombre o la cuenta del usuario se muestre de forma visible» al enviarlo. Labkia no tiene cuentas, así que ese criterio no se cumple y, según la regla («si cumple algunos pero no todos, se declara»), el dato se declara. Hay dos caminos:
+**Decisión sobre «Ayudar a mejorar Labkia»: A, tomada por Joahan el 2026-11-30.** Apple deja de declarar un dato solo si se cumplen todos sus criterios, entre ellos que «el nombre o la cuenta del usuario se muestre de forma visible» al enviarlo. Labkia no tiene cuentas, así que ese criterio no se cumple y, según la regla («si cumple algunos pero no todos, se declara»), el dato se declara. Hay dos caminos:
 
-- **A (recomendado):** declarar **Uso → Interacción con el producto**:
+- **A (elegida):** declarar **Uso → Interacción con el producto**:
   - no vinculado a la identidad;
   - sin rastreo;
   - propósito: Analítica.
@@ -61,9 +61,9 @@ Apple define «recolectar» como mandar datos fuera del teléfono de forma que t
   El cambio va en dos lugares:
   - **App Store Connect:** la etiqueta queda en «Datos no vinculados a ti».
   - **`PrivacyInfo.xcprivacy`:** agregar `NSPrivacyCollectedDataTypeProductInteraction` con `Linked = false`, `Tracking = false` y propósito `NSPrivacyCollectedDataTypePurposeAnalytics`. Va en el mismo followup de LBK-041 que B1.
-- **B:** quitar el interruptor del build de la App Store (dejarlo solo en TestFlight) y declarar «Datos no recolectados».
+- **B (descartada):** quitar el interruptor del build de la App Store (dejarlo solo en TestFlight) y declarar «Datos no recolectados».
 
-Mientras no se decida, el manifiesto se queda sin datos recolectados. Si se elige A, la etiqueta, el manifiesto y la política (que ya describe ese envío) tienen que coincidir antes de subir.
+`PrivacyInfo.xcprivacy` ya lo declara (LBK-063, comprobado en `AppTestsSmoke`). Falta que App Store Connect diga lo mismo: en **Datos no vinculados a ti**, Uso → Interacción con el producto → Analítica; todo lo demás, no recolectado. La política ya describe ese envío.
 
 ## 5. Clasificación por edad
 
