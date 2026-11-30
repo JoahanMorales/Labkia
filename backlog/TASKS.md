@@ -169,3 +169,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Audio del laboratorio blindado: protección de archivo completa, fuera de respaldos, borrado tras exportar y nunca en Release
 - **Verify:** `xcodegen generate && xcodebuild -scheme Labkia -configuration Release -destination 'generic/platform=iOS Simulator' build && xcodebuild -scheme Labkia -configuration Debug -destination 'generic/platform=iOS Simulator' build`
+
+## LBK-058 · Tablero: botón Practicar abre la pantalla de práctica (PracticeEntryView) del guion elegido (follow-up of LBK-032)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** LBK-032
+- **Follow-up of:** LBK-032
+- **Paths:** App/Features/Progress/Dashboard/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Tablero: botón Practicar abre la pantalla de práctica (PracticeEntryView) del guion elegido
+- **Verify:** `xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
