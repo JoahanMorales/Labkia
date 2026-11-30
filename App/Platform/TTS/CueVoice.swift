@@ -33,11 +33,17 @@ enum CueVoice {
         if status == .notDetermined {
             status = await AVSpeechSynthesizer.requestPersonalVoiceAuthorization()
         }
+        return resolve(personalAllowed: status == .authorized)
+    }
+
+    /// La voz elegida con el permiso que ya existe, sin preguntar (para el ensayo, que solo precarga).
+    static func resolve(personalAllowed: Bool = AVSpeechSynthesizer.personalVoiceAuthorizationStatus == .authorized)
+        -> AVSpeechSynthesisVoice? {
         let candidates = AVSpeechSynthesisVoice.speechVoices().map {
             Candidate(identifier: $0.identifier, language: $0.language,
                       isPersonal: $0.voiceTraits.contains(.isPersonalVoice), quality: $0.quality.rawValue)
         }
-        if let id = choose(candidates, personalAllowed: status == .authorized),
+        if let id = choose(candidates, personalAllowed: personalAllowed),
            let voice = AVSpeechSynthesisVoice(identifier: id) {
             return voice
         }
