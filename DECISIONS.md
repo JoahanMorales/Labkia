@@ -28,3 +28,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1796003103 | LBK-054 | follow-up of LBK-017 by joahan-1: Pestaña Progreso: tablero con el store compartido y «Practicar» abre el ensayo | Why: same Paths, no scope change
 - 1796005426 | LBK-055 | follow-up of LBK-050 by joahan-1: Voz de las pistas: Voz personal del usuario (permiso de iOS) y, si no hay, la mejor voz es-MX instalada (Mejorada/Premium) | Why: same Paths, no scope change
 - 1796005443 | LBK-056 | follow-up of LBK-019 by joahan-1: Avance anticipado: con voz activa el resaltado avanza a tu ritmo hasta 4 palabras y nunca cruza la oración; se corrige al confirmar el reconocedor | Why: same Paths, no scope change
+- 1796005458 | LBK-057 | follow-up of LBK-040 by joahan-1: Audio del laboratorio blindado: protección de archivo completa, fuera de respaldos, borrado tras exportar y nunca en Release | Why: same Paths, no scope change

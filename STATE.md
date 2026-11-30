@@ -1,8 +1,8 @@
 # STATE
 
 Phase: execution
-Updated: 1796005443
-AVAILABLE: LBK-024 LBK-027 LBK-028 LBK-035 LBK-036 LBK-039 LBK-055 
+Updated: 1796005458
+AVAILABLE: LBK-024 LBK-027 LBK-028 LBK-035 LBK-036 LBK-039 LBK-055 LBK-056 
 CLAIMED: LBK-054 
 BLOCKED: -
 REVIEW: LBK-021 
@@ -15,11 +15,11 @@ LBK-054 | CLAIMED | joahan-1 | until 1796005818
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1795998205 | deadline lease/LBK-053/1795997672 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1796000332 | LBK-021 | Resumen en Progress/Summary; entrada SummaryView(store:scriptID:sessionID:onRehearse:) | Why: RootView y Rehearsal no están en mis Paths
 - 1796003103 | LBK-054 | follow-up of LBK-017 by joahan-1: Pestaña Progreso: tablero con el store compartido y «Practicar» abre el ensayo | Why: same Paths, no scope change
 - 1796005426 | LBK-055 | follow-up of LBK-050 by joahan-1: Voz de las pistas: Voz personal del usuario (permiso de iOS) y, si no hay, la mejor voz es-MX instalada (Mejorada/Premium
 - 1796005443 | LBK-056 | follow-up of LBK-019 by joahan-1: Avance anticipado: con voz activa el resaltado avanza a tu ritmo hasta 4 palabras y nunca cruza la oración; se corrige a
+- 1796005458 | LBK-057 | follow-up of LBK-040 by joahan-1: Audio del laboratorio blindado: protección de archivo completa, fuera de respaldos, borrado tras exportar y nunca en Rel
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
