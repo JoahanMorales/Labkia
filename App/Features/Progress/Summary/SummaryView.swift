@@ -49,14 +49,24 @@ struct SummaryView: View {
     }
 
     private var ready: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                header
-                troubleSection
-                SummaryScriptCard(sentences: model.sentences)
-                cueSection
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    header
+                    troubleSection
+                    SummaryScriptCard(sentences: model.sentences).id("script")
+                    cueSection.id("cues")
+                }
+                .padding(.horizontal, 20).padding(.vertical, 8)
             }
-            .padding(.horizontal, 20).padding(.vertical, 8)
+            .onAppear {
+                // Capturas: `-labkiaSummaryScroll script|cues` baja al guion o a las pistas (solo Debug).
+                #if DEBUG
+                if let target = UserDefaults.standard.string(forKey: "labkiaSummaryScroll") {
+                    proxy.scrollTo(target, anchor: .top)
+                }
+                #endif
+            }
         }
     }
 
