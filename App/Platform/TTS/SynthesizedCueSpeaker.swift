@@ -6,7 +6,8 @@ import LabkiaCore
 /// - `prepare`: al guardar el guion genera un archivo por oración con `AVSpeechSynthesizer` (voz es-MX) y guarda en
 ///   qué segundo empieza cada palabra. Nunca sintetiza durante el ensayo. Solo regenera las oraciones que cambiaron.
 /// - `play`: reproduce solo el tramo de palabras de la pista, desde audio precargado en memoria, con un desvanecido
-///   corto; se cancela al instante. Si falta el archivo suena un tono corto (respaldo de IDEA §7).
+///   corto; se cancela al instante. Suena como un susurro (LBK-061): volumen bajo (`setOutput`), fundido de entrada,
+///   y en «Solo pantalla» no suena nada. Si falta el archivo no suena nada (el tono de IDEA §7 es opcional).
 /// Comparte el `AVAudioEngine` de la sesión de audio (LBK-013) para no pelear por la ruta de audio.
 actor SynthesizedCueSpeaker: CueSpeaking {
     private let engine: AVAudioEngine
@@ -24,13 +25,30 @@ actor SynthesizedCueSpeaker: CueSpeaking {
     private var attached = false
     /// Milisegundos entre la orden de reproducir y el inicio del sonido de la última pista (meta < 150 ms).
     private(set) var lastLatencyMilliseconds: Double?
+    private var mode: CueOutputMode = .voice
+    private var volume: Float = Float(CueOutput.defaultVolume)
+    private let toneFallback: Bool
+    /// Cuántas pistas llegaron a programarse en el reproductor (para las pruebas).
+    private(set) var scheduledCount = 0
+    var playerVolume: Float { player.volume }
 
     /// `directory`: la carpeta de audios de pistas en Caches (`LabkiaStorage.cueAudioDirectory`, LBK-016).
+    /// `toneFallback`: si falta el audio de la oración, suena el tono de 880 Hz (apagado por defecto: molesta).
     init(engine: AVAudioEngine,
-         directory: URL = URL.cachesDirectory.appending(path: "Labkia/cues", directoryHint: .isDirectory)) {
+         directory: URL = URL.cachesDirectory.appending(path: "Labkia/cues", directoryHint: .isDirectory),
+         toneFallback: Bool = false) {
         self.engine = engine
         baseDirectory = directory
         self.directory = directory
+        self.toneFallback = toneFallback
+    }
+
+    /// Voz o solo pantalla, y el volumen de la pista (0–1, relativo al del sistema).
+    func setOutput(_ mode: CueOutputMode, volume: Double) {
+        self.mode = mode
+        self.volume = Float(min(1, max(0, volume)))
+        if mode == .screen { player.stop() }       // pasar a Solo pantalla calla la pista que estaba sonando
+        if attached { player.volume = self.volume }
     }
 
     // MARK: CueSpeaking
@@ -60,9 +78,11 @@ actor SynthesizedCueSpeaker: CueSpeaking {
 
     func play(_ cue: Cue) async {
         let requested = ContinuousClock.now
+        guard mode == .voice else { return }       // Solo pantalla: la pista se ve, no se oye
         attachIfNeeded()
-        let buffer = slice(for: cue) ?? Self.tone(format: player.outputFormat(forBus: 0))
-        guard let buffer else { return }
+        player.volume = volume
+        let fallback = toneFallback ? Self.tone(format: player.outputFormat(forBus: 0)) : nil
+        guard let buffer = slice(for: cue) ?? fallback else { return }
         player.stop()
         // El audio sintetizado es mono y el mezclador suele ser estéreo: el reproductor debe tener el formato del
         // búfer (si no, `scheduleBuffer` lanza una excepción y cierra la app); el mezclador convierte a la salida.
@@ -71,7 +91,10 @@ actor SynthesizedCueSpeaker: CueSpeaking {
             engine.connect(player, to: engine.mainMixerNode, format: buffer.format)
         }
         Self.schedule(buffer, on: player)
+        scheduledCount += 1
         if !engine.isRunning { try? engine.start() }
+        // Sin motor en marcha `play()` lanza una excepción de Objective-C y cierra la app.
+        guard engine.isRunning else { return }
         player.play()
         let elapsed = ContinuousClock.now - requested
         lastLatencyMilliseconds = Double(elapsed.components.attoseconds) / 1e15 + Double(elapsed.components.seconds) * 1000
@@ -192,7 +215,11 @@ actor SynthesizedCueSpeaker: CueSpeaking {
         attached = true
     }
 
-    /// Solo el tramo de la pista: de la palabra de inicio hasta la siguiente a la última, con 10 ms de desvanecido.
+    /// Entrada suave de la pista (un susurro que aparece, no un anuncio) y salida corta sin chasquido.
+    static let fadeInSeconds = 0.06
+    static let fadeOutSeconds = 0.03
+
+    /// Solo el tramo de la pista: de la palabra de inicio hasta la siguiente a la última, con fundido de entrada y salida.
     private func slice(for cue: Cue) -> AVAudioPCMBuffer? {
         if buffers[cue.segmentStableID] == nil { preload([cue.segmentStableID]) }
         guard let audio = audios[cue.segmentStableID] ?? loadIndex(cue.segmentStableID),
@@ -207,19 +234,20 @@ actor SynthesizedCueSpeaker: CueSpeaking {
         guard length > 0, let out = AVAudioPCMBuffer(pcmFormat: source.format, frameCapacity: length),
               let input = source.floatChannelData, let output = out.floatChannelData else { return nil }
         out.frameLength = length
-        let fade = min(Int(rate * 0.01), Int(length) / 2)
+        let fadeIn = min(Int(rate * Self.fadeInSeconds), Int(length) / 2)
+        let fadeOut = min(Int(rate * Self.fadeOutSeconds), Int(length) / 2)
         for channel in 0..<Int(source.format.channelCount) {
             for i in 0..<Int(length) {
                 var gain: Float = 1
-                if i < fade { gain = Float(i) / Float(max(1, fade)) }
-                if i >= Int(length) - fade { gain = min(gain, Float(Int(length) - i) / Float(max(1, fade))) }
+                if i < fadeIn { gain = Float(i) / Float(max(1, fadeIn)) }
+                if i >= Int(length) - fadeOut { gain = min(gain, Float(Int(length) - i) / Float(max(1, fadeOut))) }
                 output[channel][i] = input[channel][Int(start) + i] * gain
             }
         }
         return out
     }
 
-    /// Tono corto de 880 Hz (0.15 s): la pista cuando no hay audio de la oración.
+    /// Tono corto de 880 Hz (0.15 s): respaldo opcional (`toneFallback`) cuando no hay audio de la oración.
     static func tone(format: AVAudioFormat) -> AVAudioPCMBuffer? {
         let rate = format.sampleRate > 0 ? format.sampleRate : 44_100
         guard let mono = AVAudioFormat(standardFormatWithSampleRate: rate, channels: max(1, format.channelCount)),

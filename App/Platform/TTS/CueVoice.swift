@@ -27,6 +27,19 @@ enum CueVoice {
             .identifier
     }
 
+    /// Si conviene avisar que falta una voz en español Mejorada o Premium (la básica suena robótica). Una Voz
+    /// personal en español permitida basta.
+    static func needsBetterVoice(_ candidates: [Candidate], personalAllowed: Bool) -> Bool {
+        let spanish = candidates.filter { $0.language.lowercased().hasPrefix("es") }
+        if personalAllowed, spanish.contains(where: \.isPersonal) { return false }
+        return !spanish.contains { !$0.isPersonal && $0.quality >= 2 }
+    }
+
+    /// Lo mismo con las voces instaladas y el permiso que ya existe.
+    static func needsBetterVoice() -> Bool {
+        return needsBetterVoice(installed(), personalAllowed: AVSpeechSynthesizer.personalVoiceAuthorizationStatus == .authorized)
+    }
+
     /// Pide permiso para la Voz personal una sola vez (iOS muestra su propio aviso) y devuelve la voz elegida.
     static func current() async -> AVSpeechSynthesisVoice? {
         var status = AVSpeechSynthesizer.personalVoiceAuthorizationStatus
@@ -39,15 +52,19 @@ enum CueVoice {
     /// La voz elegida con el permiso que ya existe, sin preguntar (para el ensayo, que solo precarga).
     static func resolve(personalAllowed: Bool = AVSpeechSynthesizer.personalVoiceAuthorizationStatus == .authorized)
         -> AVSpeechSynthesisVoice? {
-        let candidates = AVSpeechSynthesisVoice.speechVoices().map {
-            Candidate(identifier: $0.identifier, language: $0.language,
-                      isPersonal: $0.voiceTraits.contains(.isPersonalVoice), quality: $0.quality.rawValue)
-        }
-        if let id = choose(candidates, personalAllowed: personalAllowed),
+        if let id = choose(installed(), personalAllowed: personalAllowed),
            let voice = AVSpeechSynthesisVoice(identifier: id) {
             return voice
         }
         return AVSpeechSynthesisVoice(language: "es-MX")
+    }
+
+    /// Las voces instaladas en el teléfono, como candidatas.
+    private static func installed() -> [Candidate] {
+        AVSpeechSynthesisVoice.speechVoices().map {
+            Candidate(identifier: $0.identifier, language: $0.language,
+                      isPersonal: $0.voiceTraits.contains(.isPersonalVoice), quality: $0.quality.rawValue)
+        }
     }
 
     /// Nombre de carpeta estable y seguro para una voz (el identificador trae puntos y a veces rutas).
