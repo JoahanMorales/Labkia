@@ -121,3 +121,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - ScriptsScreen recibe la biblioteca de afuera para compartir el store con Progreso
 - **Verify:** `xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
+
+## LBK-054 · Pestaña Progreso: tablero con el store compartido y «Practicar» abre el ensayo (follow-up of LBK-017)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** LBK-017
+- **Follow-up of:** LBK-017
+- **Paths:** DESIGN.md, App/DesignSystem/, App/Features/Root/, App/Assets.xcassets/, docs/design-lock/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Pestaña Progreso: tablero con el store compartido y «Practicar» abre el ensayo
+- **Verify:** `test -s DESIGN.md && ls docs/design-lock/screens/*.png && xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
