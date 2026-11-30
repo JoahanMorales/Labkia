@@ -7,13 +7,17 @@ import SwiftUI
 struct SummaryView: View {
     @Environment(\.theme) private var theme
     @State private var model: SessionSummaryModel
+    /// Abre el ensayo desde el estado vacío; sin él, el estado vacío no muestra botón.
+    private let onRehearse: (() -> Void)?
 
-    init(model: SessionSummaryModel) {
+    init(model: SessionSummaryModel, onRehearse: (() -> Void)? = nil) {
         _model = State(initialValue: model)
+        self.onRehearse = onRehearse
     }
 
-    init(store: any EventStore, scriptID: UUID, sessionID: UUID? = nil) {
-        self.init(model: SessionSummaryModel(store: store, scriptID: scriptID, sessionID: sessionID))
+    init(store: any EventStore, scriptID: UUID, sessionID: UUID? = nil, onRehearse: (() -> Void)? = nil) {
+        self.init(model: SessionSummaryModel(store: store, scriptID: scriptID, sessionID: sessionID),
+                  onRehearse: onRehearse)
     }
 
     var body: some View {
@@ -41,6 +45,12 @@ struct SummaryView: View {
                 Text(String(localized: "summary.empty.title", table: "Summary")).font(theme.title(.title2))
             } description: {
                 Text(String(localized: "summary.empty.body", table: "Summary")).font(theme.body())
+            } actions: {
+                if let onRehearse {
+                    PrimaryButton(title: String(localized: "summary.empty.action", table: "Summary"),
+                                  action: onRehearse)
+                        .frame(width: 240)
+                }
             }
             .foregroundStyle(theme.ink)
         case .ready:
@@ -51,7 +61,7 @@ struct SummaryView: View {
     private var ready: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 14) {
                     header
                     troubleSection
                     SummaryScriptCard(sentences: model.sentences).id("script")
@@ -94,7 +104,13 @@ struct SummaryView: View {
                     .font(theme.body()).foregroundStyle(theme.inkSoft)
             }
         } else {
-            ForEach(model.trouble) { item in SummaryTroubleCard(item: item) }
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(model.trouble) { item in
+                    if item.rank > 1 { Divider().overlay(theme.line).padding(.leading, 50) }
+                    SummaryTroubleRow(item: item)
+                }
+            }
+            .background(theme.surface, in: .rect(cornerRadius: theme.cornerRadius))
         }
     }
 
@@ -180,27 +196,24 @@ private struct SummaryExcerpt: View {
     }
 }
 
-/// Una de las 3 palabras con más trabas: número, oración, la palabra en su oración y cuántas veces.
-private struct SummaryTroubleCard: View {
+/// Una de las 3 palabras con más trabas, compacta: número, la palabra en su oración, dónde y cuántas veces.
+private struct SummaryTroubleRow: View {
     @Environment(\.theme) private var theme
     let item: SummaryTrouble
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
-                Text("\(item.rank)").font(theme.body(.footnote).weight(.bold)).foregroundStyle(theme.surface)
-                    .frame(width: 22, height: 22).background(Circle().fill(theme.heatStuckInk))
-                Text(String(localized: "summary.sentence \(item.sentence.number)", table: "Summary"))
-                    .font(theme.body(.subheadline)).foregroundStyle(theme.inkSoft)
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text("\(item.rank)").font(theme.body(.caption).weight(.bold)).foregroundStyle(theme.surface)
+                .frame(width: 22, height: 22).background(Circle().fill(theme.heatStuckInk))
+                .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 6 }
+            VStack(alignment: .leading, spacing: 3) {
+                SummaryExcerpt(sentence: item.sentence, wordIndex: item.point.wordIndex, style: .body)
+                Text("\(String(localized: "summary.sentence \(item.sentence.number)", table: "Summary")) · \(String(localized: "summary.trouble.detail \(item.point.cueCount) \(SummaryFormat.level(item.point.maxLevel))", table: "Summary"))")
+                    .font(theme.body(.caption)).foregroundStyle(theme.inkSoft)
             }
-            SummaryExcerpt(sentence: item.sentence, wordIndex: item.point.wordIndex)
-            Text(String(localized: "summary.trouble.detail \(item.point.cueCount) \(SummaryFormat.level(item.point.maxLevel))",
-                        table: "Summary"))
-                .font(theme.body(.footnote)).foregroundStyle(theme.inkSoft)
         }
-        .padding(18)
+        .padding(.horizontal, 18).padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.surface, in: .rect(cornerRadius: theme.cornerRadius))
         .accessibilityElement(children: .combine)
     }
 }
@@ -215,12 +228,14 @@ private struct SummaryScriptCard: View {
             Text(String(localized: "summary.script.title", table: "Summary"))
                 .font(theme.title(.headline)).foregroundStyle(theme.ink)
                 .accessibilityAddTraits(.isHeader)
-            HeatScript(words: heatWords, style: .body)
+            VStack(alignment: .leading, spacing: 4) {
+                HeatLegend()
+                Text(counts).font(theme.body(.caption).monospacedDigit()).foregroundStyle(theme.inkSoft)
+            }
+            .accessibilityHidden(true)
+            HeatScript(words: heatWords, style: .callout)
                 .accessibilityLabel(String(localized: "summary.script.a11y", table: "Summary"))
                 .accessibilityValue(counts)
-            HeatLegend()
-                .accessibilityHidden(true)
-            Text(counts).font(theme.body(.footnote).monospacedDigit()).foregroundStyle(theme.inkSoft)
         }
     }
 
