@@ -79,3 +79,14 @@ import Testing
         #expect(real.fillersSinceAdvance == 2)
     }
 }
+
+extension AlignerSiglaTests {
+    @Test func avanza_despues_de_un_apellido_que_el_reconocedor_destroza() {
+        // Un tramo sin marca (ni sigla, ni número, ni paréntesis): lo dicho antes sigue confirmando lo que sigue.
+        var aligner = ScriptAligner(segments: ScriptSegmenter.segment("Firmamos con Wojciechowski y la ley lo permite."))
+        AlignerTests.say("firmamos con", to: &aligner, from: 1)
+        AlignerTests.say("voy check of ski", to: &aligner, from: 3)
+        let onward = AlignerTests.say("y la ley", to: &aligner, from: 5)
+        #expect(onward.wordIndex == 6)
+    }
+}
