@@ -36,6 +36,10 @@ final class RehearsalModel: Identifiable {
 
     private(set) var phase: Phase = .primer
     private(set) var alignment: AlignmentState?
+    /// Hasta qué palabra se resalta: lo confirmado más el avance anticipado mientras hablas (LBK-056).
+    private(set) var displayedWord = 0
+    private var anticipation = ReadingAnticipation()
+    private var lastFrameT: Double?
     private(set) var activeCue: Cue?
     /// Cambia con cada pista nueva o subida de escalón (dispara el háptico).
     private(set) var cueCount = 0
@@ -129,6 +133,7 @@ final class RehearsalModel: Identifiable {
                     self.lastT = frame.t
                     self.elapsed = frame.t
                     if self.phase == .calibrating, frame.t >= Self.calibrationSeconds { self.phase = .rehearsing }
+                    self.anticipate(frame)
                     do { self.apply(try await engine.process(frame)) } catch { self.log.error("frame: \(error)") }
                 }
             })
@@ -167,12 +172,32 @@ final class RehearsalModel: Identifiable {
             case .advanced(let state):
                 let previous = alignment?.segmentIndex
                 alignment = state
+                anticipation.confirm(segment: state.segmentIndex, word: state.wordIndex,
+                                     position: position(segment: state.segmentIndex, word: state.wordIndex), at: lastT)
+                displayedWord = anticipation.displayedWord
                 if previous != state.segmentIndex, let speaker {
                     let ids = upcomingIDs(from: state.segmentIndex)
                     Task { await speaker.preload(ids) }
                 }
             }
         }
+    }
+
+    private func anticipate(_ frame: AudioFrame) {
+        let segment = alignment?.segmentIndex ?? 0
+        let words = segments.first { $0.index == segment }?.words.count ?? 0
+        let seconds = min(0.1, max(0, frame.t - (lastFrameT ?? frame.t)))
+        lastFrameT = frame.t
+        anticipation.frame(rms: frame.rms, at: frame.t, seconds: seconds, calibrating: phase == .calibrating,
+                           wordsInSegment: words)
+        if anticipation.segment == segment, anticipation.displayedWord != displayedWord {
+            displayedWord = anticipation.displayedWord
+        }
+    }
+
+    /// Posición de una palabra en todo el guion (para medir el ritmo entre oraciones).
+    private func position(segment: Int, word: Int) -> Int {
+        segments.filter { $0.index < segment }.reduce(0) { $0 + $1.words.count } + word
     }
 
     /// Tocar Terminar (o una interrupción): guarda la sesión y apaga el audio.
@@ -243,6 +268,7 @@ final class RehearsalModel: Identifiable {
         model.elapsed = elapsed
         model.recognitionAvailable = recognition
         model.alignment = AlignmentState(segmentIndex: segment, wordIndex: word)
+        model.displayedWord = word
         return model
     }
     #endif
