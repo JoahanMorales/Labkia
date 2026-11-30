@@ -241,3 +241,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Test-First:** yes
 - **Verify:** `swift test --package-path Packages/LabkiaCore && python3 -I Fixtures/eval/make_eval_timelines.py --check && swift run --package-path Packages/LabkiaCore labkia-eval --check Fixtures && swift run --package-path Packages/LabkiaCore labkia-eval --check Fixtures --config v1 && xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
 - **Next step:** correr `labkia-eval` con varios pisos y factores sobre la suite y anotar la tabla.
+
+## LBK-063 · Ajustes en la pestaña, UserDefaults (CA92.1) en el manifiesto y el commit del build en Info.plist (bloqueos B1 y B2 de LBK-028) (follow-up of LBK-041)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** LBK-041
+- **Follow-up of:** LBK-041
+- **Paths:** project.yml, Config/, App/LabkiaApp.swift, App/Info.plist, App/PrivacyInfo.xcprivacy, App/Labkia.entitlements, App/Labkia-Dev.entitlements, App/Features/Root/, AppTests/AppTestsSmoke.swift, scripts/test-app.sh, scripts/check-tools.sh
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Ajustes en la pestaña, UserDefaults (CA92.1) en el manifiesto y el commit del build en Info.plist (bloqueos B1 y B2 de LBK-028)
+- **Verify:** `bash scripts/check-tools.sh && xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build && bash scripts/test-app.sh AppTestsSmoke`
