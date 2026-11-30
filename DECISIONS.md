@@ -31,3 +31,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1796005458 | LBK-057 | follow-up of LBK-040 by joahan-1: Audio del laboratorio blindado: protección de archivo completa, fuera de respaldos, borrado tras exportar y nunca en Release | Why: same Paths, no scope change
 - 1796010329 | LBK-058 | follow-up of LBK-032 by joahan-1: Tablero: botón Practicar abre la pantalla de práctica (PracticeEntryView) del guion elegido | Why: same Paths, no scope change
 - 1796017970 | LBK-027 | Reuse design-lock captures labeled sample data | Why: Paths is README.md only, cannot add images
+- 1796018311 | LBK-035 | palabras parecidas al guion (similar del alineador), muletillas y fragmentos que se juntan se quedan; el resto cambia por una marca de 3 letras; se verifica por replay | Why: replay exacto sin tocar Aligner
