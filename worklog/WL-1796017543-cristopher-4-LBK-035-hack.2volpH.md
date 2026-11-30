@@ -6,7 +6,7 @@
 - Why: privacidad y replay exacto
 - Failing: ninguna
 - Commands: bash .uak/bin/q swift test --package-path Packages/LabkiaCore --filter Export
-- Next: Wait for review of SHA 1ef974d
+- Next: Humano: Verify / acceptance red: bash: xcodegen: command not found (log: /Users/cristophermmolina/Documents/Projects/Labkia/Labkia/.git/worktrees/lbk-035/uak-out/gate-LBK-035-verify-1796019298.log)
 
 ## History
 - 1796017543 | CLAIMED | cristopher-4 | claim; next: escribir las pruebas en `Tests/LabkiaCoreTests/Export/ExportTests.swift` y `uak red LBK-035`.; lessons shown #6 | Harness: unknown | Model: unknown
@@ -18,3 +18,4 @@
 - 1796018909 | REVIEW | cristopher-4 | checkpoint; next: Wait for review of SHA 1ef974d | Harness: claude-code | Model: unknown
 - 1796019224 | REVIEW | cristopher-2 | review; approve; SHA 1ef974d5ab5ce5728311e03c55542b9e35752b5e; reviewer cristopher-2 (checks running) | Harness: unknown | Model: unknown
 - 1796019269 | REVIEW | cristopher-4 | heartbeat; lease until 1796033669 | Harness: claude-code | Model: unknown
+- 1796019298 | REVIEW | cristopher-4 | merge rechazado; Verify / acceptance red: bash: xcodegen: command not found (log: /Users/cristophermmolina/Documents/Projects/Labkia/Labkia/.git/worktrees/lbk-035/uak-out/gate-LBK-035-verify-1796019298.log) | Harness: claude-code | Model: unknown
