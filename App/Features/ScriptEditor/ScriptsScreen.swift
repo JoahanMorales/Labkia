@@ -5,13 +5,18 @@ import SwiftUI
 /// guiones con su fecha y su preparación. Vacío, cargando y error en español de México.
 struct ScriptsScreen: View {
     @Environment(\.theme) private var theme
-    @State private var library = ScriptLibrary.live()
+    @State private var library: ScriptLibrary
     @State private var path: [UUID] = []
     @State private var editor: EditorRequest?
     @State private var rehearsal: RehearsalLaunch?
     @State private var showDemo = false
     /// Micrófono negado en el ensayo: abrir la demostración en cuanto el ensayo termine de cerrarse.
     @State private var demoAfterRehearsal = false
+
+    /// La biblioteca viene de afuera para que Guiones y Progreso lean el mismo store; sin ella, la de la app.
+    init(library: ScriptLibrary? = nil) {
+        _library = State(initialValue: library ?? ScriptLibrary.live())
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
