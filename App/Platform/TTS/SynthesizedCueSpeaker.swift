@@ -15,6 +15,10 @@ actor SynthesizedCueSpeaker: CueSpeaking {
     private let baseDirectory: URL
     private var directory: URL
     private var voice: AVSpeechSynthesisVoice?
+    private var voiceResolved = false
+    /// De qué carpeta salió el audio de cada oración cuando no estaba en la de la voz actual (audio de otra voz:
+    /// mejor eso que el tono hasta que `prepare` lo regenere).
+    private var sourceFolder: [String: URL] = [:]
     private var audios: [String: SegmentAudio] = [:]
     private var buffers: [String: AVAudioPCMBuffer] = [:]
     private var attached = false
@@ -37,6 +41,10 @@ actor SynthesizedCueSpeaker: CueSpeaking {
         var result: [SegmentAudio] = []
         for request in requests {
             let fileName = "\(request.segmentStableID).caf"
+            if sourceFolder.removeValue(forKey: request.segmentStableID) != nil {
+                audios[request.segmentStableID] = nil
+                buffers[request.segmentStableID] = nil
+            }
             if let cached = audios[request.segmentStableID] ?? loadIndex(request.segmentStableID),
                FileManager.default.fileExists(atPath: directory.appending(path: fileName).path(percentEncoded: false)) {
                 result.append(cached)       // la oración no cambió: no se regenera
@@ -85,8 +93,11 @@ actor SynthesizedCueSpeaker: CueSpeaking {
 
     /// Deja en memoria el audio de estas oraciones (la actual y la siguiente) para no leer disco al dar la pista.
     func preload(_ stableIDs: [String]) {
+        resolveVoiceIfNeeded()
         for id in stableIDs where buffers[id] == nil {
-            let url = directory.appending(path: "\(id).caf")
+            guard let folder = folder(containing: id) else { continue }
+            if folder != directory { sourceFolder[id] = folder; audios[id] = nil }
+            let url = folder.appending(path: "\(id).caf")
             guard let file = try? AVAudioFile(forReading: url),
                   let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)),
                   (try? file.read(into: buffer)) != nil else { continue }
@@ -98,15 +109,40 @@ actor SynthesizedCueSpeaker: CueSpeaking {
 
     // MARK: Voz
 
-    /// Elige la voz (`CueVoice.current`) y, si cambió, apunta a su carpeta y olvida el audio en memoria.
+    /// Al preparar: elige la voz (`CueVoice.current`, que pide permiso una vez para la Voz personal).
     private func selectVoice() async {
-        let chosen = await CueVoice.current()
-        let folder = baseDirectory.appending(path: CueVoice.folderName(for: chosen?.identifier), directoryHint: .isDirectory)
-        guard folder != directory else { voice = chosen; return }
+        use(await CueVoice.current())
+    }
+
+    /// Al ensayar sin `prepare` previo (el modelo del ensayo solo precarga): la voz con el permiso que ya hay.
+    private func resolveVoiceIfNeeded() {
+        if !voiceResolved { use(CueVoice.resolve()) }
+    }
+
+    /// Apunta a la carpeta de esa voz y, si cambió, olvida el audio en memoria.
+    private func use(_ chosen: AVSpeechSynthesisVoice?) {
+        voiceResolved = true
         voice = chosen
+        let folder = baseDirectory.appending(path: CueVoice.folderName(for: chosen?.identifier), directoryHint: .isDirectory)
+        guard folder != directory else { return }
         directory = folder
         audios = [:]
         buffers = [:]
+        sourceFolder = [:]
+    }
+
+    /// La carpeta con el audio de esa oración: la de la voz actual; si no está, la de otra voz o la carpeta base
+    /// (audios de antes de LBK-055), para no caer en el tono.
+    private func folder(containing stableID: String) -> URL? {
+        let fm = FileManager.default
+        func has(_ folder: URL) -> Bool {
+            fm.fileExists(atPath: folder.appending(path: "\(stableID).caf").path(percentEncoded: false))
+                && fm.fileExists(atPath: folder.appending(path: "\(stableID).json").path(percentEncoded: false))
+        }
+        if has(directory) { return directory }
+        let others = (try? fm.contentsOfDirectory(at: baseDirectory, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
+        let folders = others.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+        return ([baseDirectory] + folders).first(where: has)
     }
 
     // MARK: Síntesis
@@ -201,7 +237,9 @@ actor SynthesizedCueSpeaker: CueSpeaking {
 
     // MARK: Índice (tiempos por palabra) junto al audio
 
-    private func indexURL(_ stableID: String) -> URL { directory.appending(path: "\(stableID).json") }
+    private func indexURL(_ stableID: String) -> URL {
+        (sourceFolder[stableID] ?? directory).appending(path: "\(stableID).json")
+    }
 
     private func saveIndex(_ audio: SegmentAudio) {
         try? JSONEncoder().encode(audio).write(to: indexURL(audio.segmentStableID), options: .atomic)
