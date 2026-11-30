@@ -45,7 +45,7 @@ struct RootView: View {
                 .id(progressToken)
             }
             Tab(String(localized: "root.tab.settings", table: "Root"), systemImage: "gearshape", value: RootTab.settings) {
-                placeholder(String(localized: "root.tab.settings", table: "Root"), "gearshape", nil)
+                SettingsView(store: library.eventStore)
             }
         }
         .onChange(of: tab) { _, new in if new == .progress { progressToken += 1 } }
@@ -108,6 +108,7 @@ struct RootView: View {
             progressToken += 1
         }
         if defaults.string(forKey: "labkiaTab") == "progress" { tab = .progress }
+        if defaults.string(forKey: "labkiaTab") == "settings" { tab = .settings }
         if defaults.bool(forKey: "labkiaProgressPractice") {
             let model = ProgressModel(store: library.eventStore)
             await model.load()

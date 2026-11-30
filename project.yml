@@ -36,9 +36,23 @@ targets:
         buildPhase: resources
     dependencies:
       - package: LabkiaCore
+    postBuildScripts:
+      # El commit exacto del build, para que Ajustes diga qué versión tiene cada teléfono (LBK-063). Sin git, vacío.
+      - name: Commit del build en Info.plist
+        basedOnDependencyAnalysis: false
+        script: |
+          plist="$TARGET_BUILD_DIR/$INFOPLIST_PATH"
+          commit=$(git -C "$SRCROOT" rev-parse --short HEAD 2>/dev/null || true)
+          if [ -n "$commit" ] && [ -n "$(git -C "$SRCROOT" status --porcelain --untracked-files=no 2>/dev/null)" ]; then
+            commit="$commit*"
+          fi
+          /usr/libexec/PlistBuddy -c "Delete :LabkiaCommit" "$plist" >/dev/null 2>&1 || true
+          /usr/libexec/PlistBuddy -c "Add :LabkiaCommit string $commit" "$plist"
     settings:
       base:
         PRODUCT_NAME: Labkia
+        # El script del commit lee .git y escribe el Info.plist ya procesado.
+        ENABLE_USER_SCRIPT_SANDBOXING: "NO"
         PRODUCT_BUNDLE_IDENTIFIER: com.labkia.app$(LABKIA_BUNDLE_SUFFIX)
         INFOPLIST_FILE: App/Info.plist
         CODE_SIGN_ENTITLEMENTS: $(LABKIA_ENTITLEMENTS)
