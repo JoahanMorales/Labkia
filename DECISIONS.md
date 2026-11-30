@@ -37,3 +37,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1796019660 | plan | cristopher/cristopher | tasks added: LBK-059 LBK-060 LBK-061 LBK-062 | Why: backlog without PR (Plan-Channel: claims)
 - 1796020459 | LBK-061 | Botón del aviso abre UIApplication.openSettingsURLString; la ruta exacta va en el texto | Why: iOS no tiene URL pública a Contenido leído › Voces; App-prefs es API privada
 - 1796020469 | LBK-063 | follow-up of LBK-041 by joahan-1: Ajustes en la pestaña, UserDefaults (CA92.1) en el manifiesto y el commit del build en Info.plist (bloqueos B1 y B2 de LBK-028) | Why: same Paths, no scope change
+- 1796020621 | LBK-059 | palabras opacas (sigla/número/paréntesis) absorben lo no coincidente; contexto empieza en lo último dicho; palabras vacías no saltan solas | Why: la sigla deletreada contaba 'de' como repetición: 3.4 s sin avanzar + 2 muletillas = atasco falso
