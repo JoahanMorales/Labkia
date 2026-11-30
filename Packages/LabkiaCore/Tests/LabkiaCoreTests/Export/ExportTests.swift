@@ -134,7 +134,7 @@ import Testing
         let vocabulary = Set(segments.flatMap(\.words))
         #expect(!vocabulary.contains { ScriptAligner.similar($0, mark) })
         #expect(Self.wordEvents(redacted).map(\.text)
-                == ["te", "sabes", mark, mark, "eh", "o", "sea", "tu exposición", "de memorias", "lab", "kia", "te"])
+                == ["te", "sabes", mark, mark, "eh", "o", "sea", "tu exposición", "de memoria", "lab", "kia", "te"])   // "memorias" sale como la del guion
         // Solo cambia el texto: tiempos, provisional/final y niveles quedan igual.
         #expect(Self.wordEvents(redacted).map(\.spokenAt) == Self.wordEvents(timeline).map(\.spokenAt))
         #expect(Self.wordEvents(redacted).map(\.receivedAt) == Self.wordEvents(timeline).map(\.receivedAt))
@@ -177,6 +177,35 @@ import Testing
         #expect(exportable.map(\.id) == [saved.session.id])
         await #expect(throws: ExportError.notExportable) {
             try await TimelineExporter.export(sessionID: demo.id, store: saved.store, consent: true)
+        }
+    }
+
+    @Test func una_palabra_parecida_al_guion_sale_como_la_palabra_del_guion() async throws {
+        // "perro" se parece a "pero" (a una letra): el alineador la toma como "pero", pero "perro" no se dijo en el guion.
+        let segments = ScriptSegmenter.segment("Te sabes tu exposición pero de memoria. Labkia te ayuda a ensayar.")
+        let said = ["te", "sabes", "tu", "exposicion", "perro", "de", "memorias"]
+        let timeline = Timeline(name: "prueba", expected: [], events: said.enumerated().map { i, text in
+            .word(RecognizedWord(text: text, isFinal: true, spokenAt: Double(i) * 0.3, receivedAt: Double(i) * 0.3 + 0.4))
+        })
+        let (redacted, _) = TimelineExporter.redact(timeline, segments: segments)
+        #expect(Self.wordEvents(redacted).map(\.text) == ["te", "sabes", "tu", "exposicion", "pero", "de", "memoria"])
+
+        // En una sesión completa: "perro" nunca sale y el alineador ve lo mismo palabra por palabra.
+        var line = Self.withImprovisation(try FixtureLoader.timeline("eval/atasco-muletillas.json"))
+        let finals = Self.wordEvents(line).filter(\.isFinal)
+        let spot = finals[finals.count / 2]
+        line.events.append(.word(RecognizedWord(text: "mi perro", isFinal: true, spokenAt: spot.spokenAt + 0.01,
+                                                receivedAt: spot.receivedAt + 0.01)))
+        line.events.sort { $0.t < $1.t }
+        let saved = try await Self.store(line)
+        let exported = try await TimelineExporter.export(sessionID: saved.session.id, store: saved.store, consent: true)
+        let json = String(decoding: try TimelineExporter.encode(exported), as: UTF8.self).lowercased()
+        #expect(!json.contains("perro"))
+        let original = try await SessionJournal.timeline(for: saved.session.id, store: saved.store)
+        var mine = ScriptAligner(segments: saved.segments)
+        var theirs = ScriptAligner(segments: exported.segments, config: exported.detectorConfig)
+        for (a, b) in zip(Self.wordEvents(original), Self.wordEvents(exported.timeline)) {
+            #expect(theirs.advance(with: b) == mine.advance(with: a), "el alineador vio otra cosa en \(b.spokenAt)")
         }
     }
 }

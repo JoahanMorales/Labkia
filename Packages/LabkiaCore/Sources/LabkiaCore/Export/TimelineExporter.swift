@@ -56,7 +56,7 @@ public struct ExportedTimeline: Codable, Sendable, Equatable {
     public var status: SessionStatus
     /// La marca que reemplaza cada palabra dicha fuera del guion.
     public var offScriptMark: String
-    /// Las oraciones que se ensayaron (las de la práctica, si fue parcial).
+    /// Las oraciones de la versión del guion que se ensayó (o las que pase quien exporta).
     public var segments: [Segment]
     public var cues: [ExportedCue]
     /// `expected` va vacío: lo llena quien etiqueta las líneas (LBK-036) a partir de `cues`.
@@ -134,7 +134,8 @@ public enum TimelineExporter {
         var (timeline, mark) = redact(original, segments: used)
         let before = try await TimelineReplayer.replay(original, segments: used, config: context.detectorConfig)
         let after = try await TimelineReplayer.replay(timeline, segments: used, config: context.detectorConfig)
-        guard before.cues == after.cues, before.finalAlignment == after.finalAlignment else {
+        guard before.cues == after.cues, before.finalAlignment == after.finalAlignment,
+              sameAlignment(original, timeline, segments: used, config: context.detectorConfig) else {
             throw ExportError.decisionsWouldChange
         }
         timeline.name = "export-\(exportID.uuidString.lowercased())"
@@ -153,28 +154,54 @@ public enum TimelineExporter {
         return try encoder.encode(export)
     }
 
+    /// El motor solo lee el texto de las palabras a través del alineador: si después de cada palabra el alineador
+    /// queda igual con la línea original y con la redactada, las señales del detector también son las mismas.
+    static func sameAlignment(_ original: Timeline, _ redacted: Timeline, segments: [Segment],
+                              config: DetectorConfig) -> Bool {
+        var mine = ScriptAligner(segments: segments, config: config)
+        var theirs = ScriptAligner(segments: segments, config: config)
+        for (a, b) in zip(original.events, redacted.events) {
+            guard case .word(let x) = a, case .word(let y) = b else { continue }
+            if mine.advance(with: x) != theirs.advance(with: y) { return false }
+        }
+        return true
+    }
+
     // MARK: - Redacción
 
     /// La línea con cada palabra dicha fuera del guion cambiada por la marca (que también devuelve).
+    /// Lo que sale de cada palabra: la del guion (una parecida sale como la del guion: "perro" → "pero"), una
+    /// muletilla, la marca, o un pedazo que pegado al siguiente forma una del guion ("lab kia").
     /// Solo cambia el texto de las palabras: tiempos, provisional/final y niveles quedan igual.
     public static func redact(_ timeline: Timeline, segments: [Segment]) -> (timeline: Timeline, mark: String) {
-        let vocabulary = Set(segments.flatMap(\.words))
-        var cache: [String: Bool] = [:]
-        func scriptLike(_ token: String) -> Bool {
+        var order: [String: Int] = [:]
+        for (i, word) in segments.flatMap(\.words).enumerated() where order[word] == nil { order[word] = i }
+        let vocabulary = order.keys.sorted { order[$0]! < order[$1]! }
+        var cache: [String: String?] = [:]
+        /// La palabra del guion con la que el alineador confundiría `token` (la más cercana), o nil.
+        func scriptWord(_ token: String) -> String? {
             if let known = cache[token] { return known }
-            let found = vocabulary.contains(token) || vocabulary.contains { ScriptAligner.similar($0, token) }
+            var found: String? = order[token] != nil ? token : nil
+            if found == nil {
+                var best = Int.max
+                for word in vocabulary where ScriptAligner.similar(word, token) {
+                    let distance = ScriptAligner.editDistance(word, token, limit: 64) ?? Int.max - 1
+                    if distance < best { best = distance; found = word }
+                }
+            }
             cache[token] = found
             return found
         }
+        func scriptLike(_ token: String) -> Bool { scriptWord(token) != nil }
         let mark = offScriptMark(avoiding: scriptLike)
 
         struct Token { let event: Int; let position: Int; let spokenAt: Double; let normalized: String }
-        var raw: [Int: [Substring]] = [:]
+        var said: [Int: [Substring]] = [:]
         var tokens: [Token] = []
         for (e, event) in timeline.events.enumerated() {
             guard case .word(let word) = event else { continue }
             let parts = word.text.split(whereSeparator: \.isWhitespace)
-            raw[e] = parts
+            said[e] = parts
             for (p, part) in parts.enumerated() {
                 tokens.append(Token(event: e, position: p, spokenAt: word.spokenAt,
                                     normalized: TextNormalization.normalize(String(part))))
@@ -186,18 +213,28 @@ public enum TimelineExporter {
         // Lo que el alineador junta con lo que sigue: "o sea" y una palabra partida ("lab kia" → "labkia").
         // Unas cuantas posiciones adelante, porque provisionales y finales de la misma palabra van juntas.
         let window = 4
+        var raw = Set<Int>()   // se quedan tal cual: pedazos que se juntan y "o sea"
         for i in tokens.indices where !keep[i] || tokens[i].normalized == "o" {
             for j in (i + 1)..<min(i + window, tokens.count) {
                 let a = tokens[i].normalized, b = tokens[j].normalized
                 if (a == "o" && b == "sea") || (!keep[i] && !a.isEmpty && !b.isEmpty && scriptLike(a + b)) {
                     keep[i] = true
                     keep[j] = true
+                    raw.insert(i)
+                    raw.insert(j)
                 }
             }
         }
 
-        var replaced = raw.mapValues { $0.map(String.init) }
-        for (i, token) in tokens.enumerated() where !keep[i] { replaced[token.event]?[token.position] = mark }
+        var replaced = said.mapValues { $0.map(String.init) }
+        for (i, token) in tokens.enumerated() {
+            if !keep[i] {
+                replaced[token.event]?[token.position] = mark
+            } else if !raw.contains(i), !isFiller(token.normalized), let word = scriptWord(token.normalized),
+                      word != token.normalized {
+                replaced[token.event]?[token.position] = word
+            }
+        }
         var out = timeline
         out.events = timeline.events.enumerated().map { e, event in
             guard case .word(var word) = event, let parts = replaced[e] else { return event }

@@ -50,8 +50,7 @@ final class ExportModel {
 
     /// El archivo de una sesión; se redacta y se escribe solo al compartir, y con el interruptor tal como está al mostrarla (apagado, la lista ni se muestra).
     func file(for row: Row) -> TimelineExportFile {
-        TimelineExportFile(store: store, sessionID: row.session.id, startedAt: row.session.startedAt,
-                           consent: consent)
+        TimelineExportFile(store: store, sessionID: row.session.id, consent: consent)
     }
 
     static func modeName(_ mode: SessionMode) -> String {
@@ -69,20 +68,24 @@ final class ExportModel {
 struct TimelineExportFile: Transferable, Sendable {
     let store: any EventStore
     let sessionID: UUID
-    let startedAt: Date
     let consent: Bool
 
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .json) { file in
-            let export = try await TimelineExporter.export(sessionID: file.sessionID, store: file.store,
-                                                           consent: file.consent)
-            let directory = URL.temporaryDirectory.appending(path: "LineasDeTiempo", directoryHint: .isDirectory)
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            // El nombre no lleva ids del teléfono: solo el día y el id al azar de la exportación.
-            let day = file.startedAt.formatted(.iso8601.year().month().day())
-            let url = directory.appending(path: "labkia-linea-\(day)-\(export.exportID.uuidString.prefix(8).lowercased()).json")
-            try TimelineExporter.encode(export).write(to: url, options: [.atomic, .completeFileProtection])
-            return SentTransferredFile(url)
+            do {
+                let export = try await TimelineExporter.export(sessionID: file.sessionID, store: file.store,
+                                                               consent: file.consent)
+                let directory = URL.temporaryDirectory.appending(path: "LineasDeTiempo", directoryHint: .isDirectory)
+                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                // El nombre no lleva ids del teléfono ni fechas: solo el id al azar de la exportación.
+                let url = directory.appending(path: "labkia-linea-\(export.exportID.uuidString.prefix(8).lowercased()).json")
+                try TimelineExporter.encode(export).write(to: url, options: [.atomic, .completeFileProtection])
+                return SentTransferredFile(url)
+            } catch {
+                Logger(subsystem: "com.labkia.app", category: "Export")
+                    .error("share: \(String(describing: error), privacy: .public)")
+                throw error
+            }
         }
     }
 }

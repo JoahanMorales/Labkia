@@ -45,6 +45,7 @@ struct ExportView: View {
                         Text(row.scriptTitle).font(theme.body(.headline)).foregroundStyle(theme.ink)
                         Text("\(ExportModel.modeName(row.session.mode)) · \(row.session.startedAt.formatted(date: .abbreviated, time: .shortened))")
                             .font(theme.body(.footnote)).foregroundStyle(theme.inkSoft)
+                            .lineLimit(1).minimumScaleFactor(0.8)
                     }
                     Spacer(minLength: 8)
                     ShareLink(item: model.file(for: row),
