@@ -1,17 +1,17 @@
 # STATE
 
 Phase: execution
-Updated: 1796018851
+Updated: 1796018891
 AVAILABLE: LBK-028 LBK-036 LBK-039 
-CLAIMED: LBK-035 
+CLAIMED: -
 BLOCKED: -
-REVIEW: LBK-027 
+REVIEW: LBK-027 LBK-035 
 INTEGRATED: (53; last 12) ... LBK-047 LBK-048 LBK-049 LBK-050 LBK-051 LBK-052 LBK-053 LBK-054 LBK-055 LBK-056 LBK-057 LBK-058 
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
 LBK-027 | REVIEW | cristopher-3 | until 1796032968
-LBK-035 | CLAIMED | cristopher-4 | until 1796021551
+LBK-035 | REVIEW | cristopher-4 | until 1796033291
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
