@@ -253,3 +253,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Ajustes en la pestaña, UserDefaults (CA92.1) en el manifiesto y el commit del build en Info.plist (bloqueos B1 y B2 de LBK-028)
 - **Verify:** `bash scripts/check-tools.sh && xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build && bash scripts/test-app.sh AppTestsSmoke`
+
+## LBK-064 · CHECKLIST §4: decisión A de Joahan (2026-11-30), declarar «Interacción con el producto» no vinculada, sin rastreo, Analítica; B1 y B2 resueltos en LBK-063 (follow-up of LBK-028)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** LBK-028
+- **Follow-up of:** LBK-028
+- **Paths:** docs/app-store/, App/Features/Settings/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - CHECKLIST §4: decisión A de Joahan (2026-11-30), declarar «Interacción con el producto» no vinculada, sin rastreo, Analítica; B1 y B2 resueltos en LBK-063
+- **Verify:** `test -s docs/app-store/CHECKLIST.md && test -s docs/app-store/privacy-policy.md && xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
