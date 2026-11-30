@@ -197,8 +197,8 @@ public struct ScriptAligner: Sendable {
         if Self.similar(script[pointer], token) { return (pointer, contextScore(before: pointer) + 1) }
         var best: (index: Int, score: Int)?
         for j in (pointer + 1)..<end where Self.similar(script[j], token) {
-            let score = contextScore(before: j) + 1
             let distance = j - pointer
+            let score = contextScore(before: j, strict: distance > 3) + 1
             let single = token.count >= 4 && !Self.functionWords.contains(script[j])
             let acceptable = distance <= 3 ? (single || score >= 2) : score >= 2
             if acceptable, score > (best?.score ?? 0) { best = (j, score) }
@@ -211,11 +211,13 @@ public struct ScriptAligner: Sendable {
     /// estar a lo mucho a 2 posiciones de donde se espera: así una palabra suelta lejana no confirma un salto.
     /// Las palabras opacas justo antes de donde se espera se pasan de largo: tras una sigla, el contexto es lo
     /// dicho antes de ella.
-    /// La cadena empieza en lo último dicho: si las dos palabras más recientes no coinciden, una más vieja no
-    /// confirma nada (un "procesos" de hace 5 palabras no lleva al "proceso de" de la oración siguiente). Una
-    /// palabra corta que no coincide también es fallo: así no importa el largo de lo dicho fuera del guion (el
-    /// exportador de LBK-035 lo cambia por una marca de 3 letras y el alineador debe decidir igual).
-    private func contextScore(before j: Int) -> Int {
+    /// `strict` (saltos de más de 3 palabras): la cadena empieza en lo último dicho; si las dos palabras más
+    /// recientes no coinciden, una más vieja no confirma nada (un "procesos" de hace 5 palabras no lleva al
+    /// "proceso de" de la oración siguiente). Ahí una palabra corta que no coincide también es fallo, para que no
+    /// importe el largo de lo dicho fuera del guion (el exportador de LBK-035 lo cambia por una marca de 3 letras y
+    /// el alineador debe decidir igual). Sin `strict` (saltos cortos), lo no coincidente no cuesta nada: tras un
+    /// apellido que el reconocedor destroza, "y la ley" sigue confirmado por lo dicho antes.
+    private func contextScore(before j: Int, strict: Bool = false) -> Int {
         var score = 0
         var misses = 0
         var k = j - 1
@@ -223,8 +225,8 @@ public struct ScriptAligner: Sendable {
         while k >= 0, opaque[k] { k -= 1 }
         let opaqueSkipped = j - 1 - k
         let floorBelow = max(0, floor - opaqueSkipped)
-        for token in core.recent.reversed() {
-            guard k >= floorBelow, score > 0 || misses < 2 else { break }
+        for token in core.recent.reversed() where strict || token.count >= 3 {
+            guard k >= floorBelow, !strict || score > 0 || misses < 2 else { break }
             var search = k
             let nearest = max(floorBelow, k - 2)
             while search >= nearest, !Self.similar(script[search], token) { search -= 1 }
