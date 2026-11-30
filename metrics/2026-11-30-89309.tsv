@@ -3,6 +3,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1795992449	merge	LBK-038	0	-	82000	joahan-1	claude-code
 1795992455	status	-	0	-	8000	-	claude-code
 1795992468	status	LBK-001	0	-	8000	-	claude-code
@@ -153,3 +154,25 @@
 1796005656	status	LBK-055	0	-	10000	joahan-1	claude-code
 1796005666	review	LBK-054	0	-	13000	joahan-2	claude-code
 1796005808	merge	LBK-054	0	-	92000	joahan-1	claude-code
+1796006848	done	LBK-055	0	-	21000	joahan-1	claude-code
+1796006883	review	LBK-055	0	-	38000	joahan-2	claude-code
+1796006916	review	LBK-055	0	-	20000	joahan-2	claude-code
+1796007003	done	LBK-055	0	-	14000	joahan-1	claude-code
+1796007033	review	LBK-055	0	-	18000	joahan-2	claude-code
+1796007073	review	LBK-055	0	-	22000	joahan-2	claude-code
+1796007163	merge	LBK-055	0	-	63000	joahan-1	claude-code
+1796007171	claim	LBK-056	0	-	10000	joahan-1	claude-code
+1796007181	inbox	-	0	-	7000	joahan-1	claude-code
+1796007361	done	LBK-056	0	-	14000	joahan-1	claude-code
+1796007383	review	LBK-056	0	-	12000	joahan-2	claude-code
+1796007411	status	LBK-056	0	-	13000	-	claude-code
+1796007428	review	LBK-056	0	-	12000	joahan-2	claude-code
+1796007510	merge	LBK-056	0	-	64000	joahan-1	claude-code
+1796007518	claim	LBK-057	0	-	11000	joahan-1	claude-code
+1796007529	inbox	-	0	-	8000	joahan-1	claude-code
+1796007543	status	LBK-057	0	-	9000	joahan-1	claude-code
+1796007622	done	LBK-057	0	-	17000	joahan-1	claude-code
+1796007647	review	LBK-057	0	-	15000	joahan-2	claude-code
+1796007698	review	LBK-057	0	-	17000	joahan-2	claude-code
+1796007803	merge	LBK-057	0	-	86000	joahan-1	claude-code
+1796007809	status	-	0	-	7000	-	claude-code
