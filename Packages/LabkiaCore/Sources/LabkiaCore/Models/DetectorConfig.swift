@@ -28,6 +28,15 @@ public struct DetectorConfig: Codable, Sendable, Equatable {
     public var shortCueWords = 2
     public var shortCueWordsAtSentenceStart = 3
     public var mediumCueWords = 5
+    /// Tope de pistas por traba, contando la primera y cada escalón (3 = la escalera completa, como hoy).
+    public var maxCuesPerEpisode = 3
+    /// Tras una pista, no hay otra (traba nueva) en la misma oración hasta que el puntero pase a otra oración o
+    /// pasen estos segundos desde la última pista. 0 = sin enfriamiento (como hoy).
+    public var cueCooldownSeconds = 0.0
+    /// Si el usuario vuelve a hablar (palabras que no son el eco de la pista, o voz sostenida pasado
+    /// `echoTailSeconds` tras el fin estimado de la pista), la pista en curso se cancela y no sube de escalón.
+    /// `false` = solo un avance del puntero la cancela (como hoy).
+    public var cancelOnResumedVoice = false
 
     // Capa 2 (IDEA §5.3)
     public var priorMaxReduction = 0.4
@@ -60,6 +69,7 @@ extension DetectorConfig {
         case version, frameSeconds, calibrationSeconds, silenceFactor, minPauseSeconds
         case midSentenceFloorSeconds, medianPauseFactor, naturalPauseThresholdSeconds, sentenceEndThresholdSeconds
         case stallSeconds, escalationDelaySeconds, shortCueWords, shortCueWordsAtSentenceStart, mediumCueWords
+        case maxCuesPerEpisode, cueCooldownSeconds, cancelOnResumedVoice
         case priorMaxReduction, priorFloorSeconds, priorDecay
         case implicitUnneededSeconds, maxRecognitionWaitSeconds, echoTailSeconds, candidateMinSilenceSeconds
         case alignerRecentWordsMin, alignerRecentWordsMax, alignerLookaheadWords, alignerMaxJumpSentences
@@ -88,6 +98,9 @@ extension DetectorConfig {
         try read(.shortCueWords, &shortCueWords)
         try read(.shortCueWordsAtSentenceStart, &shortCueWordsAtSentenceStart)
         try read(.mediumCueWords, &mediumCueWords)
+        try read(.maxCuesPerEpisode, &maxCuesPerEpisode)
+        try read(.cueCooldownSeconds, &cueCooldownSeconds)
+        try read(.cancelOnResumedVoice, &cancelOnResumedVoice)
         try read(.priorMaxReduction, &priorMaxReduction)
         try read(.priorFloorSeconds, &priorFloorSeconds)
         try read(.priorDecay, &priorDecay)
