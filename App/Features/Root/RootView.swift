@@ -1,3 +1,5 @@
+import AVFoundation
+import LabkiaCore
 import SwiftUI
 
 /// Navegación de Labkia: Guiones (LBK-018), Progreso (LBK-032) y Ajustes. Guiones y Progreso comparten una sola
@@ -8,7 +10,7 @@ import SwiftUI
 struct RootView: View {
     private let theme = Theme.current
     private let designLockScreen = UserDefaults.standard.string(forKey: "designLock")
-    @State private var library = ScriptLibrary.live()
+    @State private var library = RootView.makeLibrary()
     @State private var tab = RootTab.scripts
     /// Cambia al volver a Progreso o al cerrar un ensayo: el tablero se vuelve a crear y relee los hechos.
     @State private var progressToken = 0
@@ -65,20 +67,57 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showDemo) { DemoModeView() }
         #if DEBUG
+        .overlay(alignment: tab == .scripts ? .topLeading : .topTrailing) {
+            // En Guiones a la izquierda: a la derecha están los botones de la barra.
+            if Self.wantsSample {
+                Label("Datos de muestra", systemImage: "play.rectangle")
+                    .font(theme.body(.footnote).weight(.semibold)).foregroundStyle(theme.cue)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(theme.cueGlow, in: .capsule)
+                    .padding(.horizontal, 20).padding(.top, tab == .scripts ? 10 : 50)
+                    .accessibilityLabel("Datos de muestra: ensayos de ejemplo, no los tuyos")
+            }
+        }
         .task { await openFromLaunchArgument() }
         #endif
     }
 
+    /// La biblioteca de la app; en Debug, con `-labkiaProgressSample YES`, una en memoria con ensayos de muestra.
+    private static func makeLibrary() -> ScriptLibrary {
+        #if DEBUG
+        if wantsSample {
+            return ScriptLibrary(store: InMemoryEventStore(),
+                                 speaker: SynthesizedCueSpeaker(engine: AVAudioEngine(),
+                                                                directory: LabkiaStorage.cueAudioDirectory))
+        }
+        #endif
+        return ScriptLibrary.live()
+    }
+
     #if DEBUG
-    /// Capturas: `-labkiaTab progress` abre Progreso; con `-labkiaSeed pitch -labkiaProgressSample YES` el store en
-    /// memoria recibe cuatro ensayos de muestra (ProgressSampleData) antes de que el tablero lea.
+    private static var wantsSample: Bool { UserDefaults.standard.bool(forKey: "labkiaProgressSample") }
+
+    /// Capturas: `-labkiaProgressSample YES` llena un store en memoria con el pitch y cuatro ensayos (Guiones y
+    /// Progreso leen lo mismo); `-labkiaTab progress` abre Progreso; `-labkiaProgressPractice YES` abre el ensayo del
+    /// primer punto de traba, como el botón «Practicar».
     private func openFromLaunchArgument() async {
         let defaults = UserDefaults.standard
-        if ScriptLibrarySeed.isRequested, defaults.bool(forKey: "labkiaProgressSample") {
+        if Self.wantsSample {
             try? await ProgressSampleData.seed(into: library.eventStore)
+            await library.load()
             progressToken += 1
         }
         if defaults.string(forKey: "labkiaTab") == "progress" { tab = .progress }
+        if defaults.bool(forKey: "labkiaProgressPractice") {
+            let model = ProgressModel(store: library.eventStore)
+            await model.load()
+            if let spot = model.report.insights.troubleSpots.first,
+               let segment = model.segmentIndex(of: spot.segmentStableID),
+               let request = model.practiceRequest(for: WordRef(segmentIndex: segment, wordIndex: spot.wordIndex)) {
+                try? await Task.sleep(for: .seconds(1))
+                rehearsal = RehearsalLaunch(request: request)
+            }
+        }
     }
     #endif
 
