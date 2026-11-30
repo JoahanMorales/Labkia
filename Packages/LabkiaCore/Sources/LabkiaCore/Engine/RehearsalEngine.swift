@@ -18,7 +18,8 @@ public enum EngineOutput: Sendable, Equatable {
 /// - Una traba sube corta → media → larga cada `escalationDelaySeconds` mientras el puntero no avance, hasta
 ///   `maxCuesPerEpisode` pistas. Un avance del puntero la cancela. Con `cancelOnResumedVoice` también la cancela la
 ///   voz del usuario: una palabra que no es eco de la pista, o voz sostenida `resumedVoiceSeconds` pasado el fin
-///   estimado de la pista + `echoTailSeconds` (antes de eso, el micrófono capta la propia pista).
+///   estimado de la pista + `echoTailSeconds` (antes de eso, el micrófono capta la propia pista). Tras callarse así,
+///   no empieza otra traba hasta un silencio nuevo o un avance del puntero.
 /// - Con `cueCooldownSeconds`, tras una pista no empieza otra traba en la misma oración hasta que el puntero pase a
 ///   otra oración o pase ese tiempo desde la última pista (el silencio queda como candidato sin pista).
 /// - Cada pista y cada momento candidato (uno por episodio) van a `SessionRecorder`.
@@ -67,6 +68,9 @@ public actor RehearsalEngine {
     private var startPosition: Int
     /// Oración de la última pista y hasta cuándo no se da otra traba ahí (`cueCooldownSeconds`).
     private var cooldown: (segmentIndex: Int, until: Double)?
+    /// Cuándo se calló una pista porque el usuario volvió a hablar: no empieza otra traba hasta un silencio nuevo
+    /// o un avance del puntero (si no, la regla de atasco la volvería a dar mientras siga hablando).
+    private var resumedVoiceAt: Double?
     private var now = 0.0
 
     public init(segments: [Segment], speaker: any CueSpeaking, recorder: SessionRecorder? = nil,
@@ -141,6 +145,11 @@ public actor RehearsalEngine {
             try await recorder?.candidate(decision, alignment: at)
         }
 
+        if let resumed = resumedVoiceAt {
+            guard state.isSilent, let silenceStart = state.silenceStart, silenceStart >= resumed - 1e-9 else { return [] }
+            resumedVoiceAt = nil
+        }
+
         if state.isSilent, recognitionAvailable, let silenceStart = state.silenceStart,
            latestSpokenAt < silenceStart - Self.recognitionTailSeconds,
            now - silenceStart < config.maxRecognitionWaitSeconds {
@@ -196,6 +205,7 @@ public actor RehearsalEngine {
             return []
         }
 
+        resumedVoiceAt = nil
         var outputs: [EngineOutput] = []
         if let cue = active {
             active = nil
@@ -225,6 +235,7 @@ public actor RehearsalEngine {
     private func cancelActive() async -> [EngineOutput] {
         guard let cue = active else { return [] }
         active = nil
+        resumedVoiceAt = now
         await speaker.cancel()
         return [.cancelled(cue.cue)]
     }

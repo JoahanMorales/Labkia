@@ -108,4 +108,32 @@ import Testing
         #expect(cues.map { [$0.segmentIndex, $0.startWord] } == [[0, 3], [1, 1], [1, 1]])
         #expect(cues.map(\.level) == [CueLevel.corta, CueLevel.corta, CueLevel.larga])
     }
+
+    /// Las pistas que abren una traba (no los escalones): la primera y cada una después de un avance o cancelación.
+    static func episodeStarts(_ outputs: [(Double, EngineOutput)]) -> [Cue] {
+        var starts: [Cue] = []
+        var open = false
+        for (_, output) in outputs {
+            switch output {
+            case .cue(let cue, _): if !open { starts.append(cue) }; open = true
+            case .cancelled, .advanced: open = false
+            }
+        }
+        return starts
+    }
+
+    @Test func las_trabas_reales_reciben_ayuda_con_los_campos_encendidos() async throws {
+        let segments = ScriptSegmenter.segment(try FixtureLoader.text("scripts/pitch-labkia.txt"))
+        let timelines = [try FixtureLoader.pitchTimeline(), try FixtureLoader.timeline("eval/atasco-muletillas.json")]
+        for config in [Self.config(cancel: true, max: 2, cooldown: 10), Self.config(cancel: true)] {
+            for timeline in timelines {
+                let outputs = try await E.run(RehearsalEngine(segments: segments, speaker: FakeCueSpeaker(),
+                                                              config: config), timeline.events)
+                let starts = Self.episodeStarts(outputs)
+                #expect(starts.map { [$0.segmentIndex, $0.startWord] } == timeline.expected.map { [$0.segment, $0.word] },
+                        "\(timeline.name) con \(config.maxCuesPerEpisode) pistas y \(config.cueCooldownSeconds) s")
+                #expect(E.cues(outputs).count <= timeline.expected.count * config.maxCuesPerEpisode)
+            }
+        }
+    }
 }
