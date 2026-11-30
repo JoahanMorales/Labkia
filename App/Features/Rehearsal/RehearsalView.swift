@@ -89,9 +89,6 @@ struct RehearsalView: View {
                     .accessibilityLabel("Tiempo \(Self.clock(model.elapsed))")
             }
             .foregroundStyle(theme.stageInk)
-            if showVoiceNotice, cueMode == .voice, model.phase != .preparing {
-                voiceNotice.padding(.top, 10)
-            }
             if !model.recognitionAvailable, model.phase != .preparing {
                 Text("Sin reconocimiento de voz: te ayudo solo con los silencios.")
                     .font(theme.body(.footnote)).foregroundStyle(theme.stageSoft)
@@ -116,6 +113,12 @@ struct RehearsalView: View {
             .background(theme.stageInk.opacity(0.12), in: .capsule)
             .disabled(model.phase == .finishing || model.phase == .preparing)
             .padding(.top, 16)
+        }
+        // Encima, bajo la cabecera: aparecer o cerrarse no mueve la pista ni la oración.
+        .overlay(alignment: .top) {
+            if showVoiceNotice, cueMode == .voice, model.phase != .preparing {
+                voiceNotice.padding(.top, 52)
+            }
         }
     }
 
