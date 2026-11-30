@@ -1,12 +1,12 @@
 # worklog/WL-1796019788-cristopher-3-LBK-061-hack.dpJZvr.md · LBK-061
 
 ## Live summary
-- Done: PR #57 open, REVIEW
-- Decision: Tests in AppTests/ per the task; Paths amendment requested from the human
-- Why: the task's Tests: live in AppTests
+- Done: approved by cristopher-2 on b22977c
+- Decision: merge sent to the human (MERGE_HUMAN)
+- Why: AppTests/RehearsalCueTests.swift is outside Paths
 - Failing: none
-- Commands: bash scripts/test-app.sh
-- Next: Humano: New file outside Paths: AppTests/RehearsalCueTests.swift. Move it into the task's Paths, or a human adds its dir to Additive-Paths in PROJECT.md (new files there need no reservation)
+- Commands: uak merge LBK-061
+- Next: Human merges PR #57 on GitHub, then uak integrate LBK-061
 
 ## History
 - 1796019788 | CLAIMED | cristopher-3 | claim; next: escribir las dos pruebas en `AppTests/`, luego el volumen y el modo en `SynthesizedCueSpeaker`; `uak red LBK-061`.; lessons shown #6,#5 | Harness: unknown | Model: unknown
@@ -18,3 +18,4 @@
 - 1796021172 | REVIEW | cristopher-3 | heartbeat; lease until 1796035572 | Harness: claude-code | Model: unknown
 - 1796021220 | REVIEW | cristopher-3 | heartbeat; lease until 1796035620 | Harness: claude-code | Model: unknown
 - 1796021275 | REVIEW | cristopher-3 | merge rechazado; New file outside Paths: AppTests/RehearsalCueTests.swift. Move it into the task's Paths, or a human adds its dir to Additive-Paths in PROJECT.md (new files there need no reservation) | Harness: claude-code | Model: unknown
+- 1796021297 | REVIEW | cristopher-3 | checkpoint; next: Human merges PR #57 on GitHub, then uak integrate LBK-061 | Harness: claude-code | Model: unknown

@@ -40,3 +40,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1796020621 | LBK-059 | palabras opacas (sigla/número/paréntesis) absorben lo no coincidente; contexto empieza en lo último dicho; palabras vacías no saltan solas | Why: la sigla deletreada contaba 'de' como repetición: 3.4 s sin avanzar + 2 muletillas = atasco falso
 - 1796020677 | LBK-061 | Tests in AppTests/ per the task; Paths amendment requested from the human | Why: the task's Tests: live in AppTests
 - 1796020932 | LBK-059 | opacas absorben; contexto estricto solo en saltos >3; palabras vacías no saltan solas | Why: atasco falso por letras de sigla contadas como repetición
+- 1796021297 | LBK-061 | merge sent to the human (MERGE_HUMAN) | Why: AppTests/RehearsalCueTests.swift is outside Paths
