@@ -39,3 +39,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1796020469 | LBK-063 | follow-up of LBK-041 by joahan-1: Ajustes en la pestaña, UserDefaults (CA92.1) en el manifiesto y el commit del build en Info.plist (bloqueos B1 y B2 de LBK-028) | Why: same Paths, no scope change
 - 1796020621 | LBK-059 | palabras opacas (sigla/número/paréntesis) absorben lo no coincidente; contexto empieza en lo último dicho; palabras vacías no saltan solas | Why: la sigla deletreada contaba 'de' como repetición: 3.4 s sin avanzar + 2 muletillas = atasco falso
 - 1796020677 | LBK-061 | Tests in AppTests/ per the task; Paths amendment requested from the human | Why: the task's Tests: live in AppTests
+- 1796020932 | LBK-059 | opacas absorben; contexto estricto solo en saltos >3; palabras vacías no saltan solas | Why: atasco falso por letras de sigla contadas como repetición
