@@ -6,7 +6,7 @@
 - Why: RootView y Rehearsal no están en mis Paths
 - Failing: ninguna
 - Commands: xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build; bash scripts/test-app.sh
-- Next: Wait for review of SHA c9c8cf9
+- Next: Integrated in main: a3102766dec00739e8a4f8156a2bd28a4e908c39
 
 ## History
 - 1795990125 | CLAIMED | cristopher-3 | claim; next: crear `App/Features/Progress/Summary/SummaryView.swift`. | Harness: unknown | Model: unknown
@@ -22,3 +22,4 @@
 - 1796000888 | REVIEW | cristopher-3 | heartbeat; lease until 1796015288 | Harness: claude-code | Model: unknown
 - 1796005302 | REVIEW | cristopher-1 | review; approve; SHA c9c8cf9eb5a082b93a4bd06b2c585570cc528b8b; reviewer cristopher-1 (checks green) | Harness: unknown | Model: unknown
 - 1796005493 | REVIEW | cristopher-3 | heartbeat; lease until 1796019893 | Harness: claude-code | Model: unknown
+- 1796006098 | INTEGRATED | cristopher-3 | merge; smoke and Verify PASS (smoke: full); commit a3102766dec00739e8a4f8156a2bd28a4e908c39; reviewer cristopher-1 | Harness: claude-code | Model: unknown
