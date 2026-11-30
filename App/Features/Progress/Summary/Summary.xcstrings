@@ -111,6 +111,17 @@
         }
       }
     },
+    "summary.empty.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ensayar"
+          }
+        }
+      }
+    },
     "summary.empty.body": {
       "extractionState": "manual",
       "localizations": {

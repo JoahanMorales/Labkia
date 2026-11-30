@@ -30,6 +30,7 @@ enum SummarySeed {
 
         let last = segments.count - 1
         let hard = min(6, last), late = min(14, last), mid = min(3, last), other = min(10, last)
+        let early = min(1, last), opening = min(2, last), body = min(8, last), lateMid = min(12, last)
         func session(daysAgo: Int) -> Session {
             let start = now.addingTimeInterval(Double(-daysAgo) * 86_400 - 600)
             return Session(id: UUID(), scriptID: scriptID, scriptVersionID: versionID, mode: .ensayo, startedAt: start,
@@ -48,6 +49,11 @@ enum SummarySeed {
             try await store.upsert(past)
             try await store.append(.cueEvent(cue(past, 40, hard, 2, .media, resumeAfter: 2.5)))
             try await store.append(.cueEvent(cue(past, 95, late, 0, .corta, resumeAfter: 1.2)))
+            // Solo un día con traba aquí: aún no suman dos días limpios, así quedan en «casi».
+            if daysAgo == 1 {
+                try await store.append(.cueEvent(cue(past, 8, early, 1, .corta, resumeAfter: 0.8)))
+                try await store.append(.cueEvent(cue(past, 110, lateMid, 2, .corta, resumeAfter: 0.9)))
+            }
         }
 
         let today = session(daysAgo: 0)
@@ -59,6 +65,8 @@ enum SummarySeed {
             cue(today, 98, late, 0, .media, resumeAfter: 2.6),
             cue(today, 21, mid, 5, .corta, resumeAfter: 0.6),
             cue(today, 70, other, 1, .corta, resumeAfter: nil),
+            cue(today, 14, opening, 3, .corta, resumeAfter: 0.7),
+            cue(today, 58, body, 4, .larga, resumeAfter: 1.1),
         ]
         for event in events {
             try await store.append(.cueEvent(event))
@@ -105,7 +113,8 @@ struct SummaryDebugScreen: View {
     static var requested: String? { UserDefaults.standard.string(forKey: "labkiaSummary") }
 
     var body: some View {
-        SummaryView(model: SummarySeed.model(empty: Self.requested == "empty"))
+        // El botón del estado vacío no abre nada aquí: el ensayo real lo conecta quien presenta el resumen.
+        SummaryView(model: SummarySeed.model(empty: Self.requested == "empty"), onRehearse: {})
     }
 }
 #endif
