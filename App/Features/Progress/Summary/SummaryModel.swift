@@ -105,6 +105,8 @@ final class SessionSummaryModel {
             for past in sessions {
                 let pastRecords = try await store.records(sessionID: past.id)
                 if past.id == chosen.id { records = pastRecords; continue }
+                // Solo lo anterior a la sesión elegida: un resumen viejo no cuenta días limpios que vinieron después.
+                guard past.startedAt < chosen.startedAt else { continue }
                 history.append(SessionCues(session: past, cues: Self.cueEvents(in: pastRecords)))
             }
             let current = SessionCues(session: chosen, cues: Self.cueEvents(in: records).sorted { $0.t < $1.t })
