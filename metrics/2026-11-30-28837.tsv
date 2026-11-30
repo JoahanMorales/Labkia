@@ -1,5 +1,6 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1795998165	bb	-	0	-	2000	cristopher-4	claude-code
 1795990633	hook-inbox	-	0	-	5000	cristopher-4	claude-code
 1795990637	learn	-	0	-	5000	cristopher-4	claude-code
@@ -56,3 +57,33 @@
 1795998263	inbox	-	0	-	11000	cristopher-4	claude-code
 1795998275	hook-inbox	-	0	-	6000	cristopher-4	claude-code
 1795998278	hook-inbox	-	0	-	6000	cristopher-3	claude-code
+1795999537	hook-inbox	-	0	-	5000	cristopher-3	claude-code
+1795999559	hook-inbox	-	0	-	8000	cristopher-3	claude-code
+1795999559	hook-pr-sync	LBK-021	0	-	8000	cristopher-3	claude-code
+1795999559	hook-heartbeat	LBK-021	0	-	9000	cristopher-3	claude-code
+1795999567	hook-status	-	0	-	5000	cristopher-3	claude-code
+1795999644	hook-inbox	-	0	-	3000	cristopher-3	claude-code
+1795999871	hook-pr-sync	LBK-021	0	-	4000	cristopher-3	claude-code
+1795999875	hook-status	-	0	-	4000	cristopher-3	claude-code
+1795999904	hook-inbox	-	0	-	3000	cristopher-3	claude-code
+1796003521	board	-	0	-	1000	-	claude-code
+1796000148	inbox	-	0	-	4000	cristopher-3	claude-code
+1796000173	hook-pr-sync	LBK-021	0	-	4000	cristopher-3	claude-code
+1796000177	hook-status	-	0	-	4000	cristopher-3	claude-code
+1796000244	hook-inbox	-	0	-	5000	cristopher-3	claude-code
+1796000253	status	LBK-019	0	-	4000	cristopher-3	claude-code
+1796000310	msg	-	0	-	5000	cristopher-3	claude-code
+1796000315	done	LBK-021	0	-	9000	cristopher-3	claude-code
+1796000325	hook-inbox	-	0	-	3000	cristopher-3	claude-code
+1796000332	checkpoint	LBK-021	0	-	5000	cristopher-3	claude-code
+1796000346	hook-inbox	-	0	-	4000	cristopher-3	claude-code
+1796003521	board	-	0	-	1000	-	claude-code
+1796000343	wait	LBK-021	4	-	541000	cristopher-3	claude-code
+1796000889	hook-inbox	-	0	-	13000	cristopher-3	claude-code
+1796000888	hook-pr-sync	LBK-021	0	-	15000	cristopher-3	claude-code
+1796000888	hook-heartbeat	LBK-021	0	-	16000	cristopher-3	claude-code
+1796000900	hook-inbox	-	0	-	19000	cristopher-3	claude-code
+1796000903	hook-status	-	0	-	24000	cristopher-3	claude-code
+1796003521	board	-	0	-	4000	-	claude-code
+1796000904	hook-status	-	0	-	23000	cristopher-3	claude-code
+1796000927	digest	-	0	-	8000	-	claude-code
