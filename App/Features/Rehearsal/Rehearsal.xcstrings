@@ -1,0 +1,127 @@
+{
+  "sourceLanguage": "es-MX",
+  "strings": {
+    "rehearsal.cue.control.a11y": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo llega la pista"
+          }
+        }
+      }
+    },
+    "rehearsal.cue.mode.screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo pantalla"
+          }
+        }
+      }
+    },
+    "rehearsal.cue.mode.screen.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin sonido: la pista sale en grande y se apaga cuando retomas."
+          }
+        }
+      }
+    },
+    "rehearsal.cue.mode.voice": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz"
+          }
+        }
+      }
+    },
+    "rehearsal.cue.mode.voice.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un susurro bajo, por debajo de tu voz."
+          }
+        }
+      }
+    },
+    "rehearsal.cue.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pista"
+          }
+        }
+      }
+    },
+    "rehearsal.cue.volume": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volumen de la pista"
+          }
+        }
+      }
+    },
+    "rehearsal.voice.notice.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para que la pista suene más natural, descarga una voz Mejorada o Premium en Ajustes › Accesibilidad › Contenido leído › Voces. Labkia no descarga nada por ti."
+          }
+        }
+      }
+    },
+    "rehearsal.voice.notice.dismiss": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entendido"
+          }
+        }
+      }
+    },
+    "rehearsal.voice.notice.settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes"
+          }
+        }
+      }
+    },
+    "rehearsal.voice.notice.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu iPhone solo tiene la voz básica en español"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

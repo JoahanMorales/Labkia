@@ -47,6 +47,9 @@ final class RehearsalModel: Identifiable {
     private(set) var recognitionAvailable = true
     private(set) var interrupted = false
     private(set) var session: Session?
+    /// Cómo llega la pista (LBK-061): la pantalla la elige y la recuerda; aquí solo se pasa a la voz.
+    private(set) var cueMode: CueOutputMode = .voice
+    private var cueVolume = CueOutput.defaultVolume
 
     let request: RehearsalRequest
     var segments: [Segment] { request.version.segments }
@@ -120,6 +123,7 @@ final class RehearsalModel: Identifiable {
             self.audio = audio
             self.recognizer = recognizer
             self.speaker = speaker
+            await speaker.setOutput(cueMode, volume: cueVolume)
             self.engine = engine
             self.session = session
             alignment = await engine.alignment
@@ -159,6 +163,13 @@ final class RehearsalModel: Identifiable {
             await stopAudio()
             phase = .failed("No se pudo empezar el ensayo. Revisa que ninguna otra app esté usando el micrófono.")
         }
+    }
+
+    /// Voz o solo pantalla y el volumen de la pista; vale antes de empezar y a media función.
+    func setCueOutput(mode: CueOutputMode, volume: Double) {
+        cueMode = mode
+        cueVolume = volume
+        if let speaker { Task { await speaker.setOutput(mode, volume: volume) } }
     }
 
     private func apply(_ outputs: [EngineOutput]) {
