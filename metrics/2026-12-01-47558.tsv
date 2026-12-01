@@ -1,4 +1,30 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1796061143	hook-away	-	1	remote-unreachable	6000	cristopher-4	claude-code
 1796045903	hook-digest	-	130	-	175000	-	claude-code
 1796030545	hook-away	-	0	-	29000	cristopher-3	claude-code
+1796086526	status	-	0	-	7000	-	claude-code
+1796087890	graph	-	0	-	2000	-	claude-code
+1796087890
+1796086541	status	LBK-028	1	-	1000	-	claude-code
+1796087890
+1796086541	status	LBK-036	1	-	1000	-	claude-code
+1796086542	status	LBK-039	0	-	0	-	claude-code
+1796086542	status	LBK-062	0	-	1000	-	claude-code
+1796087054	integrate	LBK-061	0	-	8000	cristopher-3	claude-code
+1796087123	claim	LBK-062	0	-	7000	cristopher-4	claude-code
+1796087130	inbox	-	0	-	4000	cristopher-4	claude-code
+1796087153	hook-digest	-	0	-	5000	-	claude-code
+1796087157	next	-	0	-	7000	cristopher-4	claude-code
+1796087164	status	LBK-062	0	-	1000	cristopher-4	claude-code
+1796087305	status	LBK-062	0	-	5000	cristopher-4	claude-code
+1796087890	red	LBK-062	2	-	5000	cristopher-4	claude-code
+1796087890	red	LBK-062	0	-	1000	cristopher-4	claude-code
+1796087581	decision	LBK-062	0	-	9000	cristopher-4	claude-code
+1796087591	msg	-	0	-	7000	cristopher-4	claude-code
+1796087611	inbox	-	0	-	7000	cristopher-4	claude-code
+1796087661	inbox	-	0	-	15000	cristopher-4	claude-code
+1796087676	checkpoint	LBK-062	0	-	10000	cristopher-4	claude-code
+1796087830	done	LBK-062	3	red-missing	7000	cristopher-4	claude-code
+1796087842	done	LBK-062	0	-	10000	cristopher-4	claude-code
+1796087874	checkpoint	LBK-062	0	-	7000	cristopher-4	claude-code
