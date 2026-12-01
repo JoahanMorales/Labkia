@@ -57,7 +57,7 @@ para que entre. Nada de esto corre en el teléfono y no hay dependencias: Swift 
   como traba perdida aunque en vivo pudiera dar la pista un poco después. Es una vara conservadora.
 - El motor todavía no consulta la capa 3: `weights.json` no cambia nada en el teléfono hasta que una tarea la
   conecte, y esa tarea debe correr `labkia-eval --check` con la capa encendida.
-- Con la suite sola (8 líneas, 25 momentos, 4 trabas; salida de `train.py` el 2026-11-30) no hay nada que
+- Con la suite sola (10 líneas con momentos candidatos, 31 momentos, 6 trabas; salida de `train.py` el 2026-11-30) no hay nada que
   entrenar: las reglas no fallan ahí y `train.py` responde `SIN_PESOS: hay 0 sesiones reales y hacen falta 30`.
 
 ## Probar la herramienta
