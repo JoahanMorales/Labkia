@@ -6,7 +6,7 @@
 - Why: AppTests/RehearsalCueTests.swift is outside Paths
 - Failing: none
 - Commands: uak merge LBK-061
-- Next: Human merges PR #57 on GitHub, then uak integrate LBK-061
+- Next: Integrated in main: 4bcd30b7df2a65034e5b04ca2a5fa1b33abed0f8 (recorded by cristopher-3)
 
 ## History
 - 1796019788 | CLAIMED | cristopher-3 | claim; next: escribir las dos pruebas en `AppTests/`, luego el volumen y el modo en `SynthesizedCueSpeaker`; `uak red LBK-061`.; lessons shown #6,#5 | Harness: unknown | Model: unknown
@@ -19,3 +19,4 @@
 - 1796021220 | REVIEW | cristopher-3 | heartbeat; lease until 1796035620 | Harness: claude-code | Model: unknown
 - 1796021275 | REVIEW | cristopher-3 | merge rechazado; New file outside Paths: AppTests/RehearsalCueTests.swift. Move it into the task's Paths, or a human adds its dir to Additive-Paths in PROJECT.md (new files there need no reservation) | Harness: claude-code | Model: unknown
 - 1796021297 | REVIEW | cristopher-3 | checkpoint; next: Human merges PR #57 on GitHub, then uak integrate LBK-061 | Harness: claude-code | Model: unknown
+- 1796087054 | INTEGRATED | cristopher-3 | integrate; recorded by cristopher-3; PR https://github.com/JoahanMorales/Labkia/pull/57; merged 4bcd30b7df2a65034e5b04ca2a5fa1b33abed0f8; proof ancestry | Harness: claude-code | Model: claude-opus-5-5
