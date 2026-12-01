@@ -86,6 +86,13 @@ def speak(case: dict) -> dict:
                 silences.append((t, hook[1]))
                 t = pitch.grid(t + hook[1])
                 continue
+            if hook and hook[0] == "restart":            # se calla y retoma la oración desde una palabra anterior
+                silences.append((t, hook[1]))
+                t = pitch.grid(t + hook[1])
+                for again in range(hook[2], w + 1):
+                    say(pitch.spoken_text(replacements.get(again, tokens[again])), s, again)
+                    t = pitch.grid(t + 0.06)
+                continue
             if last:
                 if s == len(sentences) - 1:
                     break
@@ -206,6 +213,21 @@ CASES = [
         "replace": {1: {14: "persona", 19: "compras"}},
         "spell": {(1, 21): ["ele", "efe", "pe", "de", "pe", "pe", "ce", "de"]},
         "expected": [],
+    },
+    {
+        "name": "siglas-y-nombre-largo-traba",
+        "description": "El mismo guion y reconocedor que siglas-y-nombre-largo, pero a media oración 2, dentro del nombre de la ley y tras 'Procesos', se queda callado 2.0 s: una traba real. Exactamente 1 pista, en la traba.",
+        "script": "Fixtures/eval/siglas-y-nombre-largo.txt",
+        "replace": {1: {14: "persona", 19: "compras"}},
+        "spell": {(1, 21): ["ele", "efe", "pe", "de", "pe", "pe", "ce", "de"]},
+        "after": {(1, 17): ("pause", 2.0)},
+        "expected": [{"segment": 1, "word": 18, "level": "corta", "trigger": "silencio", "after_silence": 1.2}],
+    },
+    {
+        "name": "sigues-hablando-tras-la-pista",
+        "description": "A media oración 8, tras 'Labkia', se calla 1.6 s; recibe la pista y unos 0.4 s después retoma la oración desde 'Cuando' (palabras ya dichas: el puntero no avanza hasta llegar a 'te sopla'). La pista se cancela al retomar y no sube de escalón.",
+        "after": {(7, 7): ("restart", 1.6, 0)},
+        "expected": [{"segment": 7, "word": 8, "level": "corta", "trigger": "silencio", "after_silence": 1.2}],
     },
 ]
 

@@ -62,6 +62,21 @@ public struct DetectorConfig: Codable, Sendable, Equatable {
 
     /// Los valores de partida de IDEA §5.
     public static let v0 = DetectorConfig()
+
+    /// LBK-062, tras el feedback en iPhone ("se adelanta", "me interrumpe"): más paciente a media oración, se calla
+    /// si vuelves a hablar, como mucho 2 pistas por traba y sin trabas nuevas seguidas en la misma oración.
+    /// Valores elegidos corriendo `labkia-eval --config v1` (tabla en `Fixtures/eval/README.md`). Solo la app
+    /// (`RehearsalModel`) lo usa; el motor, las pruebas, el modo demostración y las sesiones guardadas siguen con `v0`.
+    public static let v1: DetectorConfig = {
+        var config = DetectorConfig()
+        config.version = "v1"
+        config.midSentenceFloorSeconds = 1.2
+        config.medianPauseFactor = 3.0
+        config.cancelOnResumedVoice = true
+        config.maxCuesPerEpisode = 2
+        config.cueCooldownSeconds = 4.0
+        return config
+    }()
 }
 
 extension DetectorConfig {

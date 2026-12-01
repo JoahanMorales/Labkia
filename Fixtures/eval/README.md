@@ -1,6 +1,6 @@
 # Suite de evaluación (IDEA §5.3)
 
-Ocho líneas de tiempo con los casos difíciles. Cada una usa el mismo orador simulado que el pitch (`Fixtures/timelines/make_pitch_timeline.py`) sobre las primeras 8 oraciones del guion, y cambia **una sola cosa**. La excepción es `siglas-y-nombre-largo.json`, que lee su propio guion sintético (`siglas-y-nombre-largo.txt`, inventado: ningún guion de cliente entra al repositorio). Las genera `make_eval_timelines.py` de forma determinista: `python3 -I Fixtures/eval/make_eval_timelines.py` (`--check` verifica que coinciden). El formato es el de `Fixtures/README.md`.
+Diez líneas de tiempo con los casos difíciles. Cada una usa el mismo orador simulado que el pitch (`Fixtures/timelines/make_pitch_timeline.py`) sobre las primeras 8 oraciones del guion, y cambia **una sola cosa**. La excepción son los dos `siglas-y-nombre-largo*.json`, que leen su propio guion sintético (`siglas-y-nombre-largo.txt`, inventado: ningún guion de cliente entra al repositorio). Las genera `make_eval_timelines.py` de forma determinista: `python3 -I Fixtures/eval/make_eval_timelines.py` (`--check` verifica que coinciden). El formato es el de `Fixtures/README.md`.
 
 `labkia-eval` (LBK-034) las reproduce todas y falla si sobra o falta una pista esperada. Ningún cambio de umbral entra sin correrlas.
 
@@ -14,6 +14,8 @@ Ocho líneas de tiempo con los casos difíciles. Cada una usa el mismo orador si
 | `parafrasis.json` | Oración 6: "escucha" → "oye", "sabe" → "conoce" | **Ninguna** | El alineador tolera palabras cambiadas y sigue |
 | `misma-traba-tres-sesiones.json` | Se trabó en la oración 7 tras "sopla" las dos sesiones anteriores (`history`); hoy calla 0.75 s ahí | **1 pista corta, anticipada, a los 0.6 s** | Capa 2: tras dos sesiones seguidas el conteo es 1.5 y el umbral baja al tope del 40 %: 1.0 s × 0.6 = 0.6 s. Sin historial, 0.75 s < 1.0 s y no habría pista |
 | `siglas-y-nombre-largo.json` | Guion propio: la oración 2 trae el nombre de una ley de 16 palabras y su sigla "(LFPDPPCD)", y "ley", "de", "la", "proceso" y "departamento" se repiten después. Lo lee de corrido; el reconocedor deletrea la sigla ("ele efe pe de pe pe ce de") y cambia "personas" → "persona" y "compra" → "compras" | **Ninguna** | Mientras el puntero está en una sigla, un número o un paréntesis, lo que no coincide no es muletilla ni repetición (LBK-059). Antes, las dos "de" de la sigla contaban como repetición de la "de" recién dicha: 3.4 s sin avanzar con 2 "muletillas" daban una pista de atasco falsa en la sigla |
+| `siglas-y-nombre-largo-traba.json` | El mismo guion y reconocedor que el anterior, pero dentro del nombre de la ley, tras "Procesos", se calla 2.0 s | **Exactamente 1 pista corta**, oración 2, palabra 18 | Una traba real en el tramo de la sigla recibe ayuda una sola vez, y la sigla deletreada no agrega otra (LBK-062) |
+| `sigues-hablando-tras-la-pista.json` | Oración 8: se calla 1.6 s tras "Labkia"; unos 0.4 s después de la pista retoma la oración desde "Cuando" (palabras ya dichas: el puntero no avanza hasta "te sopla") | **1 pista corta**, oración 8, palabra 8; con `v1` se cancela al retomar y no sube de escalón | Con `v0` solo un avance del puntero cancela: mientras repites el inicio de la oración, la pista sube a media encima de tu voz. `labkia-eval` no cuenta escalones (solo trabas), así que eso lo verifica la prueba `con_v1_retomar_tras_la_pista_la_cancela_sin_escalon` |
 
 ## Validación contra el motor (2026-11-29)
 Se corrieron por `RehearsalEngine` (LBK-010):
@@ -22,3 +24,50 @@ Se corrieron por `RehearsalEngine` (LBK-010):
 
 ## LBK-059 (2026-11-30): siglas y nombres largos
 Feedback de Cristopher en iPhone: en el tramo de un nombre de ley con su sigla, pistas adelantadas y una traba real sin ayuda. Con `siglas-y-nombre-largo.json` (guion sintético con los mismos rasgos) se reprodujo **una parte**: con el alineador de antes, la sigla deletreada daba una pista de atasco que el orador no necesitaba. Que una traba real se quede sin ayuda **no se reprodujo** aquí, y el avance anticipado del resaltado (LBK-056) queda como otra causa posible de "pistas adelantadas": eso lo revisa LBK-060.
+
+## LBK-062 (2026-11-30): `DetectorConfig.v1`
+Feedback de Cristopher en iPhone: "se adelanta", "me interrumpe". `v1` cambia, respecto a `v0`: piso a media oración 0.9 → **1.2 s**, factor de pausa mediana 2.5 → **3.0**, `cancelOnResumedVoice` **encendido**, `maxCuesPerEpisode` 3 → **2** y `cueCooldownSeconds` 0 → **4.0 s**. Solo la app (`RehearsalModel`) usa `v1` y lo guarda en el contexto de la sesión; el motor, las pruebas, el modo demostración y las sesiones guardadas siguen con `v0`.
+
+### v0 contra v1
+Salida real en el commit `90da85b`:
+- `swift run --package-path Packages/LabkiaCore labkia-eval --check Fixtures` → `total: 11 líneas, 0 de sobra, 0 sin pista · SUITE_OK`, salida 0.
+- `swift run --package-path Packages/LabkiaCore labkia-eval --check Fixtures --config v1` → `total: 11 líneas, 0 de sobra, 0 sin pista · SUITE_OK`, salida 0.
+
+| Línea de tiempo | Esperadas | v0 de sobra | v0 sin pista | v0 retraso | v1 de sobra | v1 sin pista | v1 retraso |
+|---|---|---|---|---|---|---|---|
+| `timelines/pitch-labkia-dos-trabas` | 2 | 0 | 0 | +0.00 s | 0 | 0 | +0.10 s |
+| `eval/atasco-muletillas` | 1 | 0 | 0 | +0.00 s | 0 | 0 | +0.00 s |
+| `eval/calle-ruidosa` | 0 | 0 | 0 | — | 0 | 0 | — |
+| `eval/improvisacion` | 0 | 0 | 0 | — | 0 | 0 | — |
+| `eval/misma-traba-tres-sesiones` | 1 | 0 | 0 | +0.00 s | 0 | 0 | +0.12 s |
+| `eval/parafrasis` | 0 | 0 | 0 | — | 0 | 0 | — |
+| `eval/pausa-en-coma` | 0 | 0 | 0 | — | 0 | 0 | — |
+| `eval/reconocimiento-lento` | 0 | 0 | 0 | — | 0 | 0 | — |
+| `eval/siglas-y-nombre-largo-traba` | 1 | 0 | 0 | −0.30 s | 0 | 0 | −0.00 s |
+| `eval/siglas-y-nombre-largo` | 0 | 0 | 0 | — | 0 | 0 | — |
+| `eval/sigues-hablando-tras-la-pista` | 1 | 0 | 0 | −0.26 s | 0 | 0 | +0.00 s |
+
+El retraso es el silencio al dar la pista menos el `after_silence` esperado. Los dos casos nuevos esperan el silencio de `v1` (1.2 s), por eso con `v0` salen negativos: `v0` sopla 0.3 s antes. En el pitch y en la capa 2, `v1` sopla 0.10 y 0.12 s más tarde que `v0`; ninguna traba esperada se queda sin pista.
+
+### Cómo se eligieron piso y factor
+Barrido de piso {0.9 … 1.4} × factor {2.5, 3.0, 3.5} × enfriamiento {0, 4 s} sobre la suite con `labkia-eval --config v1` (36 corridas). Los valores se cambiaban con un parche temporal que no entró al repositorio; para repetirlo, agrega en `Sources/LabkiaEval/main.swift`, justo después de `let folder = …`:
+
+```swift
+if let sweep = ProcessInfo.processInfo.environment["SWEEP"]?.split(separator: ",").compactMap({ Double($0) }), sweep.count == 3 { config.midSentenceFloorSeconds = sweep[0]; config.medianPauseFactor = sweep[1]; config.cueCooldownSeconds = sweep[2] }
+```
+
+y corre:
+
+```bash
+B=$(swift build --package-path Packages/LabkiaCore --show-bin-path)/labkia-eval; for fl in 0.9 1.0 1.1 1.2 1.3 1.4; do for fa in 2.5 3.0 3.5; do for cd in 0 4; do echo "$fl $fa $cd $(SWEEP=$fl,$fa,$cd $B Fixtures --config v1 | tail -1)"; done; done; done
+```
+
+Resultado:
+- Pasan todas las combinaciones con piso ≤ 1.2 s y factor ≤ 3.0.
+- Con factor 3.5 (cualquier piso) o piso ≥ 1.3 s (cualquier factor) falla **un** caso: `misma-traba-tres-sesiones` se queda sin pista. Ahí la capa 2 baja el umbral como mucho un 40 % y la traba dura 0.75 s, así que el umbral base no puede pasar de 0.75 / 0.6 = 1.25 s.
+- Por eso 1.2 s y ×3.0 (con la pausa mediana de la suite, 0.4 s: 3.0 × 0.4 = 1.2 s) son lo más paciente que la suite permite.
+
+### Lo que la suite no mide (honesto)
+- El enfriamiento (4.0 s) y el tope de 2 pistas por traba no cambian ningún resultado de la suite: el barrido da lo mismo con 0 y con 4 s, y `labkia-eval` cuenta trabas, no escalones. Son valores de partida **[Por validar]** con sesiones reales: 4.0 s cubre la escalera de `v1` (2 pistas × 1.5 s) con margen.
+- La ventana de eco (lección de LBK-060: 0.4 s por palabra de la pista + `echoTailSeconds`) no bloquea la cancelación en `v1`: tras la pista corta (2 palabras) el eco dura 2 × 0.4 + 0.2 = 1.0 s y la voz sostenida cancela a 1.0 + 0.25 = 1.25 s, antes del escalón a 1.5 s; una palabra que no es eco cancela en cuanto llega. Con `maxCuesPerEpisode = 2` no hay escalón «larga», que es donde la ventana de la media (5 palabras, 2.2 s) duraría más que `escalationDelaySeconds`. `cueSecondsPerWord` vive en `Engine/` y no se tocó.
+- La cancelación al retomar sí se verifica, con la prueba `con_v1_retomar_tras_la_pista_la_cancela_sin_escalon` sobre `sigues-hablando-tras-la-pista.json`: con `v0` suena corta y luego media; con `v1` solo la corta, cancelada.
