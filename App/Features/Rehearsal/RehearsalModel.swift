@@ -114,7 +114,7 @@ final class RehearsalModel: Identifiable {
             try await recorder.start()
             let journal = SessionJournal(store: store, clock: SystemClock())
             try await journal.begin(session: session, context: context(for: session, recognizer: recognizer))
-            let engine = RehearsalEngine(segments: segments, speaker: speaker, recorder: recorder, journal: journal,
+            let engine = RehearsalEngine(segments: segments, speaker: speaker, recorder: recorder, journal: journal, config: .v1,
                                          priors: try await priors(), recognitionAvailable: recognitionAvailable,
                                          startingAt: request.startingAt)
             await speaker.preload(upcomingIDs(from: request.startingAt))
@@ -258,7 +258,7 @@ final class RehearsalModel: Identifiable {
         let info = Bundle.main.infoDictionary
         let version = "\(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))"
         return SessionContext(id: Self.newID(), sessionID: session.id, appVersion: version, engineVersion: "v0",
-                              detectorConfig: .v0, deviceModel: UIDevice.current.model,
+                              detectorConfig: .v1, deviceModel: UIDevice.current.model,
                               osVersion: UIDevice.current.systemVersion, audioRoute: EngineAudioInput.currentRoute,
                               recognizer: recognitionAvailable
                                   ? RecognizerInfo(api: recognizer.api, locale: "es-MX", onDevice: true) : nil)
