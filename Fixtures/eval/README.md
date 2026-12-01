@@ -29,7 +29,7 @@ Feedback de Cristopher en iPhone: en el tramo de un nombre de ley con su sigla, 
 Feedback de Cristopher en iPhone: "se adelanta", "me interrumpe". `v1` cambia, respecto a `v0`: piso a media oración 0.9 → **1.2 s**, factor de pausa mediana 2.5 → **3.0**, `cancelOnResumedVoice` **encendido**, `maxCuesPerEpisode` 3 → **2** y `cueCooldownSeconds` 0 → **4.0 s**. Solo la app (`RehearsalModel`) usa `v1` y lo guarda en el contexto de la sesión; el motor, las pruebas, el modo demostración y las sesiones guardadas siguen con `v0`.
 
 ### v0 contra v1
-Salida real (base `4bcd30b` + este cambio):
+Salida real en el commit `90da85b`:
 - `swift run --package-path Packages/LabkiaCore labkia-eval --check Fixtures` → `total: 11 líneas, 0 de sobra, 0 sin pista · SUITE_OK`, salida 0.
 - `swift run --package-path Packages/LabkiaCore labkia-eval --check Fixtures --config v1` → `total: 11 líneas, 0 de sobra, 0 sin pista · SUITE_OK`, salida 0.
 
