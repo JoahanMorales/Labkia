@@ -2,6 +2,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1796061143	hook-away	-	1	remote-unreachable	6000	cristopher-4	claude-code
 1796045903	hook-digest	-	130	-	175000	-	claude-code
 1796030545	hook-away	-	0	-	29000	cristopher-3	claude-code
@@ -49,3 +50,13 @@
 1796089046	claim	LBK-036	0	-	8000	cris-devin	other
 1796089054	inbox	-	0	-	6000	cris-devin	other
 1796089477	red	LBK-036	0	-	14000	cris-devin	other
+1796089485	checkpoint	LBK-036	0	-	18000	cris-devin	other
+1796089498	status	-	0	-	1000	cris-devin	other
+1796089499	inbox	-	0	-	23000	cris-devin	other
+1796089528	inbox	-	0	-	13000	cris-devin	other
+1796089545	review	LBK-062	0	-	8000	cris-devin	other
+1796089647	review	LBK-062	0	-	21000	cris-devin	other
+1796089674	status	-	0	-	6000	cris-devin	other
+1796089927	status	-	0	-	23000	cris-devin	other
+1796089955	status	LBK-062	0	-	7000	cris-devin	other
+1796089980	merge	LBK-062	0	-	25000	cris-devin	other
