@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1796087842
+Updated: 1796087874
 AVAILABLE: LBK-036 LBK-039 
 CLAIMED: -
 BLOCKED: -
@@ -10,15 +10,15 @@ INTEGRATED: (61; last 12) ... LBK-052 LBK-053 LBK-054 LBK-055 LBK-056 LBK-057 LB
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
-LBK-062 | REVIEW | cristopher-4 | until 1796102242
+LBK-062 | REVIEW | cristopher-4 | until 1796102274
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1796021297 | LBK-061 | merge sent to the human (MERGE_HUMAN) | Why: AppTests/RehearsalCueTests.swift is outside Paths
 - 1796022100 | LBK-060 | campos apagados por defecto; tras cancelar por voz no hay traba nueva hasta silencio nuevo o avance | Why: sin eso StallRule repetía pista en atasco-mulet
 - 1796023327 | plan --amend | Joahan/Joahan | amended: LBK-063 Paths: project.yml, Config/, App/LabkiaApp.swift, App/Info.plist, App/PrivacyInfo.xcprivacy, App/Labkia.entitlements,
 - 1796023608 | LBK-064 | follow-up of LBK-028 by joahan-1: CHECKLIST §4: decisión A de Joahan (2026-11-30), declarar «Interacción con el producto» no vinculada, sin rastreo, A
 - 1796087676 | LBK-062 | RehearsalModel 2 líneas (motor + SessionContext), registrado con uak decision | Why: guardar v0 con motor v1 rompe Replay (DATA §5)
+- 1796087874 | LBK-062 | RehearsalModel 2 líneas; --no-red porque el red se registró en la historia vieja (4bcd30b) | Why: Replay exacto (DATA §5); la reescritura de origin borr
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
