@@ -6,7 +6,7 @@
 - Why: guardar v0 mientras el motor corre v1 rompe DATA.md §5 (Replay da las mismas decisiones con la config guardada)
 - Failing: ninguno
 - Commands: Verify de la tarea exit 0; smoke exit 0
-- Next: Apply option: RehearsalModel cambia 2 líneas, no 1: config .v1 al motor y detectorConfig .v1 en SessionContext
+- Next: Humano: Task-Base not available
 
 ## History
 - 1796087123 | CLAIMED | cristopher-4 | claim; next: correr `labkia-eval` con varios pisos y factores sobre la suite y anotar la tabla.; lessons shown #9,#8,#6 | Harness: unknown | Model: unknown
@@ -16,3 +16,4 @@
 - 1796087874 | REVIEW | cristopher-4 | checkpoint; next: Wait for review of SHA 6a8494a | Harness: unknown | Model: unknown
 - 1796088725 | REVIEW | scheduler | deadline decision LBK-062-1796087581; option: RehearsalModel cambia 2 líneas, no 1: config .v1 al motor y detectorConfig .v1 en SessionContext; Why: guardar v0 mientras el motor corre v1 rompe DATA.md §5 (Replay da las mismas decisiones con la config guardada)
 - 1796089647 | REVIEW | cris-devin | review; approve; SHA 6a8494a05072d7e97e8dff931e23dc82aee37084; reviewer cris-devin (checks green) | Harness: unknown | Model: unknown
+- 1796089980 | REVIEW | cris-devin | merge rechazado; Task-Base not available | Harness: unknown | Model: unknown
