@@ -47,3 +47,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1796087676 | LBK-062 | RehearsalModel 2 líneas (motor + SessionContext), registrado con uak decision | Why: guardar v0 con motor v1 rompe Replay (DATA §5)
 - 1796087874 | LBK-062 | RehearsalModel 2 líneas; --no-red porque el red se registró en la historia vieja (4bcd30b) | Why: Replay exacto (DATA §5); la reescritura de origin borró la base del red
 - 1796088725 | deadline decision/LBK-062-1796087581/1796088481 | REVERSIBLE_AND_LOG | Option: RehearsalModel cambia 2 líneas, no 1: config .v1 al motor y detectorConfig .v1 en SessionContext; Why: guardar v0 mientras el motor corre v1 rompe DATA.md §5 (Replay da las mismas decisiones con la config guardada); no money, accounts, publishing or scope expansion.
+- 1796089485 | LBK-036 | las señales salen de una regla sonda que anota el DoubtInput del detector; candidatos = los de SessionRecorder | Why: sin tocar Engine/ (fuera de Paths) y sin recalcular aparte
