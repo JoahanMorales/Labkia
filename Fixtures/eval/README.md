@@ -76,7 +76,7 @@ Resultado:
 Feedback de Joahan en iPhone: «la pista tarda», «repite la palabra y sigue», «sigue sonando aunque ya hablo» (`docs/research/2026-12-04-motor-v2.md`, en la rama `notas/motor-v2`). `v2` cambia, respecto a `v0`: piso a media oración 0.9 → **0.8 s** (factor de la mediana **2.5**, igual), pausa natural 1.4 → **1.2 s**, fin de oración 2.0 → **1.8 s**, espera del reconocedor 1.5 → **1.0 s**, atasco 3.0 → **2.0 s**, `escalationDelaySeconds` 1.5 → **2.0 s** contada desde el **fin** de la pista (`escalateFromCueEnd`), `bargeInLevelFactor` **0.5**, `previewFraction` **0.5**, y como `v1`: `cancelOnResumedVoice`, 2 pistas por traba y 4.0 s de enfriamiento. `v0` y `v1` no cambian: la prueba `v0_y_v1_deciden_exactamente_igual_que_antes_del_motor_v2` compara una huella de todas sus salidas contra la tomada en `main` (`bfe2779`).
 
 ### v0, v1 y v2
-Salida real en el commit `8861c0d` (Swift 6.0.3, Linux):
+Salida real en el commit `dcbda57` (Swift 6.0.3, Linux):
 - `swift run --package-path Packages/LabkiaCore labkia-eval --check Fixtures --config v0` → `total: 11 líneas, 0 de sobra, 0 sin pista · SUITE_OK`, salida 0.
 - `… --config v1` → `total: 11 líneas, 0 de sobra, 0 sin pista · SUITE_OK`, salida 0.
 - `… --config v2` → `total: 11 líneas, 3 de sobra, 0 sin pista · SUITE_FALLA`, salida 1.
