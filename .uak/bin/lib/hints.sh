@@ -43,6 +43,17 @@ generated_conflict_hint() {
 $1
 EOF2
 }
+# UAK-210: a Markdown file whose conflict lies only in rows the task holds, in a task the gate sent to the human for
+# another reason: the commands that resolve it on the branch. $1: the paths, one a line.
+row_conflict_hint() {
+  local p
+  while IFS= read -r p; do
+    [ -n "$p" ] || continue
+    say "HUMAN: $p conflicts with $BASE only in rows: git fetch origin && git merge --no-edit origin/$BASE; keep both sides' rows in $p; git add $p && git commit --no-edit"
+  done <<EOF2
+$1
+EOF2
+}
 # UAK-206: what a task's own words point at that its Paths do not hold. One pass over the plan (one fetch and one
 # `ls-tree` for the whole file, no git call per task) prints one line `WARN ID: ...` for each of:
 #  - a kit command written `uak NAME` in the Acceptance or the Tests whose file (commands.tsv, column 4, found as the
@@ -72,8 +83,8 @@ plan_scope_hints() { # $1 the plan file
       n = split(body, a, ","); for (i = 1; i <= n; i++) out[++nx] = pre a[i] post
     }
     function holds(f,   i, p, re) {
-      for (i = 1; i <= np; i++) {
-        p = P[i]
+      for (i = 1; i <= np + nr; i++) {
+        p = (i <= np) ? P[i] : R[i - np]
         if (p == f || index(f, p "/") == 1) return 1
         if (p ~ /\*/) { re = p; gsub(/\./, "\\.", re); gsub(/\*\*/, "@@", re); gsub(/\*/, "[^/]*", re); gsub(/@@/, ".*", re); if (f ~ ("^" re "$")) return 1 }
       }
@@ -140,13 +151,13 @@ plan_scope_hints() { # $1 the plan file
       FS = " "
     }
     /\r$/ { sub(/\r$/, "") }
-    /^## [A-Z][A-Z0-9]*-[0-9]/ { flush(); id = $2; acc = ""; tst = ""; np = 0; mode = ""; nx = 0; next }
+    /^## [A-Z][A-Z0-9]*-[0-9]/ { flush(); id = $2; acc = ""; tst = ""; np = 0; nr = 0; mode = ""; nx = 0; next }
     id != "" {
       s = $0; gsub(/\*\*/, "", s)
       if (s ~ /^-[ \t]*[A-Za-z][A-Za-z -]*:/) {
         key = s; sub(/^-[ \t]*/, "", key); sub(/:.*$/, "", key); sub(/^-[ \t]*[A-Za-z][A-Za-z -]*:[ \t]*/, "", s)
         mode = key
-        if (mode == "Paths") {
+        if (mode == "Paths" || mode == "Reads") {
           gsub(/`/, "", s); m = 0; depth = 0; cur = ""
           for (i = 1; i <= length(s); i++) { ch = substr(s, i, 1)
             if (ch == "{") depth++; if (ch == "}") depth--
@@ -154,7 +165,8 @@ plan_scope_hints() { # $1 the plan file
           seg[++m] = cur
           for (j = 1; j <= m; j++) { x = seg[j]; gsub(/^[ \t]+|[ \t]+$/, "", x); if (x == "" || x ~ /^#/) continue
             sub(/#.*$/, "", x); sub(/^\.\//, "", x); sub(/\/$/, "", x); nx = 0; delete ex; expand(x, ex)
-            for (q = 1; q <= nx; q++) P[++np] = ex[q] }
+            # What the task reads (UAK-207) is held for these hints too, but not counted among its Paths.
+            for (q = 1; q <= nx; q++) { if (mode == "Reads") R[++nr] = ex[q]; else P[++np] = ex[q] } }
         } else if (mode == "Acceptance") acc = acc " " s
         else if (mode == "Tests") tst = tst " " s
       } else if (s ~ /^[ \t]/ && s !~ /^[ \t]*$/) {
