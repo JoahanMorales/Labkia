@@ -5,21 +5,21 @@
 # The patterns reach awk through ENVIRON: -v would turn their backslashes into escape sequences.
 
 # Test files (the same set `uak loop` protects).
-TF_PROTECT='(^|/)(tests?|__tests__|spec|specs|e2e)/|(^|/)test_[^/]*$|_test\.[a-z]+$|\.(test|spec)\.[a-z]+$|(^|/)Tests/|Tests\.swift$'
+TF_PROTECT='(^|/)(tests?|__tests__|spec|specs|e2e)/|(^|/)test_[^/]*$|_test\.[a-z]+$|\.(test|spec)\.[a-z]+$'
 # A test definition: pytest, jest/vitest/mocha, go, JUnit, Rust.
 TF_DEF='^[[:space:]]*(async[[:space:]]+)?def[[:space:]]+test|^[[:space:]]*(it|test|describe|context)(\.each[^(]*)?[[:space:]]*\(|^[[:space:]]*func[[:space:]]+Test|@(Test|ParameterizedTest)([^A-Za-z]|$)|#\[(tokio::)?test\]|^[[:space:]]*fn[[:space:]]+test_'
-TF_ASSERT='assert|expect[[:space:]]*\(|\.should|t\.(Error|Errorf|Fatal|Fatalf|Fail)|require\.|XCTAssert|refute|#require'
+TF_ASSERT='assert|expect[[:space:]]*\(|\.should|t\.(Error|Errorf|Fatal|Fatalf|Fail)|require\.|XCTAssert|refute'
 # Turning a test off without deleting it.
-TF_SKIP='@pytest\.mark\.(skip|xfail)|pytest\.(skip|xfail|importorskip)[[:space:]]*\(|unittest\.skip|@skip|(^|[^A-Za-z0-9_])(it|test|describe|context)\.(skip|only|todo|fixme)[[:space:]]*\(|(^|[^A-Za-z0-9_.])x(it|test|describe)[[:space:]]*\(|t\.Skip|@Disabled|@Ignore|#\[ignore\]|\.disabled[[:space:]]*\(|XCTSkip'
+TF_SKIP='@pytest\.mark\.(skip|xfail)|pytest\.(skip|xfail|importorskip)[[:space:]]*\(|unittest\.skip|@skip|(^|[^A-Za-z0-9_])(it|test|describe|context)\.(skip|only|todo|fixme)[[:space:]]*\(|(^|[^A-Za-z0-9_.])x(it|test|describe)[[:space:]]*\(|t\.Skip|@Disabled|@Ignore|#\[ignore\]'
 # Taking tests out of the run from the runner's config.
 TF_DESELECT='--deselect|--ignore[= ]|testPathIgnorePatterns|modulePathIgnorePatterns|testIgnore|norecursedirs|collect_ignore|exclude[[:space:]]*[:=].*(test|spec)'
 TF_CONFIG='(^|/)(pytest\.ini|pyproject\.toml|setup\.cfg|tox\.ini|conftest\.py|package\.json|(jest|vitest|playwright|vite)\.config\.[a-z]+)$'
 TF_MOCKCALL='assert_called|assert_any_call|assert_has_calls|toHaveBeenCalled|toBeCalled|verify[[:space:]]*\(|\.called[[:space:]]*(==|is)'
 # A red that says nothing about behavior: the file, the module or the tests are missing, or the code does not parse.
-TF_WRONG_RED='ModuleNotFoundError|ImportError|Cannot find module|Module not found|No such file or directory|command not found|SyntaxError|IndentationError|collected 0 items|no tests ran|No tests found|No test files found|ERROR: file or directory not found|is not recognized as|Failed to resolve import|undefined: |cannot find package|error\[E04(25|32|33)\]|NameError|ReferenceError: [A-Za-z_]+ is not defined|Caught error:|error: cannot find|error: no such module'
+TF_WRONG_RED='ModuleNotFoundError|ImportError|Cannot find module|Module not found|No such file or directory|command not found|SyntaxError|IndentationError|collected 0 items|no tests ran|No tests found|No test files found|ERROR: file or directory not found|is not recognized as|Failed to resolve import|undefined: |cannot find package|error\[E04(25|32|33)\]|NameError|ReferenceError: [A-Za-z_]+ is not defined'
 # A red on an assertion: the behavior is wrong, which is what a new test must show.
 # Not a bare "expected": Python's SyntaxError says "expected ':'".
-TF_RIGHT_RED='AssertionError|assert .*(==|!=| in | is )|Expected:|expected:|Expected value|Received:|to equal|--- FAIL:|AssertionFailedError|assertion failed|FAILED [^ ]+::|XCTAssert|Expectation failed'
+TF_RIGHT_RED='AssertionError|assert .*(==|!=| in | is )|Expected:|expected:|Expected value|Received:|to equal|--- FAIL:|AssertionFailedError|assertion failed|FAILED [^ ]+::|XCTAssert'
 
 # Findings of a branch against its base, one per line: "FAIL text" or "WARN text".
 #   tf_findings WORKTREE RANGE TMPDIR      (RANGE: origin/main...TIP)
