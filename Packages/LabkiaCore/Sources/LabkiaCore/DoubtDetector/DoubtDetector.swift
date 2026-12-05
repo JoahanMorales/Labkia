@@ -9,9 +9,12 @@ public struct DoubtInput: Sendable {
     public var prior: PositionPrior
     /// Si hay reconocimiento de voz (sin él, solo cuenta el silencio).
     public var recognitionAvailable: Bool
+    /// El riesgo de traba en esta posición (LBK-065); nil = no se calcula (como antes).
+    public var risk: RiskScore?
 
     public init(now: Double, silence: PauseState, alignment: AlignmentState, baseline: UserBaseline? = nil,
-                prior: PositionPrior = .neutral, recognitionAvailable: Bool = true) {
+                prior: PositionPrior = .neutral, recognitionAvailable: Bool = true, risk: RiskScore? = nil) {
+        self.risk = risk
         self.now = now
         self.silence = silence
         self.alignment = alignment
@@ -42,9 +45,10 @@ public struct DoubtDetector: Sendable {
     }
 
     public func decide(silence: PauseState, alignment: AlignmentState, baseline: UserBaseline? = nil,
-                       prior: PositionPrior = .neutral, now: Double, recognitionAvailable: Bool = true) -> DoubtDecision {
+                       prior: PositionPrior = .neutral, now: Double, recognitionAvailable: Bool = true,
+                       risk: RiskScore? = nil) -> DoubtDecision {
         decide(DoubtInput(now: now, silence: silence, alignment: alignment, baseline: baseline, prior: prior,
-                          recognitionAvailable: recognitionAvailable))
+                          recognitionAvailable: recognitionAvailable, risk: risk))
     }
 
     public func decide(_ input: DoubtInput) -> DoubtDecision {

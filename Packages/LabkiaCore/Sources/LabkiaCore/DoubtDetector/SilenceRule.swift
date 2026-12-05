@@ -22,14 +22,25 @@ public struct SilenceRule: DoubtRule {
     }
 
     public func evaluate(_ input: DoubtInput, config: DetectorConfig) -> DoubtDecision {
-        let threshold = input.prior.adjustedThreshold(baseThreshold(input, config: config), config: config)
+        let base = baseThreshold(input, config: config)
+        var threshold = input.prior.adjustedThreshold(base, config: config)
+        // Riesgo continuo (LBK-065): a media oración el umbral baja en proporción al riesgo, hasta `riskFloorSeconds`.
+        // El prior ya va dentro del riesgo: se toma el menor de los dos umbrales, no se aplican uno sobre otro.
+        var riskNote: String?
+        if config.riskFloorSeconds > 0, let risk = input.risk, input.alignment.pauseContext == .midSentence {
+            if base > config.riskFloorSeconds {
+                threshold = min(threshold, base - risk.total * (base - config.riskFloorSeconds))
+            }
+            riskNote = risk.summary
+        }
         let silence = input.silence.isSilent ? input.silence.silenceDuration : 0
         let shouldCue = input.silence.isSilent && silence >= threshold - 1e-9
         let anticipated = shouldCue && !input.prior.isNeutral
         return DoubtDecision(t: input.now, shouldCue: shouldCue, level: shouldCue ? input.prior.startLevel : nil,
                              trigger: shouldCue ? .silencio : nil,
                              reason: Self.reason(silence: silence, context: input.alignment.pauseContext,
-                                                 cue: shouldCue, anticipated: anticipated),
+                                                 cue: shouldCue, anticipated: anticipated)
+                                 + (riskNote.map { " · \($0)" } ?? ""),
                              measuredSilence: silence, threshold: threshold, anticipated: anticipated)
     }
 
