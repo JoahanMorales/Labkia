@@ -6,6 +6,8 @@ import SwiftUI
 /// «Ensayar este momento». Cada botón abre un ensayo solo con esos tramos (`PracticeLaunch`).
 struct PracticeEntryView: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.isPresented) private var isPresented
     @State private var model: PracticeModel
     let onRehearse: (RehearsalRequest) -> Void
 
@@ -47,7 +49,16 @@ struct PracticeEntryView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Practicar").font(theme.title()).foregroundStyle(theme.ink).accessibilityAddTraits(.isHeader)
+            HStack(alignment: .firstTextBaseline) {
+                Text("Practicar").font(theme.title()).foregroundStyle(theme.ink).accessibilityAddTraits(.isHeader)
+                Spacer()
+                // Abierta como hoja (desde Progreso): un botón para cerrarla, además del gesto de bajar (LBK-067).
+                if isPresented {
+                    Button("Cerrar") { dismiss() }
+                        .font(theme.body(.subheadline).weight(.semibold)).foregroundStyle(theme.cue)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+            }
             if let script = model.script {
                 Text(subtitle(script)).font(theme.body(.subheadline)).foregroundStyle(theme.inkSoft)
             }

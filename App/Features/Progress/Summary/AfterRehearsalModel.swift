@@ -23,6 +23,17 @@ final class AfterRehearsalModel {
     }
 
     func load() async {
+        await summary.load()
+        // Lo difícil sale del último ensayo completo, igual que en «Practicar» (`PracticeModel`).
+        let practice = PracticeModel(store: store, scriptID: scriptID)
+        await practice.load()
+        if let plan = practice.hard, !plan.items.isEmpty, let request = practice.request(for: plan) {
+            hardRequest = request
+            hardCount = plan.items.count
+        } else {
+            hardRequest = nil
+            hardCount = 0
+        }
         loaded = true
     }
 }

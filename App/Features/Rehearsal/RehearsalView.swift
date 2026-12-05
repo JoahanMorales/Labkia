@@ -17,6 +17,9 @@ struct RehearsalView: View {
     @State private var showCueControl = false
     @State private var showVoiceNotice = false
     @State private var model: RehearsalModel
+    /// Al terminar se muestra el resumen de esa sesión con «Ensayar lo difícil» (LBK-067).
+    @State private var after: AfterRehearsalModel?
+    private let store: (any EventStore)?
     /// Al terminar: la sesión guardada (el resumen, LBK-021, la abre).
     let onFinish: (Session?) -> Void
     /// Si se niega el micrófono: abrir el modo demostración (LBK-020). Sin él, solo se ofrece Ajustes.
@@ -25,6 +28,7 @@ struct RehearsalView: View {
     init(request: RehearsalRequest, store: any EventStore, onFinish: @escaping (Session?) -> Void,
          onDemo: (() -> Void)? = nil) {
         _model = State(initialValue: RehearsalModel(request: request, store: store))
+        self.store = store
         self.onFinish = onFinish
         self.onDemo = onDemo
     }
@@ -32,12 +36,30 @@ struct RehearsalView: View {
     #if DEBUG
     init(model: RehearsalModel) {
         _model = State(initialValue: model)
+        store = nil
         onFinish = { _ in }
         onDemo = {}
     }
     #endif
 
     var body: some View {
+        if let after {
+            // El resumen va con el tema de la app, no con el escenario oscuro del ensayo.
+            AfterRehearsalView(model: after, onRehearseHard: { request in rehearse(request) },
+                               onDone: { onFinish(model.session) })
+        } else {
+            stageBody
+        }
+    }
+
+    /// «Ensayar lo difícil»: un ensayo nuevo, solo con esos tramos, en esta misma pantalla.
+    private func rehearse(_ request: RehearsalRequest) {
+        guard let store else { return }
+        model = RehearsalModel(request: request, store: store)
+        after = nil
+    }
+
+    private var stageBody: some View {
         ZStack {
             theme.stage
                 .overlay {
@@ -54,7 +76,7 @@ struct RehearsalView: View {
         }
         .environment(\.colorScheme, .dark)
         .sensoryFeedback(.impact(weight: .light), trigger: model.cueCount) { _, _ in haptics }
-        .task {
+        .task(id: ObjectIdentifier(model)) {
             model.setCueOutput(mode: cueMode, volume: cueVolume)
             decideVoiceNotice()
             await model.appear()
@@ -62,7 +84,13 @@ struct RehearsalView: View {
         .onChange(of: cueMode) { _, mode in model.setCueOutput(mode: mode, volume: cueVolume) }
         .onChange(of: cueVolume) { _, volume in model.setCueOutput(mode: cueMode, volume: volume) }
         .onChange(of: model.phase) { _, phase in
-            if phase == .finished { onFinish(model.session) }
+            guard phase == .finished else { return }
+            // Con sesión guardada: su resumen. Sin ella (o en vistas previas), se cierra como antes.
+            if let store, let session = model.session {
+                after = AfterRehearsalModel(store: store, scriptID: session.scriptID, sessionID: session.id)
+            } else {
+                onFinish(model.session)
+            }
         }
         .statusBarHidden(model.phase == .rehearsing || model.phase == .calibrating)
     }
