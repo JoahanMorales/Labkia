@@ -15,6 +15,8 @@ actor SynthesizedCueSpeaker: CueSpeaking {
     /// La carpeta base; los audios viven en una subcarpeta por voz, así cambiar de voz regenera todo.
     private let baseDirectory: URL
     private var directory: URL
+    /// La voz grabada del usuario (LBK-066): tiene prioridad sobre cualquier voz sintetizada.
+    private let recordedDirectory: URL
     private var voice: AVSpeechSynthesisVoice?
     private var voiceResolved = false
     /// De qué carpeta salió el audio de cada oración cuando no estaba en la de la voz actual (audio de otra voz:
@@ -31,13 +33,18 @@ actor SynthesizedCueSpeaker: CueSpeaking {
     /// Cuántas pistas llegaron a programarse en el reproductor (para las pruebas).
     private(set) var scheduledCount = 0
     var playerVolume: Float { player.volume }
+    /// De qué carpeta salió el audio en memoria de esa oración (para las pruebas); nil si no hay audio cargado.
+    func sourceDirectory(of stableID: String) -> URL? { nil }
 
     /// `directory`: la carpeta de audios de pistas en Caches (`LabkiaStorage.cueAudioDirectory`, LBK-016).
     /// `toneFallback`: si falta el audio de la oración, suena el tono de 880 Hz (apagado por defecto: molesta).
+    /// `recorded`: la carpeta con la voz grabada del usuario (LBK-066); una oración grabada suena con su grabación.
     init(engine: AVAudioEngine,
          directory: URL = URL.cachesDirectory.appending(path: "Labkia/cues", directoryHint: .isDirectory),
+         recorded: URL = RecordedVoiceStore.defaultDirectory,
          toneFallback: Bool = false) {
         self.engine = engine
+        recordedDirectory = recorded
         baseDirectory = directory
         self.directory = directory
         self.toneFallback = toneFallback
