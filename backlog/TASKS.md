@@ -348,3 +348,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:** Se prueban en una computadora, con los audios de laboratorio en español del equipo, tres candidatos: Smart Turn v3 (¿la frase quedó completa?), Voice Activity Projection (¿seguirá hablando en los próximos 2 s?) y Wren (muletillas)., Por cada uno, `docs/research/modelos-pequenos.md` anota: tamaño, licencia, si funciona en español, cuánto antes del silencio da señal en las trabas reales y cuántas falsas alarmas da en lectura fluida., El documento termina con cuál vale la pena llevar al iPhone y cuál no, con los números que lo sostienen. Los audios no salen de la computadora ni entran al repositorio.
 - **Verify:** `python3 -I tools/research/check_models.py --selftest`
 - **Next step:** sugerida para Cristopher. Usar solo audios exportados del modo laboratorio (LBK-040).
+
+## LBK-071 · Grabar con mi voz: la toma no se queda en «Guardando» si el reconocedor no responde, y detalles de la crítica (barra azul, área de toque de Cerrar) (follow-up of LBK-066)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** LBK-066
+- **Follow-up of:** LBK-066
+- **Paths:** App/Platform/TTS/, App/Features/ScriptEditor/, AppTests/RecordedVoiceTests.swift
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Grabar con mi voz: la toma no se queda en «Guardando» si el reconocedor no responde, y detalles de la crítica (barra azul, área de toque de Cerrar)
+- **Verify:** `xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build && bash scripts/test-app.sh`
