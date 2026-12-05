@@ -16,6 +16,12 @@ enum SummarySeed {
         return SessionSummaryModel(store: store, scriptID: scriptID)
     }
 
+    /// El fin de ensayo con la muestra: el resumen y «Ensayar lo difícil» (LBK-067).
+    @MainActor
+    static func afterModel() -> AfterRehearsalModel {
+        AfterRehearsalModel(store: SeededStore(empty: false), scriptID: scriptID, sessionID: nil)
+    }
+
     static func fill(_ store: some EventStore) async throws {
         let text = Bundle.main.url(forResource: "pitch-labkia", withExtension: "txt")
             .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? fallbackText

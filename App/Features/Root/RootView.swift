@@ -17,6 +17,10 @@ struct RootView: View {
     @State private var rehearsal: RehearsalLaunch?
     @State private var demoAfterRehearsal = false
     @State private var showDemo = false
+    #if DEBUG
+    /// Capturas: el fin de ensayo con la muestra (`-labkiaSummary seeded`) o el aviso «LO QUE SIGUE» (`-labkiaRehearsal previo`).
+    @State private var debugCover: DebugCover?
+    #endif
 
     enum RootTab: Hashable { case scripts, progress, settings }
 
@@ -79,6 +83,14 @@ struct RootView: View {
             }
         }
         .task { await openFromLaunchArgument() }
+        .fullScreenCover(item: $debugCover) { cover in
+            switch cover {
+            case .summary:
+                AfterRehearsalView(model: SummarySeed.afterModel(), onRehearseHard: { _ in }, onDone: { debugCover = nil })
+            case .preview(let model):
+                RehearsalView(model: model)
+            }
+        }
         #endif
     }
 
@@ -109,6 +121,18 @@ struct RootView: View {
         }
         if defaults.string(forKey: "labkiaTab") == "progress" { tab = .progress }
         if defaults.string(forKey: "labkiaTab") == "settings" { tab = .settings }
+        if SummaryDebugScreen.requested == "seeded" { debugCover = .summary }
+        if defaults.string(forKey: "labkiaRehearsal") == "previo" {
+            await library.load()
+            if let item = library.items.first, item.version.segments.count > 6 {
+                let segment = item.version.segments[6]
+                let words = segment.text.split(separator: " ").dropFirst(10).prefix(2).joined(separator: " ")
+                let cue = Cue(segmentStableID: segment.stableID, segmentIndex: 6, startWord: 10, wordCount: 2, level: .corta,
+                              text: words)
+                debugCover = .preview(.preview(.rehearsing, request: RehearsalRequest(scriptID: item.id, version: item.version),
+                                               previewCue: cue, segment: 6, word: 10, elapsed: 63))
+            }
+        }
         if defaults.bool(forKey: "labkiaProgressPractice") {
             let model = ProgressModel(store: library.eventStore)
             await model.load()
@@ -117,6 +141,20 @@ struct RootView: View {
                let request = model.practiceRequest(for: WordRef(segmentIndex: segment, wordIndex: spot.wordIndex)) {
                 try? await Task.sleep(for: .seconds(1))
                 rehearsal = RehearsalLaunch(request: request)
+            }
+        }
+    }
+    #endif
+
+    #if DEBUG
+    enum DebugCover: Identifiable {
+        case summary
+        case preview(RehearsalModel)
+
+        var id: String {
+            switch self {
+            case .summary: "summary"
+            case .preview: "preview"
             }
         }
     }
