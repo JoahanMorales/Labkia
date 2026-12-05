@@ -114,6 +114,8 @@ public struct DetectorConfig: Codable, Sendable, Equatable {
         config.previewFraction = 0.5
         config.maxCuesPerEpisode = 2
         config.cueCooldownSeconds = 4.0
+        // LBK-065: con riesgo alto (palabra difícil, punto donde ya te trabaste, ritmo que se frena) sopla desde 0.5 s.
+        config.riskFloorSeconds = 0.5
         return config
     }()
 }

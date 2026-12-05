@@ -100,6 +100,9 @@ public actor RehearsalEngine {
     private var preview: Cue?
     private var previewSilenceStart: Double?
     private var now = 0.0
+    /// Cuándo se dijo la última palabra que avanzó el puntero y los huecos recientes entre avances (ritmo, LBK-065).
+    private var lastAdvanceAt: Double?
+    private var advanceGaps: [Double] = []
 
     public init(segments: [Segment], speaker: any CueSpeaking, recorder: SessionRecorder? = nil,
                 journal: SessionJournal? = nil, config: DetectorConfig = .v0, baseline: UserBaseline? = nil,
@@ -211,7 +214,8 @@ public actor RehearsalEngine {
         let (stableID, word) = target(of: alignment)
         let prior = stableID.map { priors($0, word) } ?? .neutral
         let decision = detector.decide(silence: state, alignment: alignment, baseline: baseline, prior: prior, now: now,
-                                       recognitionAvailable: recognitionAvailable)
+                                       recognitionAvailable: recognitionAvailable,
+                                       risk: risk(at: alignment, prior: prior))
         guard decision.shouldCue else {
             if state.isSilent {
                 quietDecision = (decision, alignment)
@@ -268,6 +272,7 @@ public actor RehearsalEngine {
         }
 
         resumedVoiceAt = nil
+        noteAdvance(spokenAt: word.spokenAt)
         var outputs: [EngineOutput] = []
         if let shown = clearPreview() { outputs.append(shown) }
         if let cue = active {
@@ -361,6 +366,37 @@ public actor RehearsalEngine {
         let text = TextNormalization.normalize(word.text)
         let end = min(segment.words.count, cue.cue.startWord + cue.cue.wordCount)
         return cue.cue.startWord < end && segment.words[cue.cue.startWord..<end].contains(text)
+    }
+
+    /// Huecos entre avances que se guardan para el ritmo, y lo más que cuenta uno (una pausa larga no es ritmo).
+    static let rhythmWindow = 20
+    static let rhythmMaxGapSeconds = 2.0
+
+    /// Anota el hueco entre esta palabra y la anterior que avanzó el puntero.
+    private func noteAdvance(spokenAt: Double) {
+        defer { lastAdvanceAt = max(lastAdvanceAt ?? spokenAt, spokenAt) }
+        guard config.riskFloorSeconds > 0, let last = lastAdvanceAt else { return }
+        let gap = spokenAt - last
+        guard gap > 0, gap <= Self.rhythmMaxGapSeconds else { return }
+        advanceGaps.append(gap)
+        if advanceGaps.count > Self.rhythmWindow { advanceGaps.removeFirst(advanceGaps.count - Self.rhythmWindow) }
+    }
+
+    /// El riesgo de traba en la posición actual (LBK-065); nil con el riesgo apagado.
+    private func risk(at alignment: AlignmentState, prior: PositionPrior) -> RiskScore? {
+        guard config.riskFloorSeconds > 0 else { return nil }
+        var text = 0.0
+        if let segment = segments.first(where: { $0.index == alignment.segmentIndex }),
+           alignment.wordIndex < segment.words.count {
+            let tokens = SpokenTokens.of(segment)
+            text = RiskScore.text(of: tokens[alignment.wordIndex], isSentenceStart: alignment.wordIndex == 0)
+        }
+        // El ritmo necesita algunos huecos para tener una mediana que valga; el último se compara con los anteriores.
+        var rhythm = 0.0
+        if advanceGaps.count >= 4, let last = advanceGaps.last {
+            rhythm = RiskScore.rhythm(lastGap: last, medianGap: PauseDetector.median(Array(advanceGaps.dropLast())))
+        }
+        return RiskScore.combine(prior: prior, text: text, rhythm: rhythm, config: config)
     }
 
     /// La oración y palabra donde caería la pista: si el puntero está al final de una oración, el inicio de la siguiente.

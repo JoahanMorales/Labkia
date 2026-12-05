@@ -115,3 +115,18 @@ Se aplicó el parche medido arriba: pausa natural **1.3 s** (antes 1.2) y espera
 
 - `swift run labkia-eval --check --config v2 ../../Fixtures` → `total: 11 líneas, 0 de sobra, 0 sin pista · SUITE_OK`, salida 0.
 - `swift test` → 120 pruebas en verde.
+
+### Riesgo continuo (LBK-065, 2026-12-05)
+`v2` enciende `riskFloorSeconds = 0.5`: a media oración el umbral baja en proporción a un puntaje de riesgo de 0 a 1 (prior de posición × 0.5 + dificultad del texto × 0.5 + ritmo que se frena × 0.4, acotado). Con riesgo 0 queda en el piso de siempre (0.8 s); con riesgo 1, en 0.5 s. `v0` y `v1` lo dejan apagado y deciden igual (la huella de `MotorV2Tests` sigue en verde). Los pesos son puntos de partida **[Por validar]**: ningún caso de la suite mide todavía una palabra difícil sin historial.
+
+Salida real, `labkia-eval --check Fixtures --config v2`, antes (commit `a4cf8f4`) y después de encender el riesgo:
+
+| Línea de tiempo | Retraso antes | Retraso después |
+|---|---|---|
+| `timelines/pitch-labkia-dos-trabas` | −0.10 s | −0.10 s |
+| `eval/atasco-muletillas` | −1.00 s | −1.00 s |
+| `eval/misma-traba-tres-sesiones` | +0.00 s | +0.00 s |
+| `eval/siglas-y-nombre-largo-traba` | −0.40 s | −0.40 s |
+| `eval/sigues-hablando-tras-la-pista` | −0.26 s | −0.36 s |
+
+Las tres configuraciones: `total: 11 líneas, 0 de sobra, 0 sin pista · SUITE_OK`. `swift test`: 126 pruebas en verde.
