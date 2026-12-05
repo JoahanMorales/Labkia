@@ -34,7 +34,9 @@ actor SynthesizedCueSpeaker: CueSpeaking {
     private(set) var scheduledCount = 0
     var playerVolume: Float { player.volume }
     /// De qué carpeta salió el audio en memoria de esa oración (para las pruebas); nil si no hay audio cargado.
-    func sourceDirectory(of stableID: String) -> URL? { nil }
+    func sourceDirectory(of stableID: String) -> URL? {
+        buffers[stableID] == nil ? nil : (sourceFolder[stableID] ?? directory)
+    }
 
     /// `directory`: la carpeta de audios de pistas en Caches (`LabkiaStorage.cueAudioDirectory`, LBK-016).
     /// `toneFallback`: si falta el audio de la oración, suena el tono de 880 Hz (apagado por defecto: molesta).
@@ -125,13 +127,18 @@ actor SynthesizedCueSpeaker: CueSpeaking {
     func preload(_ stableIDs: [String]) {
         resolveVoiceIfNeeded()
         for id in stableIDs where buffers[id] == nil {
-            guard let folder = folder(containing: id) else { continue }
-            if folder != directory { sourceFolder[id] = folder; audios[id] = nil }
-            let url = folder.appending(path: "\(id).caf")
-            guard let file = try? AVAudioFile(forReading: url),
-                  let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)),
-                  (try? file.read(into: buffer)) != nil else { continue }
-            buffers[id] = buffer
+            // La primera carpeta que se pueda leer: con el teléfono bloqueado la voz grabada no se abre (protección
+            // completa) y suena la sintetizada.
+            for folder in folders(containing: id) {
+                let url = folder.appending(path: "\(id).caf")
+                guard let file = try? AVAudioFile(forReading: url),
+                      let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)),
+                      (try? file.read(into: buffer)) != nil else { continue }
+                if folder != directory { sourceFolder[id] = folder } else { sourceFolder[id] = nil }
+                audios[id] = nil
+                buffers[id] = buffer
+                break
+            }
         }
         let keep = Set(stableIDs)
         if buffers.count > 4 { buffers = buffers.filter { keep.contains($0.key) } }
@@ -161,18 +168,21 @@ actor SynthesizedCueSpeaker: CueSpeaking {
         sourceFolder = [:]
     }
 
-    /// La carpeta con el audio de esa oración: la de la voz actual; si no está, la de otra voz o la carpeta base
-    /// (audios de antes de LBK-055), para no caer en el tono.
-    private func folder(containing stableID: String) -> URL? {
+    /// Las carpetas con el audio de esa oración, en orden de preferencia: la voz grabada del usuario (LBK-066), la
+    /// voz sintetizada actual y, si no está, la de otra voz o la carpeta base (audios de antes de LBK-055), para no
+    /// caer en el tono.
+    private func folders(containing stableID: String) -> [URL] {
         let fm = FileManager.default
         func has(_ folder: URL) -> Bool {
             fm.fileExists(atPath: folder.appending(path: "\(stableID).caf").path(percentEncoded: false))
                 && fm.fileExists(atPath: folder.appending(path: "\(stableID).json").path(percentEncoded: false))
         }
-        if has(directory) { return directory }
         let others = (try? fm.contentsOfDirectory(at: baseDirectory, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
-        let folders = others.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
-        return ([baseDirectory] + folders).first(where: has)
+        let voices = others.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true && $0 != directory }
+        var seen = Set<String>()
+        return ([recordedDirectory, directory, baseDirectory] + voices)
+            .filter { seen.insert($0.standardizedFileURL.path).inserted }
+            .filter(has)
     }
 
     // MARK: Síntesis
