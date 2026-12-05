@@ -53,6 +53,13 @@ public struct DetectorConfig: Codable, Sendable, Equatable {
     public var priorFloorSeconds = 0.6
     public var priorDecay = 0.5
 
+    // Riesgo continuo (LBK-065): el umbral a media oración baja donde es probable la traba.
+    /// Hasta dónde baja el umbral a media oración con riesgo 1. 0 = sin riesgo continuo (como hoy).
+    public var riskFloorSeconds = 0.0
+    public var riskPriorWeight = 0.5
+    public var riskTextWeight = 0.5
+    public var riskRhythmWeight = 0.4
+
     // Motor y etiquetas
     public var implicitUnneededSeconds = 0.3
     public var maxRecognitionWaitSeconds = 1.5
@@ -119,6 +126,7 @@ extension DetectorConfig {
         case maxCuesPerEpisode, cueCooldownSeconds, cancelOnResumedVoice
         case escalateFromCueEnd, bargeInLevelFactor, previewFraction
         case priorMaxReduction, priorFloorSeconds, priorDecay
+        case riskFloorSeconds, riskPriorWeight, riskTextWeight, riskRhythmWeight
         case implicitUnneededSeconds, maxRecognitionWaitSeconds, echoTailSeconds, candidateMinSilenceSeconds
         case alignerRecentWordsMin, alignerRecentWordsMax, alignerLookaheadWords, alignerMaxJumpSentences
         case journalChunkSeconds
@@ -155,6 +163,10 @@ extension DetectorConfig {
         try read(.priorMaxReduction, &priorMaxReduction)
         try read(.priorFloorSeconds, &priorFloorSeconds)
         try read(.priorDecay, &priorDecay)
+        try read(.riskFloorSeconds, &riskFloorSeconds)
+        try read(.riskPriorWeight, &riskPriorWeight)
+        try read(.riskTextWeight, &riskTextWeight)
+        try read(.riskRhythmWeight, &riskRhythmWeight)
         try read(.implicitUnneededSeconds, &implicitUnneededSeconds)
         try read(.maxRecognitionWaitSeconds, &maxRecognitionWaitSeconds)
         try read(.echoTailSeconds, &echoTailSeconds)
