@@ -1,6 +1,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1796489902	graph	-	0	-	3000	joahan-1	claude-code
 1796420788	followup	LBK-063	130	-	630000	joahan-1	claude-code
 1796489902	doctor	-	0	-	18000	-	claude-code
@@ -27,3 +28,27 @@
 1796492052	review	LBK-068	0	-	18000	joahan-2	claude-code
 1796492193	status	LBK-067	0	-	6000	joahan-1	claude-code
 1796492384	red	LBK-067	0	-	67000	joahan-1	claude-code
+1796492446	done	LBK-067	0	-	11000	joahan-1	claude-code
+1796492465	status	LBK-068	0	-	9000	joahan-1	claude-code
+1796492623	merge	LBK-068	0	-	137000	joahan-1	claude-code
+1796492637	review	LBK-067	0	-	11000	joahan-2	claude-code
+1796492654	claim	LBK-065	0	-	18000	joahan-1	claude-code
+1796492664	inbox	-	0	-	5000	joahan-1	claude-code
+1796492683	review	LBK-067	0	-	11000	joahan-2	claude-code
+1796492780	status	LBK-065	0	-	6000	joahan-1	claude-code
+1796495355	red	LBK-065	0	-	23000	joahan-1	claude-code
+1796492990	done	LBK-065	0	-	11000	joahan-1	claude-code
+1796493001	status	LBK-067	0	-	8000	joahan-1	claude-code
+1796493158	merge	LBK-067	0	-	135000	joahan-1	claude-code
+1796493172	review	LBK-065	0	-	8000	joahan-2	claude-code
+1796493183	followup	LBK-066	0	-	15000	joahan-1	claude-code
+1796493216	claim	LBK-071	0	-	12000	joahan-1	claude-code
+1796493228	inbox	-	0	-	7000	joahan-1	claude-code
+1796493228	review	LBK-065	0	-	24000	joahan-2	claude-code
+1796493296	done	LBK-071	0	-	11000	joahan-1	claude-code
+1796493307	status	LBK-065	0	-	8000	joahan-1	claude-code
+1796493428	merge	LBK-065	0	-	103000	joahan-1	claude-code
+1796493440	review	LBK-071	0	-	8000	joahan-2	claude-code
+1796493508	review	LBK-071	0	-	9000	joahan-2	claude-code
+1796493535	status	LBK-071	0	-	6000	joahan-1	claude-code
+1796493681	merge	LBK-071	0	-	136000	joahan-1	claude-code
