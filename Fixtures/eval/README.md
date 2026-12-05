@@ -109,3 +109,9 @@ Si en el iPhone salen pistas en las comas o al final de las oraciones, ese es el
 ### Lo que la suite no mide
 - `labkia-eval` cuenta trabas, no escalones ni cancelaciones, y la voz falsa de la reproducción no informa duración: la espera desde el fin de la pista, la cancelación por voz fuerte y el aviso previo no cambian ninguna cifra de la tabla. Se verifican con las pruebas de `Tests/LabkiaCoreTests/Engine/MotorV2Tests.swift`.
 - El nivel de la cancelación por voz fuerte (la mitad de la mediana de los bloques con voz) es un punto de partida **[Por validar]**: depende de cuánto eco deje pasar la cancelación de eco del iPhone.
+
+### Ajuste del 2026-12-05: v2 queda en `SUITE_OK`
+Se aplicó el parche medido arriba: pausa natural **1.3 s** (antes 1.2) y espera del reconocedor **1.5 s** (antes 1.0). La tabla de arriba es la de antes del ajuste. Salida real en el commit `5e562a9` (Swift de Xcode 27.2, macOS):
+
+- `swift run labkia-eval --check --config v2 ../../Fixtures` → `total: 11 líneas, 0 de sobra, 0 sin pista · SUITE_OK`, salida 0.
+- `swift test` → 120 pruebas en verde.
