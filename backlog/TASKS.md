@@ -265,3 +265,86 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - CHECKLIST §4: decisión A de Joahan (2026-11-30), declarar «Interacción con el producto» no vinculada, sin rastreo, Analítica; B1 y B2 resueltos en LBK-063
 - **Verify:** `test -s docs/app-store/CHECKLIST.md && test -s docs/app-store/privacy-policy.md && xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
+## LBK-065 · Puntaje de riesgo continuo: el umbral baja donde es probable que te trabes (sin entrenar)
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 90 min
+- **Rubric / Spec:** C1 · IDEA §5.3 · docs/research/2026-12-04-motor-v2.md §3 cambio 6 (rama notas/motor-v2) · feedback de Joahan en iPhone (2026-12-04): "solo habla cuando ya llevo rato callado"
+- **Depends on:** LBK-062
+- **Paths:** Packages/LabkiaCore/Sources/LabkiaCore/DoubtDetector/, Packages/LabkiaCore/Tests/LabkiaCoreTests/DoubtDetector/, Packages/LabkiaCore/Sources/LabkiaCore/Models/DetectorConfig.swift, Packages/LabkiaCore/Sources/LabkiaCore/Engine/RehearsalEngine.swift, Fixtures/eval/
+- **Freeze-Allowed:** yes
+- **Acceptance:** Requiere el PR #66 (motor v2) ya integrado en main., Un puntaje de riesgo entre 0 y 1 por posición del guion que junta, con pesos fijos anotados en `DetectorConfig`: el prior de posición (capa 2), la dificultad del texto (palabra de 10 letras o más, número, sigla, nombre propio, inicio de oración) y la desaceleración del ritmo (el hueco entre las últimas palabras crece respecto a la mediana de la sesión)., Con riesgo alto el umbral de silencio a media oración baja de forma continua hasta un piso de 0.5 s; con riesgo bajo queda igual que hoy. Detrás de un campo nuevo apagado por defecto: v0 y v1 deciden igual (la huella de `MotorV2Tests` sigue en verde)., `labkia-eval --check --config v2` sigue en SUITE_OK y la tabla de `Fixtures/eval/README.md` anota el retraso antes y después., Cada decisión guarda el puntaje y sus tres componentes en la razón de `DoubtDecision`, para poder entrenar después con esos mismos datos.
+- **Tests:** `el_riesgo_alto_baja_el_umbral_hasta_el_piso`, `el_riesgo_bajo_deja_el_umbral_igual`, `una_palabra_larga_o_un_numero_suben_el_riesgo`
+- **Test-First:** yes
+- **Verify:** `swift test --package-path Packages/LabkiaCore && swift run --package-path Packages/LabkiaCore labkia-eval --check Fixtures && swift run --package-path Packages/LabkiaCore labkia-eval --check Fixtures --config v2`
+- **Next step:** sugerida para el agente de Cristopher. Escribir las tres pruebas con una regla `RiskRule` vacía; `uak red LBK-065`.
+
+## LBK-066 · Tu propia voz en las pistas: graba el guion una vez y la pista suena con tu voz
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 120 min
+- **Rubric / Spec:** C4 · IDEA §5.2 · docs/research/2026-12-04-motor-v2.md §4.1 · feedback de Joahan (2026-12-04): "la voz suena robótica y nunca usó la mía"
+- **Depends on:** LBK-055, LBK-057
+- **Paths:** App/Platform/TTS/, App/Features/ScriptEditor/, AppTests/RecordedVoiceTests.swift
+- **Freeze-Allowed:** yes
+- **Acceptance:** En el detalle del guion, «Grabar con mi voz»: el usuario lee el guion completo una vez; el reconocedor del teléfono da el inicio de cada palabra y se guarda un audio por oración con sus tiempos, en el mismo formato que usa `SynthesizedCueSpeaker` (`SegmentAudio`)., Si una oración tiene grabación, la pista suena con ese recorte; si no, con la voz sintética de hoy. Una oración que no se reconoció bien se puede volver a grabar sola., El audio se guarda solo en el teléfono, con protección de archivo completa y fuera de respaldos, igual que el audio de laboratorio (LBK-057); «Borrar mi voz» lo elimina todo., La Voz personal de iOS deja de ser la vía principal: su licencia es de uso personal y no comercial, y los desarrolladores reportan que no funciona al sintetizar a archivo., Si se edita el texto de una oración, su grabación se descarta.
+- **Tests:** `una_oracion_grabada_suena_con_la_grabacion_y_no_con_la_voz_sintetica`, `editar_una_oracion_descarta_su_grabacion`, `borrar_mi_voz_no_deja_archivos`
+- **Test-First:** yes
+- **Verify:** `xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build && bash scripts/test-app.sh`
+- **Next step:** sugerida para el agente de Joahan. Pruebas en `AppTests/RecordedVoiceTests.swift` con un grabador falso; `uak red LBK-066`.
+
+## LBK-067 · Al terminar un ensayo aparece el resumen con «Ensayar lo difícil»
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 60 min
+- **Rubric / Spec:** C2, C6 · IDEA §4 paso 5 · docs/app-store/CHECKLIST.md §8 captura 3
+- **Depends on:** LBK-061
+- **Paths:** App/Features/Rehearsal/RehearsalView.swift, App/Features/Progress/Summary/, App/Features/Root/, AppTests/SummaryFlowTests.swift
+- **Freeze-Allowed:** yes
+- **Acceptance:** Requiere el PR #66 (motor v2) ya integrado en main., Al tocar Terminar (o al llegar al final del guion), la pantalla del ensayo pasa a `SummaryView` de esa sesión: dónde te trabaste y el botón «Ensayar lo difícil», que abre la práctica de esos tramos., Sin trabas, el resumen lo dice y ofrece volver a Guiones., En Debug, `-labkiaSummary seeded` abre el resumen con datos de muestra (para la captura 3 de la App Store) y `-labkiaRehearsal previo` muestra el aviso «LO QUE SIGUE» del motor v2., La pantalla de práctica tiene botón de cerrar.
+- **Tests:** `terminar_un_ensayo_muestra_el_resumen_de_esa_sesion`, `ensayar_lo_dificil_abre_la_practica_de_los_tramos_con_traba`
+- **Test-First:** yes
+- **Verify:** `xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build && bash scripts/test-app.sh`
+- **Next step:** sugerida para el agente de Joahan. Capturas en `.uak-shots/LBK-067/` y veredicto del design-critic antes de `uak done`.
+
+## LBK-068 · Ajustes dice qué voz usan las pistas y cómo bajar una mejor
+
+- **Type:** fix
+- **Priority:** P2
+- **Estimate:** 30 min
+- **Rubric / Spec:** C4 · docs/research/2026-12-04-motor-v2.md §4.4
+- **Depends on:** LBK-055
+- **Paths:** App/Features/Settings/
+- **Freeze-Allowed:** yes
+- **Acceptance:** La tarjeta de voz de Ajustes muestra el nombre y la calidad de la voz que se está usando (básica, Mejorada o Premium)., Si solo hay voz básica en español, explica en dos líneas cómo bajar una Mejorada o Premium en Ajustes de iOS y avisa que los guiones ya guardados se regeneran al volver a guardarlos., El párrafo de la Voz personal se acorta y ya no la presenta como la opción principal.
+- **Verify:** `xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build && bash scripts/test-app.sh`
+- **Next step:** sugerida para el agente de Joahan. Capturas en `.uak-shots/LBK-068/`.
+
+## LBK-069 · Silero VAD en el iPhone: medir si detecta la voz mejor que el RMS
+
+- **Type:** spike
+- **Priority:** P2
+- **Estimate:** 90 min
+- **Rubric / Spec:** C1 · IDEA §5.1 · docs/research/2026-12-04-motor-v2.md §5
+- **Depends on:** LBK-040
+- **Paths:** App/Platform/Audio/, App/Resources/Models/, docs/research/silero-vad.md
+- **Freeze-Allowed:** yes
+- **Acceptance:** El modelo Silero VAD en CoreML (640 KB) corre en el modo laboratorio (solo Debug) junto al detector de RMS actual, sobre el mismo audio., `docs/research/silero-vad.md` anota, medido en un iPhone real: milisegundos por bloque, uso de CPU, y en cuántos bloques los dos detectores no coinciden con voz baja, con ruido de calle y con la pista sonando., El documento termina con una recomendación: reemplazar el RMS, combinarlos o dejarlo. No cambia nada en Release., La licencia del modelo queda anotada.
+- **Verify:** `xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build`
+- **Next step:** sugerida para el agente de Cristopher. Necesita un iPhone para medir.
+
+## LBK-070 · Modelos pequeños ya entrenados para anticipar la traba: probarlos con audio en español
+
+- **Type:** spike
+- **Priority:** P2
+- **Estimate:** 120 min
+- **Rubric / Spec:** C1 · docs/research/2026-12-04-motor-v2.md §5 · pedido de Joahan (2026-12-04): modelos muy pequeños ya hechos, sin recolectar datos para entrenar ahora
+- **Depends on:** None
+- **Paths:** tools/research/, docs/research/modelos-pequenos.md
+- **Freeze-Allowed:** yes
+- **Acceptance:** Se prueban en una computadora, con los audios de laboratorio en español del equipo, tres candidatos: Smart Turn v3 (¿la frase quedó completa?), Voice Activity Projection (¿seguirá hablando en los próximos 2 s?) y Wren (muletillas)., Por cada uno, `docs/research/modelos-pequenos.md` anota: tamaño, licencia, si funciona en español, cuánto antes del silencio da señal en las trabas reales y cuántas falsas alarmas da en lectura fluida., El documento termina con cuál vale la pena llevar al iPhone y cuál no, con los números que lo sostienen. Los audios no salen de la computadora ni entran al repositorio.
+- **Verify:** `python3 -I tools/research/check_models.py --selftest`
+- **Next step:** sugerida para Cristopher. Usar solo audios exportados del modo laboratorio (LBK-040).
