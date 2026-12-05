@@ -5,6 +5,11 @@ public enum EngineOutput: Sendable, Equatable {
     case cue(Cue, DoubtDecision)
     case cancelled(Cue)
     case advanced(AlignmentState)
+    /// Aviso visual temprano (`previewFraction`): las palabras que vendrían en la pista, sin sonido. No es una pista:
+    /// no suena ni se guarda. Lo reemplaza la pista (`cue`) o lo retira `previewCleared`.
+    case preview(Cue)
+    /// El aviso visual se retira: volvió la voz o avanzó el puntero antes de la pista.
+    case previewCleared(Cue)
 }
 
 /// Une pausa, alineador, detector, escalera, sesión y diario (IDEA §4 pasos 2 a 4). Es la única pieza que usan la
@@ -20,6 +25,15 @@ public enum EngineOutput: Sendable, Equatable {
 ///   voz del usuario: una palabra que no es eco de la pista, o voz sostenida `resumedVoiceSeconds` pasado el fin
 ///   estimado de la pista + `echoTailSeconds` (antes de eso, el micrófono capta la propia pista). Tras callarse así,
 ///   no empieza otra traba hasta un silencio nuevo o un avance del puntero.
+/// - Con `escalateFromCueEnd`, la espera para subir de escalón cuenta desde el fin de la pista (lo que informa
+///   `CueSpeaking.duration(of:)` o, si no lo sabe, 0.4 s por palabra): el usuario oye la pista completa y tiene
+///   `escalationDelaySeconds` para seguir antes de oír la siguiente.
+/// - Con `bargeInLevelFactor`, dentro de la ventana de eco la voz sostenida `resumedVoiceSeconds` con RMS de al menos
+///   ese factor × el nivel de voz habitual del usuario cancela la pista: habla encima, no es el eco (la cancelación
+///   de eco del sistema deja el eco débil). El nivel habitual es la mediana de los bloques con voz recientes cuando
+///   no hay pista activa.
+/// - Con `previewFraction`, al llegar el silencio a esa fracción del umbral sale una vez `preview` con la pista que
+///   vendría, sin sonido ni registro; se retira (`previewCleared`) si vuelve la voz o avanza el puntero.
 /// - Con `cueCooldownSeconds`, tras una pista no empieza otra traba en la misma oración hasta que el puntero pase a
 ///   otra oración o pase ese tiempo desde la última pista (el silencio queda como candidato sin pista).
 /// - Cada pista y cada momento candidato (uno por episodio) van a `SessionRecorder`.
@@ -33,9 +47,13 @@ public actor RehearsalEngine {
         var count = 1
         /// Desde cuándo hay voz pasado el eco de la última pista (nil = silencio o aún dentro del eco).
         var voicedSince: Double?
+        /// Lo que dura la última pista: la duración real si `CueSpeaking` la informa; si no, 0.4 s por palabra.
+        var duration: Double
+        /// Desde cuándo hay voz fuerte (`bargeInLevelFactor`) dentro del eco de la última pista.
+        var loudSince: Double?
 
-        /// Fin estimado del eco de la última pista: no hay señal de fin de reproducción en `CueSpeaking`.
-        var echoEnd: Double { lastAt + Double(cue.wordCount) * RehearsalEngine.cueSecondsPerWord }
+        /// Fin de la última pista (sin la cola `echoTailSeconds`): no hay señal de fin de reproducción en `CueSpeaking`.
+        var echoEnd: Double { lastAt + duration }
     }
 
     /// Lo que dura cada palabra de una pista hablada, estimado (la voz sintética dice ~150 palabras por minuto).
@@ -45,6 +63,11 @@ public actor RehearsalEngine {
 
     /// Cuánto antes del silencio pudo empezar a decirse la última palabra (las palabras duran ~0.2–0.6 s).
     static let recognitionTailSeconds = 0.7
+
+    /// Bloques con voz recientes con que se mide el nivel de voz habitual (150 × 20 ms = 3 s de voz).
+    static let voiceLevelWindow = 150
+    /// Bloques con voz necesarios antes de confiar en ese nivel (0.2 s).
+    static let voiceLevelMinimum = 10
 
     private let segments: [Segment]
     private let speaker: any CueSpeaking
@@ -71,6 +94,11 @@ public actor RehearsalEngine {
     /// Cuándo se calló una pista porque el usuario volvió a hablar: no empieza otra traba hasta un silencio nuevo
     /// o un avance del puntero (si no, la regla de atasco la volvería a dar mientras siga hablando).
     private var resumedVoiceAt: Double?
+    /// RMS de los bloques con voz recientes sin pista activa (`bargeInLevelFactor`).
+    private var voiceLevels: [Double] = []
+    /// El aviso visual en pantalla y el silencio en que salió (uno por silencio).
+    private var preview: Cue?
+    private var previewSilenceStart: Double?
     private var now = 0.0
 
     public init(segments: [Segment], speaker: any CueSpeaking, recorder: SessionRecorder? = nil,
@@ -107,13 +135,29 @@ public actor RehearsalEngine {
         // Sin reconocimiento no se sabe si la pausa es de fin de oración: se trata como media oración, con el umbral
         // adaptado a la pausa mediana del usuario (modo degradado de IDEA §7).
         if !recognitionAvailable { alignment.pauseContext = .midSentence }
+        if config.bargeInLevelFactor > 0, active == nil, !state.isSilent {
+            voiceLevels.append(frame.rms)
+            if voiceLevels.count > Self.voiceLevelWindow { voiceLevels.removeFirst(voiceLevels.count - Self.voiceLevelWindow) }
+        }
 
         if var cue = active {
-            if config.cancelOnResumedVoice {
+            if config.cancelOnResumedVoice || config.bargeInLevelFactor > 0 {
                 let echoEnd = cue.echoEnd + config.echoTailSeconds
-                if state.isSilent || frame.t < echoEnd - 1e-9 {
+                if state.isSilent {
                     cue.voicedSince = nil
-                } else {
+                    cue.loudSince = nil
+                } else if frame.t < echoEnd - 1e-9 {
+                    // Dentro del eco: solo cuenta la voz bastante más fuerte que el eco (el usuario hablando encima).
+                    cue.voicedSince = nil
+                    if config.bargeInLevelFactor > 0, voiceLevels.count >= Self.voiceLevelMinimum,
+                       let level = PauseDetector.median(voiceLevels), frame.rms >= config.bargeInLevelFactor * level - 1e-12 {
+                        let since = cue.loudSince ?? frame.t
+                        cue.loudSince = since
+                        if now - since >= Self.resumedVoiceSeconds - 1e-9 { return await cancelActive() }
+                    } else {
+                        cue.loudSince = nil
+                    }
+                } else if config.cancelOnResumedVoice {
                     let since = cue.voicedSince ?? frame.t
                     cue.voicedSince = since
                     if now - since >= Self.resumedVoiceSeconds - 1e-9 { return await cancelActive() }
@@ -121,14 +165,17 @@ public actor RehearsalEngine {
                 active = cue
             }
             // Traba en curso: sube de escalón mientras el puntero no avance y no se llegue al tope.
+            let waitFrom = config.escalateFromCueEnd ? cue.echoEnd : cue.lastAt
             guard cue.count < config.maxCuesPerEpisode,
-                  now - cue.lastAt >= config.escalationDelaySeconds - 1e-9,
+                  now - waitFrom >= config.escalationDelaySeconds - 1e-9,
                   let next = CueLadder.next(after: cue.cue.level, at: cue.alignment, in: segments, prior: cue.prior,
                                             config: config) else { return [] }
             cue.cue = next
             cue.lastAt = now
             cue.count += 1
             cue.voicedSince = nil
+            cue.loudSince = nil
+            cue.duration = await duration(of: next)
             active = cue
             startCooldown(for: next)
             await speaker.play(next)
@@ -139,21 +186,25 @@ public actor RehearsalEngine {
             return [.cue(next, decision)]
         }
 
-        // Al volver la voz, el silencio que terminó queda como momento candidato.
-        if !state.isSilent, let (decision, at) = quietDecision {
-            quietDecision = nil
-            try await recorder?.candidate(decision, alignment: at)
+        // Al volver la voz, el silencio que terminó queda como momento candidato y el aviso visual se retira.
+        var outputs: [EngineOutput] = []
+        if !state.isSilent {
+            if let (decision, at) = quietDecision {
+                quietDecision = nil
+                try await recorder?.candidate(decision, alignment: at)
+            }
+            if let shown = clearPreview() { outputs.append(shown) }
         }
 
         if let resumed = resumedVoiceAt {
-            guard state.isSilent, let silenceStart = state.silenceStart, silenceStart >= resumed - 1e-9 else { return [] }
+            guard state.isSilent, let silenceStart = state.silenceStart, silenceStart >= resumed - 1e-9 else { return outputs }
             resumedVoiceAt = nil
         }
 
         if state.isSilent, recognitionAvailable, let silenceStart = state.silenceStart,
            latestSpokenAt < silenceStart - Self.recognitionTailSeconds,
            now - silenceStart < config.maxRecognitionWaitSeconds {
-            return []   // la última palabra dicha antes del silencio todavía viene en camino
+            return outputs   // la última palabra dicha antes del silencio todavía viene en camino
         }
 
         let (stableID, word) = target(of: alignment)
@@ -161,12 +212,17 @@ public actor RehearsalEngine {
         let decision = detector.decide(silence: state, alignment: alignment, baseline: baseline, prior: prior, now: now,
                                        recognitionAvailable: recognitionAvailable)
         guard decision.shouldCue else {
-            if state.isSilent { quietDecision = (decision, alignment) }
-            return []
+            if state.isSilent {
+                quietDecision = (decision, alignment)
+                if let shown = previewIfDue(state, decision: decision, alignment: alignment, prior: prior) {
+                    outputs.append(shown)
+                }
+            }
+            return outputs
         }
         guard let cue = CueLadder.next(after: nil, at: alignment, in: segments, prior: prior, config: config),
-              let segment = segments.first(where: { $0.index == cue.segmentIndex }) else { return [] }
-        if let cooldown, cooldown.segmentIndex == cue.segmentIndex, now < cooldown.until - 1e-9 {
+              let segment = segments.first(where: { $0.index == cue.segmentIndex }) else { return outputs }
+        if inCooldown(cue) {
             // Enfriamiento: ya hubo pista en esta oración. El silencio queda como candidato sin pista.
             if state.isSilent {
                 quietDecision = (DoubtDecision(t: decision.t, shouldCue: false, level: nil, trigger: nil,
@@ -174,10 +230,13 @@ public actor RehearsalEngine {
                                                measuredSilence: decision.measuredSilence, threshold: decision.threshold,
                                                anticipated: false), alignment)
             }
-            return []
+            return outputs
         }
         quietDecision = nil
-        active = ActiveCue(cue: cue, lastAt: now, alignment: alignment, prior: prior, startedAt: now)
+        // La pista reemplaza al aviso visual (la pantalla lo cambia por la pista; no hace falta retirarlo).
+        preview = nil
+        let length = await duration(of: cue)
+        active = ActiveCue(cue: cue, lastAt: now, alignment: alignment, prior: prior, startedAt: now, duration: length)
         startCooldown(for: cue)
         await speaker.play(cue)
         try await recorder?.candidate(decision, alignment: alignment)
@@ -185,7 +244,7 @@ public actor RehearsalEngine {
                                        trigger: decision.trigger ?? .silencio,
                                        silenceBefore: decision.measuredSilence, level: cue.level,
                                        anticipated: cue.anticipated)
-        return [.cue(cue, decision)]
+        return outputs + [.cue(cue, decision)]
     }
 
     public func process(_ word: RecognizedWord) async throws -> [EngineOutput] {
@@ -207,6 +266,7 @@ public actor RehearsalEngine {
 
         resumedVoiceAt = nil
         var outputs: [EngineOutput] = []
+        if let shown = clearPreview() { outputs.append(shown) }
         if let cue = active {
             active = nil
             await speaker.cancel()
@@ -244,6 +304,38 @@ public actor RehearsalEngine {
     private func targetSegment(of alignment: AlignmentState) -> Int {
         guard let segment = segments.first(where: { $0.index == alignment.segmentIndex }) else { return alignment.segmentIndex }
         return alignment.wordIndex < segment.words.count ? alignment.segmentIndex : alignment.segmentIndex + 1
+    }
+
+    /// Lo que dura la pista: lo que informa la voz o, si no lo sabe, 0.4 s por palabra.
+    private func duration(of cue: Cue) async -> Double {
+        if let seconds = await speaker.duration(of: cue), seconds.isFinite, seconds >= 0 { return seconds }
+        return Double(cue.wordCount) * Self.cueSecondsPerWord
+    }
+
+    private func inCooldown(_ cue: Cue) -> Bool {
+        guard let cooldown else { return false }
+        return cooldown.segmentIndex == cue.segmentIndex && now < cooldown.until - 1e-9
+    }
+
+    /// El aviso visual, una vez por silencio, al llegar a `previewFraction` del umbral (nunca durante el enfriamiento,
+    /// porque ahí no vendrá pista).
+    private func previewIfDue(_ state: PauseState, decision: DoubtDecision, alignment: AlignmentState,
+                              prior: PositionPrior) -> EngineOutput? {
+        guard config.previewFraction > 0, preview == nil, let silenceStart = state.silenceStart,
+              previewSilenceStart != silenceStart, decision.threshold.isFinite,
+              decision.measuredSilence >= config.previewFraction * decision.threshold - 1e-9,
+              let cue = CueLadder.next(after: nil, at: alignment, in: segments, prior: prior, config: config),
+              !inCooldown(cue) else { return nil }
+        preview = cue
+        previewSilenceStart = silenceStart
+        return .preview(cue)
+    }
+
+    /// Retira el aviso visual si hay uno en pantalla.
+    private func clearPreview() -> EngineOutput? {
+        guard let shown = preview else { return nil }
+        preview = nil
+        return .previewCleared(shown)
     }
 
     private func startCooldown(for cue: Cue) {

@@ -24,6 +24,13 @@ public protocol CueSpeaking: Sendable {
     func prepare(_ requests: [CueAudioRequest]) async throws -> [SegmentAudio]
     func play(_ cue: Cue) async
     func cancel() async
+    /// Lo que dura de verdad el audio de esa pista, en segundos; nil si no se sabe (el motor la estima).
+    func duration(of cue: Cue) async -> Double?
+}
+
+extension CueSpeaking {
+    /// Por defecto no se sabe: el motor estima 0.4 s por palabra (así los Fakes y adaptadores viejos no cambian).
+    public func duration(of cue: Cue) async -> Double? { nil }
 }
 
 /// Dónde se guarda todo (adaptador: LBK-016). Solo agrega hechos; los únicos registros que se actualizan son
