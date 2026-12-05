@@ -123,6 +123,20 @@ actor SynthesizedCueSpeaker: CueSpeaking {
         player.stop()
     }
 
+    /// Lo que dura el recorte de esa pista: el mismo tramo que `slice(for:)` (del inicio de su primera palabra al de la
+    /// siguiente a la última, o al final del audio). nil si no hay audio de la oración: el motor estima.
+    func duration(of cue: Cue) async -> Double? {
+        if buffers[cue.segmentStableID] == nil { preload([cue.segmentStableID]) }
+        guard let audio = audios[cue.segmentStableID] ?? loadIndex(cue.segmentStableID),
+              let source = buffers[cue.segmentStableID], audio.wordStartTimes.indices.contains(cue.startWord),
+              source.format.sampleRate > 0 else { return nil }
+        let total = Double(source.frameLength) / source.format.sampleRate
+        let endWord = cue.startWord + cue.wordCount
+        let end = endWord < audio.wordStartTimes.count ? audio.wordStartTimes[endWord] : total
+        let length = min(end, total) - audio.wordStartTimes[cue.startWord]
+        return length > 0 ? length : nil
+    }
+
     /// Deja en memoria el audio de estas oraciones (la actual y la siguiente) para no leer disco al dar la pista.
     func preload(_ stableIDs: [String]) {
         resolveVoiceIfNeeded()

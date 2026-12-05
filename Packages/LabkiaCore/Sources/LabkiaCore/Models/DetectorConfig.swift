@@ -37,6 +37,16 @@ public struct DetectorConfig: Codable, Sendable, Equatable {
     /// `echoTailSeconds` tras el fin estimado de la pista), la pista en curso se cancela y no sube de escalón.
     /// `false` = solo un avance del puntero la cancela (como hoy).
     public var cancelOnResumedVoice = false
+    /// La espera para subir de escalón (`escalationDelaySeconds`) cuenta desde el fin de la pista (duración que
+    /// informa `CueSpeaking.duration(of:)` o, si no, 0.4 s por palabra), no desde su inicio. `false` = desde el
+    /// inicio (como hoy).
+    public var escalateFromCueEnd = false
+    /// Mientras suena la pista (dentro de la ventana de eco), voz sostenida con RMS de al menos este factor × el
+    /// nivel de voz habitual del usuario la cancela: el usuario habla encima, no es el eco. 0 = apagado (como hoy).
+    public var bargeInLevelFactor = 0.0
+    /// Aviso visual sin sonido (`EngineOutput.preview`) al llegar el silencio a esta fracción del umbral.
+    /// 0 = sin aviso (como hoy).
+    public var previewFraction = 0.0
 
     // Capa 2 (IDEA §5.3)
     public var priorMaxReduction = 0.4
@@ -77,6 +87,28 @@ public struct DetectorConfig: Codable, Sendable, Equatable {
         config.cueCooldownSeconds = 4.0
         return config
     }()
+
+    /// Motor v2 (`docs/research/2026-12-04-motor-v2.md` §3), tras el feedback en iPhone ("la pista tarda", "se
+    /// repite", "sigue sonando aunque ya hablo"): umbrales más cortos, la subida de escalón espera a que termine la
+    /// pista, se calla si hablas encima y avisa en pantalla a la mitad del umbral. Lo usa la app (`RehearsalModel`).
+    public static let v2: DetectorConfig = {
+        var config = DetectorConfig()
+        config.version = "v2"
+        config.midSentenceFloorSeconds = 0.8
+        config.medianPauseFactor = 2.5
+        config.naturalPauseThresholdSeconds = 1.3
+        config.sentenceEndThresholdSeconds = 1.8
+        config.maxRecognitionWaitSeconds = 1.5
+        config.stallSeconds = 2.0
+        config.escalationDelaySeconds = 2.0
+        config.escalateFromCueEnd = true
+        config.cancelOnResumedVoice = true
+        config.bargeInLevelFactor = 0.5
+        config.previewFraction = 0.5
+        config.maxCuesPerEpisode = 2
+        config.cueCooldownSeconds = 4.0
+        return config
+    }()
 }
 
 extension DetectorConfig {
@@ -85,6 +117,7 @@ extension DetectorConfig {
         case midSentenceFloorSeconds, medianPauseFactor, naturalPauseThresholdSeconds, sentenceEndThresholdSeconds
         case stallSeconds, escalationDelaySeconds, shortCueWords, shortCueWordsAtSentenceStart, mediumCueWords
         case maxCuesPerEpisode, cueCooldownSeconds, cancelOnResumedVoice
+        case escalateFromCueEnd, bargeInLevelFactor, previewFraction
         case priorMaxReduction, priorFloorSeconds, priorDecay
         case implicitUnneededSeconds, maxRecognitionWaitSeconds, echoTailSeconds, candidateMinSilenceSeconds
         case alignerRecentWordsMin, alignerRecentWordsMax, alignerLookaheadWords, alignerMaxJumpSentences
@@ -116,6 +149,9 @@ extension DetectorConfig {
         try read(.maxCuesPerEpisode, &maxCuesPerEpisode)
         try read(.cueCooldownSeconds, &cueCooldownSeconds)
         try read(.cancelOnResumedVoice, &cancelOnResumedVoice)
+        try read(.escalateFromCueEnd, &escalateFromCueEnd)
+        try read(.bargeInLevelFactor, &bargeInLevelFactor)
+        try read(.previewFraction, &previewFraction)
         try read(.priorMaxReduction, &priorMaxReduction)
         try read(.priorFloorSeconds, &priorFloorSeconds)
         try read(.priorDecay, &priorDecay)

@@ -71,3 +71,47 @@ Resultado:
 - El enfriamiento (4.0 s) y el tope de 2 pistas por traba no cambian ningún resultado de la suite: el barrido da lo mismo con 0 y con 4 s, y `labkia-eval` cuenta trabas, no escalones. Son valores de partida **[Por validar]** con sesiones reales: 4.0 s cubre la escalera de `v1` (2 pistas × 1.5 s) con margen.
 - La ventana de eco (lección de LBK-060: 0.4 s por palabra de la pista + `echoTailSeconds`) no bloquea la cancelación en `v1`: tras la pista corta (2 palabras) el eco dura 2 × 0.4 + 0.2 = 1.0 s y la voz sostenida cancela a 1.0 + 0.25 = 1.25 s, antes del escalón a 1.5 s; una palabra que no es eco cancela en cuanto llega. Con `maxCuesPerEpisode = 2` no hay escalón «larga», que es donde la ventana de la media (5 palabras, 2.2 s) duraría más que `escalationDelaySeconds`. `cueSecondsPerWord` vive en `Engine/` y no se tocó.
 - La cancelación al retomar sí se verifica, con la prueba `con_v1_retomar_tras_la_pista_la_cancela_sin_escalon` sobre `sigues-hablando-tras-la-pista.json`: con `v0` suena corta y luego media; con `v1` solo la corta, cancelada.
+
+## Motor v2 (2026-12-04): `DetectorConfig.v2`
+Feedback de Joahan en iPhone: «la pista tarda», «repite la palabra y sigue», «sigue sonando aunque ya hablo» (`docs/research/2026-12-04-motor-v2.md`, en la rama `notas/motor-v2`). `v2` cambia, respecto a `v0`: piso a media oración 0.9 → **0.8 s** (factor de la mediana **2.5**, igual), pausa natural 1.4 → **1.2 s**, fin de oración 2.0 → **1.8 s**, espera del reconocedor 1.5 → **1.0 s**, atasco 3.0 → **2.0 s**, `escalationDelaySeconds` 1.5 → **2.0 s** contada desde el **fin** de la pista (`escalateFromCueEnd`), `bargeInLevelFactor` **0.5**, `previewFraction` **0.5**, y como `v1`: `cancelOnResumedVoice`, 2 pistas por traba y 4.0 s de enfriamiento. `v0` y `v1` no cambian: la prueba `v0_y_v1_deciden_exactamente_igual_que_antes_del_motor_v2` compara una huella de todas sus salidas contra la tomada en `main` (`bfe2779`).
+
+### v0, v1 y v2
+Salida real en el commit `dcbda57` (Swift 6.0.3, Linux):
+- `swift run --package-path Packages/LabkiaCore labkia-eval --check Fixtures --config v0` → `total: 11 líneas, 0 de sobra, 0 sin pista · SUITE_OK`, salida 0.
+- `… --config v1` → `total: 11 líneas, 0 de sobra, 0 sin pista · SUITE_OK`, salida 0.
+- `… --config v2` → `total: 11 líneas, 3 de sobra, 0 sin pista · SUITE_FALLA`, salida 1.
+
+| Línea de tiempo | Esperadas | v0 de sobra | v0 sin pista | v0 retraso | v1 de sobra | v1 sin pista | v1 retraso | v2 de sobra | v2 sin pista | v2 retraso |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `timelines/pitch-labkia-dos-trabas` | 2 | 0 | 0 | +0.00 s | 0 | 0 | +0.10 s | 0 | 0 | −0.10 s |
+| `eval/atasco-muletillas` | 1 | 0 | 0 | +0.00 s | 0 | 0 | +0.00 s | 0 | 0 | −1.00 s |
+| `eval/calle-ruidosa` | 0 | 0 | 0 | — | 0 | 0 | — | 0 | 0 | — |
+| `eval/improvisacion` | 0 | 0 | 0 | — | 0 | 0 | — | 0 | 0 | — |
+| `eval/misma-traba-tres-sesiones` | 1 | 0 | 0 | +0.00 s | 0 | 0 | +0.12 s | 0 | 0 | +0.00 s |
+| `eval/parafrasis` | 0 | 0 | 0 | — | 0 | 0 | — | 0 | 0 | — |
+| `eval/pausa-en-coma` | 0 | 0 | 0 | — | 0 | 0 | — | **1** | 0 | — |
+| `eval/reconocimiento-lento` | 0 | 0 | 0 | — | 0 | 0 | — | **2** | 0 | — |
+| `eval/siglas-y-nombre-largo-traba` | 1 | 0 | 0 | −0.30 s | 0 | 0 | −0.00 s | 0 | 0 | −0.40 s |
+| `eval/siglas-y-nombre-largo` | 0 | 0 | 0 | — | 0 | 0 | — | 0 | 0 | — |
+| `eval/sigues-hablando-tras-la-pista` | 1 | 0 | 0 | −0.26 s | 0 | 0 | +0.00 s | 0 | 0 | −0.26 s |
+
+Ninguna traba esperada se queda sin pista con `v2`, y sopla antes (el atasco, 1.0 s antes). Pero da **3 pistas de sobra**:
+- `pausa-en-coma`: la pausa natural del caso dura 1.2 s, justo el umbral nuevo de pausa natural (1.2 s), así que llega al límite y dispara.
+- `reconocimiento-lento`: el reconocedor del caso entrega cada palabra 1.5 s tarde y `v2` solo lo espera 1.0 s. Decide antes de saber que la pausa es de fin de oración, la trata como media oración (piso 0.8 s) y sopla dos veces.
+
+Los valores de `v2` son los que pidió el plan y **no se cambiaron**. Con un parche temporal (que no entró al repositorio) se midió:
+- Pausa natural 1.3 s → solo falla `reconocimiento-lento` (2 de sobra).
+- Espera del reconocedor 1.5 s → solo falla `pausa-en-coma` (1 de sobra).
+- Las dos juntas → `total: 11 líneas, 0 de sobra, 0 sin pista · SUITE_OK`.
+
+Si en el iPhone salen pistas en las comas o al final de las oraciones, ese es el ajuste a probar primero.
+
+### Lo que la suite no mide
+- `labkia-eval` cuenta trabas, no escalones ni cancelaciones, y la voz falsa de la reproducción no informa duración: la espera desde el fin de la pista, la cancelación por voz fuerte y el aviso previo no cambian ninguna cifra de la tabla. Se verifican con las pruebas de `Tests/LabkiaCoreTests/Engine/MotorV2Tests.swift`.
+- El nivel de la cancelación por voz fuerte (la mitad de la mediana de los bloques con voz) es un punto de partida **[Por validar]**: depende de cuánto eco deje pasar la cancelación de eco del iPhone.
+
+### Ajuste del 2026-12-05: v2 queda en `SUITE_OK`
+Se aplicó el parche medido arriba: pausa natural **1.3 s** (antes 1.2) y espera del reconocedor **1.5 s** (antes 1.0). La tabla de arriba es la de antes del ajuste. Salida real en el commit `5e562a9` (Swift de Xcode 27.2, macOS):
+
+- `swift run labkia-eval --check --config v2 ../../Fixtures` → `total: 11 líneas, 0 de sobra, 0 sin pista · SUITE_OK`, salida 0.
+- `swift test` → 120 pruebas en verde.

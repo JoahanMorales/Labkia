@@ -117,6 +117,7 @@ import Testing
             switch output {
             case .cue(let cue, _): if !open { starts.append(cue) }; open = true
             case .cancelled, .advanced: open = false
+            case .preview, .previewCleared: break   // el aviso visual no abre ni cierra una traba
             }
         }
         return starts

@@ -40,6 +40,9 @@ targets:
       # El commit exacto del build, para que Ajustes diga qué versión tiene cada teléfono (LBK-063). Sin git, vacío.
       - name: Commit del build en Info.plist
         basedOnDependencyAnalysis: false
+        # Tras procesar el Info.plist: si no, el build a veces lo reescribe después y borra el commit.
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
         script: |
           plist="$TARGET_BUILD_DIR/$INFOPLIST_PATH"
           commit=$(git -C "$SRCROOT" rev-parse --short HEAD 2>/dev/null || true)
