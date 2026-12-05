@@ -175,10 +175,11 @@ public actor RehearsalEngine {
             cue.count += 1
             cue.voicedSince = nil
             cue.loudSince = nil
-            cue.duration = await duration(of: next)
+            cue.duration = Self.estimatedDuration(of: next)
             active = cue
             startCooldown(for: next)
             await speaker.play(next)
+            await refineDuration(of: next, startedAt: cue.startedAt, count: cue.count)
             await recorder?.cueEscalated(to: next.level)
             let decision = DoubtDecision(t: now, shouldCue: true, level: next.level, trigger: nil,
                                          reason: "sigue la traba: \(next.level.rawValue)", measuredSilence: state.silenceDuration,
@@ -235,10 +236,12 @@ public actor RehearsalEngine {
         quietDecision = nil
         // La pista reemplaza al aviso visual (la pantalla lo cambia por la pista; no hace falta retirarlo).
         preview = nil
-        let length = await duration(of: cue)
-        active = ActiveCue(cue: cue, lastAt: now, alignment: alignment, prior: prior, startedAt: now, duration: length)
+        let startedAt = now
+        active = ActiveCue(cue: cue, lastAt: now, alignment: alignment, prior: prior, startedAt: startedAt,
+                           duration: Self.estimatedDuration(of: cue))
         startCooldown(for: cue)
         await speaker.play(cue)
+        await refineDuration(of: cue, startedAt: startedAt, count: 1)
         try await recorder?.candidate(decision, alignment: alignment)
         try await recorder?.cueStarted(t: now, segment: segment, wordIndex: cue.startWord,
                                        trigger: decision.trigger ?? .silencio,
@@ -306,10 +309,18 @@ public actor RehearsalEngine {
         return alignment.wordIndex < segment.words.count ? alignment.segmentIndex : alignment.segmentIndex + 1
     }
 
-    /// Lo que dura la pista: lo que informa la voz o, si no lo sabe, 0.4 s por palabra.
-    private func duration(of cue: Cue) async -> Double {
-        if let seconds = await speaker.duration(of: cue), seconds.isFinite, seconds >= 0 { return seconds }
-        return Double(cue.wordCount) * Self.cueSecondsPerWord
+    /// Lo que dura una pista mientras la voz no diga otra cosa: 0.4 s por palabra.
+    private static func estimatedDuration(of cue: Cue) -> Double { Double(cue.wordCount) * cueSecondsPerWord }
+
+    /// Cambia la duración estimada por la que informa la voz, solo si esa pista sigue activa en el mismo escalón.
+    /// `active` se fija antes de cualquier `await`: si no, una palabra que avanza el puntero mientras se espera (las
+    /// palabras y el audio llegan por tareas distintas) podría ver una traba a medias o revivir una pista cancelada.
+    private func refineDuration(of cue: Cue, startedAt: Double, count: Int) async {
+        guard let seconds = await speaker.duration(of: cue), seconds.isFinite, seconds >= 0,
+              var current = active, current.startedAt == startedAt, current.count == count, current.cue == cue
+        else { return }
+        current.duration = seconds
+        active = current
     }
 
     private func inCooldown(_ cue: Cue) -> Bool {
