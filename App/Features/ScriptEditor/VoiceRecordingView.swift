@@ -30,6 +30,7 @@ struct VoiceRecordingView: View {
             Text("Tu voz").font(theme.title(.title2)).foregroundStyle(theme.ink).accessibilityAddTraits(.isHeader)
             Spacer()
             Button("Cerrar") { dismiss() }.font(theme.body(.subheadline).weight(.semibold)).foregroundStyle(theme.cue)
+                .frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(.rect)
         }
     }
 
@@ -75,8 +76,16 @@ struct VoiceRecordingView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Oración \(model.index + 1) de \(model.segments.count)")
                 .font(theme.body(.subheadline).weight(.semibold)).foregroundStyle(theme.inkSoft)
-            ProgressView(value: Double(model.index), total: Double(max(model.segments.count, 1))).tint(theme.cue)
-                .accessibilityHidden(true)
+            // Barra propia: el carril de `ProgressView` sale gris del sistema, no del tema.
+            GeometryReader { proxy in
+                Capsule().fill(theme.cue.opacity(0.18))
+                    .overlay(alignment: .leading) {
+                        Capsule().fill(theme.cue)
+                            .frame(width: proxy.size.width * Double(model.index) / Double(max(model.segments.count, 1)))
+                    }
+            }
+            .frame(height: 5)
+            .accessibilityHidden(true)
             ScrollView {
                 Text(model.segment?.text ?? "")
                     .font(theme.title(.title)).foregroundStyle(theme.ink).lineSpacing(6)

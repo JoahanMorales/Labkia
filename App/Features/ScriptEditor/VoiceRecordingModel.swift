@@ -80,6 +80,7 @@ final class VoiceRecordingModel: Identifiable {
     func stop() {
         take += 1
         recorder.stop()
+        if phase == .listening || phase == .processing { phase = .primer }
         try? FileManager.default.removeItem(at: rawURL)
         try? FileManager.default.removeItem(at: polishedURL)
     }
@@ -143,6 +144,9 @@ final class VoiceRecordingModel: Identifiable {
             advance()
         } catch VoiceTakeRecorder.Failure.emptyTake {
             phase = .retry("No se oyó nada. Acércate al micrófono y léela otra vez.")
+        } catch VoiceTakeRecorder.Failure.recognitionTimedOut {
+            guard current == take else { return }
+            phase = .retry("El reconocimiento tardó demasiado. Léela otra vez.")
         } catch VoiceTakeRecorder.Failure.recognitionUnavailable {
             phase = .retry("El reconocimiento de voz en español no está disponible en este iPhone ahora.")
         } catch {
