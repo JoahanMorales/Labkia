@@ -96,9 +96,9 @@ public struct DetectorConfig: Codable, Sendable, Equatable {
         config.version = "v2"
         config.midSentenceFloorSeconds = 0.8
         config.medianPauseFactor = 2.5
-        config.naturalPauseThresholdSeconds = 1.2
+        config.naturalPauseThresholdSeconds = 1.3
         config.sentenceEndThresholdSeconds = 1.8
-        config.maxRecognitionWaitSeconds = 1.0
+        config.maxRecognitionWaitSeconds = 1.5
         config.stallSeconds = 2.0
         config.escalationDelaySeconds = 2.0
         config.escalateFromCueEnd = true
