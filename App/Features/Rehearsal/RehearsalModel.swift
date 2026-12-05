@@ -41,6 +41,9 @@ final class RehearsalModel: Identifiable {
     private var anticipation = ReadingAnticipation()
     private var lastFrameT: Double?
     private(set) var activeCue: Cue?
+    /// Aviso previo del motor v2: las palabras que vendrían en la pista, sin sonido. La pista lo reemplaza; se
+    /// retira si vuelves a hablar o avanza el puntero.
+    private(set) var previewCue: Cue?
     /// Cambia con cada pista nueva o subida de escalón (dispara el háptico).
     private(set) var cueCount = 0
     private(set) var elapsed: Double = 0
@@ -114,7 +117,7 @@ final class RehearsalModel: Identifiable {
             try await recorder.start()
             let journal = SessionJournal(store: store, clock: SystemClock())
             try await journal.begin(session: session, context: context(for: session, recognizer: recognizer))
-            let engine = RehearsalEngine(segments: segments, speaker: speaker, recorder: recorder, journal: journal, config: .v1,
+            let engine = RehearsalEngine(segments: segments, speaker: speaker, recorder: recorder, journal: journal, config: .v2,
                                          priors: try await priors(), recognitionAvailable: recognitionAvailable,
                                          startingAt: request.startingAt)
             await speaker.preload(upcomingIDs(from: request.startingAt))
@@ -177,9 +180,14 @@ final class RehearsalModel: Identifiable {
             switch output {
             case .cue(let cue, _):
                 activeCue = cue
+                previewCue = nil
                 cueCount += 1
             case .cancelled:
                 activeCue = nil
+            case .preview(let cue):
+                previewCue = cue
+            case .previewCleared:
+                previewCue = nil
             case .advanced(let state):
                 let previous = alignment?.segmentIndex
                 alignment = state
@@ -258,7 +266,7 @@ final class RehearsalModel: Identifiable {
         let info = Bundle.main.infoDictionary
         let version = "\(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))"
         return SessionContext(id: Self.newID(), sessionID: session.id, appVersion: version, engineVersion: "v0",
-                              detectorConfig: .v1, deviceModel: UIDevice.current.model,
+                              detectorConfig: .v2, deviceModel: UIDevice.current.model,
                               osVersion: UIDevice.current.systemVersion, audioRoute: EngineAudioInput.currentRoute,
                               recognizer: recognitionAvailable
                                   ? RecognizerInfo(api: recognizer.api, locale: "es-MX", onDevice: true) : nil)
@@ -271,11 +279,12 @@ final class RehearsalModel: Identifiable {
 
     #if DEBUG
     /// Estados fijos para capturas y vistas previas (sin micrófono).
-    static func preview(_ phase: Phase, request: RehearsalRequest, cue: Cue? = nil, segment: Int = 0, word: Int = 0,
-                        elapsed: Double = 0, recognition: Bool = true) -> RehearsalModel {
+    static func preview(_ phase: Phase, request: RehearsalRequest, cue: Cue? = nil, previewCue: Cue? = nil,
+                        segment: Int = 0, word: Int = 0, elapsed: Double = 0, recognition: Bool = true) -> RehearsalModel {
         let model = RehearsalModel(request: request, store: InMemoryEventStore())
         model.phase = phase
         model.activeCue = cue
+        model.previewCue = previewCue
         model.elapsed = elapsed
         model.recognitionAvailable = recognition
         model.alignment = AlignmentState(segmentIndex: segment, wordIndex: word)

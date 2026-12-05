@@ -122,6 +122,8 @@ final class DemoModel {
                 }
             case .advanced(let state):
                 alignment = state
+            case .preview, .previewCleared:
+                break   // la demostración corre con v0: sin aviso previo
             }
         }
     }

@@ -138,22 +138,31 @@ struct RehearsalView: View {
             .accessibilityElement(children: .combine)
         default:
             if let cue = model.activeCue {
-                VStack(spacing: 8) {
-                    Text(cue.text).font(.system(size: Self.cueSize(cue.level, screenOnly: cueMode == .screen),
-                                                weight: .bold, design: .rounded))
-                        .foregroundStyle(theme.spot).multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.5).lineLimit(5)
-                    HStack(spacing: 8) {
-                        Text(Self.label(for: cue)).font(theme.body(.caption).weight(.bold)).tracking(1.2)
-                            .foregroundStyle(theme.stageSoft)
-                        CueLadder(level: Self.step(cue.level))
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("\(Self.label(for: cue).capitalized): \(cue.text)")
-                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+                cueView(cue, preview: false)
+            } else if let cue = model.previewCue {
+                cueView(cue, preview: true)
             }
         }
+    }
+
+    /// La pista en pantalla. El aviso previo (motor v2) usa el mismo componente, atenuado y sin escalera: aún no suena.
+    private func cueView(_ cue: Cue, preview: Bool) -> some View {
+        let label = preview ? Self.previewLabel : Self.label(for: cue)
+        return VStack(spacing: 8) {
+            Text(cue.text).font(.system(size: Self.cueSize(cue.level, screenOnly: cueMode == .screen),
+                                        weight: .bold, design: .rounded))
+                .foregroundStyle(theme.spot).multilineTextAlignment(.center)
+                .minimumScaleFactor(0.5).lineLimit(5)
+            HStack(spacing: 8) {
+                Text(label).font(theme.body(.caption).weight(.bold)).tracking(1.2)
+                    .foregroundStyle(theme.stageSoft)
+                if !preview { CueLadder(level: Self.step(cue.level)) }
+            }
+        }
+        .opacity(preview ? Self.previewOpacity : 1)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(label.capitalized): \(cue.text)")
+        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
     }
 
     /// La oración actual: lo dicho en tinta, lo que sigue atenuado.
@@ -335,6 +344,10 @@ struct RehearsalView: View {
         case .larga: return "PISTA LARGA"
         }
     }
+
+    /// El aviso previo: lo que sigue, sin sonido, antes de la pista.
+    static let previewLabel = "LO QUE SIGUE"
+    static let previewOpacity = 0.4
 
     /// La pista es siempre lo más grande y nunca menos de 56 pt (DESIGN.md); si una larga no cabe, se encoge sola.
     /// En «Solo pantalla» es el único aviso: más grande todavía, para leerse a un metro.
