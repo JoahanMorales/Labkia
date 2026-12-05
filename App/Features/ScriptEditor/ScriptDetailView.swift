@@ -11,6 +11,10 @@ struct ScriptDetailView: View {
     let onRehearse: (ScriptItem) -> Void
 
     private var item: ScriptItem? { library.items.first { $0.id == scriptID } }
+    /// Las oraciones con la voz del usuario (LBK-066); se relee al cerrar la grabación o al borrar.
+    @State private var recorded = RecordedVoiceStore().recordedIDs()
+    @State private var recording: VoiceRecordingModel?
+    @State private var confirmingDelete = false
 
     var body: some View {
         Group {
@@ -22,6 +26,7 @@ struct ScriptDetailView: View {
                             Task { await library.prepareCues(for: item) }
                         }
                         PrimaryButton(title: "Ensayar", systemImage: "theatermasks.fill") { onRehearse(item) }
+                        voiceCard(item)
                         sentences(item)
                     }
                     .padding(.horizontal, 20).padding(.vertical, 8)
@@ -38,7 +43,63 @@ struct ScriptDetailView: View {
         }
         .background(theme.background.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $recording, onDismiss: { recorded = RecordedVoiceStore().recordedIDs() }) { model in
+            VoiceRecordingView(model: model)
+        }
+        .confirmationDialog("¿Borrar tu voz de este iPhone?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+            Button("Borrar mi voz", role: .destructive) {
+                RecordedVoiceStore().deleteAll()
+                recorded = []
+            }
+        } message: {
+            Text("Se borran las grabaciones de todos tus guiones. Las pistas volverán a sonar con la voz del iPhone.")
+        }
+        #if DEBUG
+        .task { openRecordingFromLaunchArguments() }
+        #endif
     }
+
+    /// Tu voz en las pistas: cuántas oraciones ya la tienen, grabar y borrar.
+    private func voiceCard(_ item: ScriptItem) -> some View {
+        let total = item.version.segments.count
+        let done = item.version.segments.filter { recorded.contains($0.stableID) }.count
+        return LabkiaCard {
+            Label("Tu voz en las pistas", systemImage: "waveform").font(theme.body(.headline)).foregroundStyle(theme.ink)
+            Text(done == 0 ? "Lee el guion una vez y las pistas sonarán con tu voz en lugar de la del iPhone."
+                 : done == total ? "Las \(total) oraciones suenan con tu voz."
+                 : "\(done) de \(total) oraciones suenan con tu voz; las demás, con la del iPhone.")
+                .font(theme.body(.subheadline)).foregroundStyle(theme.inkSoft)
+            HStack(spacing: 12) {
+                Button {
+                    recording = VoiceRecordingModel(segments: item.version.segments)
+                } label: {
+                    Label(done == 0 ? "Grabar con mi voz" : done == total ? "Volver a grabar" : "Seguir grabando",
+                          systemImage: "mic.fill")
+                        .font(theme.body(.subheadline).weight(.semibold))
+                        .padding(.horizontal, 16).padding(.vertical, 10)
+                }
+                .foregroundStyle(theme.cue)
+                .background(theme.cueGlow, in: .capsule)
+                if !recorded.isEmpty {
+                    Button("Borrar mi voz") { confirmingDelete = true }
+                        .font(theme.body(.subheadline).weight(.semibold)).foregroundStyle(theme.inkSoft)
+                }
+            }
+        }
+    }
+
+    #if DEBUG
+    /// Capturas: `-labkiaVoice primer|toma|listo` abre la grabación en ese estado, sin micrófono.
+    private func openRecordingFromLaunchArguments() {
+        guard recording == nil, let item, let state = UserDefaults.standard.string(forKey: "labkiaVoice") else { return }
+        let segments = item.version.segments
+        switch state {
+        case "toma": recording = .preview(.listening, segments: segments, index: min(2, segments.count - 1), recorded: 2)
+        case "listo": recording = .preview(.finished, segments: segments, index: segments.count - 1, recorded: segments.count)
+        default: recording = .preview(.primer, segments: segments)
+        }
+    }
+    #endif
 
     private func header(_ item: ScriptItem) -> some View {
         VStack(alignment: .leading, spacing: 4) {

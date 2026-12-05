@@ -140,6 +140,10 @@ final class ScriptLibrary {
         items.removeAll { $0.id == script.id }
         items.append(item)
         items.sort(by: Self.order)
+        // Una oración editada cambia de id: su grabación con la voz del usuario ya no corresponde a nada (LBK-066).
+        if loaded, !loadFailed {
+            RecordedVoiceStore().prune(keeping: Set(items.flatMap { $0.version.segments.map(\.stableID) }))
+        }
         return item
     }
 
