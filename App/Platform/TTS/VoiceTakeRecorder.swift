@@ -5,7 +5,10 @@ import Speech
 /// Graba una toma (una oración leída por el usuario) para «Grabar con mi voz» (LBK-066) y saca de ella en qué segundo
 /// empieza cada palabra con el reconocedor del teléfono. El audio nunca sale del dispositivo.
 final class VoiceTakeRecorder: @unchecked Sendable {
-    enum Failure: Error { case noInput, emptyTake, recognitionUnavailable }
+    enum Failure: Error { case noInput, emptyTake, recognitionUnavailable, recognitionTimedOut }
+
+    /// Lo más que se espera al reconocedor por una oración.
+    static let transcribeTimeoutSeconds = 12.0
 
     private let engine = AVAudioEngine()
     private let lock = NSLock()
@@ -96,7 +99,14 @@ final class VoiceTakeRecorder: @unchecked Sendable {
         request.addsPunctuation = false
         return try await withCheckedThrowingContinuation { continuation in
             let once = Once()
-            recognizer.recognitionTask(with: request) { result, error in
+            // Si el reconocedor no entrega ni resultado ni error, la toma se da por perdida (se pide repetir) en vez
+            // de dejar la pantalla esperando.
+            let timeout = Task {
+                try? await Task.sleep(for: .seconds(transcribeTimeoutSeconds))
+                if !Task.isCancelled, once.claim() { continuation.resume(throwing: Failure.recognitionTimedOut) }
+            }
+            let task = recognizer.recognitionTask(with: request) { result, error in
+                defer { if result?.isFinal == true || error != nil { timeout.cancel() } }
                 if let result, result.isFinal {
                     let heard = result.bestTranscription.segments.map {
                         VoiceTimings.Heard(text: $0.substring, start: $0.timestamp)
@@ -106,6 +116,7 @@ final class VoiceTakeRecorder: @unchecked Sendable {
                     if once.claim() { continuation.resume(throwing: error) }
                 }
             }
+            _ = task
         }
     }
 }
