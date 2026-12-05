@@ -1,17 +1,17 @@
 # STATE
 
 Phase: execution
-Updated: 1796492052
+Updated: 1796492446
 AVAILABLE: LBK-039 LBK-065 LBK-069 LBK-070 
-CLAIMED: LBK-067 
+CLAIMED: -
 BLOCKED: -
-REVIEW: LBK-036 LBK-068 
+REVIEW: LBK-036 LBK-067 LBK-068 
 INTEGRATED: (63; last 12) ... LBK-054 LBK-055 LBK-056 LBK-057 LBK-058 LBK-059 LBK-060 LBK-061 LBK-062 LBK-063 LBK-064 LBK-066 
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
 LBK-036 | REVIEW | cris-devin | until 1796105008
-LBK-067 | CLAIMED | joahan-1 | until 1796494466
+LBK-067 | REVIEW | joahan-1 | until 1796506846
 LBK-068 | REVIEW | joahan-1 | until 1796506144
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
