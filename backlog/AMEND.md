@@ -26,3 +26,18 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Tests:** la_exportacion_de_senales_coincide_con_lo_que_ve_el_detector
 - **Verify:** `swift test --package-path Packages/LabkiaCore --filter FeatureExport && python3 -I tools/model/train.py --selftest`
 - **Next step:** escribir la prueba en `Tests/LabkiaCoreTests/Evaluation/FeatureExportTests.swift` y `uak red LBK-036`.
+## LBK-067 · Al terminar un ensayo aparece el resumen con «Ensayar lo difícil»
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 60 min
+- **Rubric / Spec:** C2, C6 · IDEA §4 paso 5 · docs/app-store/CHECKLIST.md §8 captura 3
+- **Depends on:** LBK-061
+- **Paths:** App/Features/Rehearsal/RehearsalView.swift, App/Features/Progress/Summary/, App/Features/Root/, AppTests/SummaryFlowTests.swift, App/Features/Practice/PracticeEntryView.swift
+- **Freeze-Allowed:** yes
+- **Acceptance:** Requiere el PR #66 (motor v2) ya integrado en main., Al tocar Terminar (o al llegar al final del guion), la pantalla del ensayo pasa a `SummaryView` de esa sesión: dónde te trabaste y el botón «Ensayar lo difícil», que abre la práctica de esos tramos., Sin trabas, el resumen lo dice y ofrece volver a Guiones., En Debug, `-labkiaSummary seeded` abre el resumen con datos de muestra (para la captura 3 de la App Store) y `-labkiaRehearsal previo` muestra el aviso «LO QUE SIGUE» del motor v2., La pantalla de práctica tiene botón de cerrar.
+- **Tests:** `terminar_un_ensayo_muestra_el_resumen_de_esa_sesion`, `ensayar_lo_dificil_abre_la_practica_de_los_tramos_con_traba`
+- **Test-First:** yes
+- **Verify:** `xcodegen generate && xcodebuild -scheme Labkia -destination 'generic/platform=iOS Simulator' build && bash scripts/test-app.sh`
+- **Next step:** sugerida para el agente de Joahan. Capturas en `.uak-shots/LBK-067/` y veredicto del design-critic antes de `uak done`.
+
