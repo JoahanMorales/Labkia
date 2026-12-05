@@ -56,7 +56,13 @@ struct SettingsView: View {
                 .accessibilityAddTraits(.isHeader)
             Text(voice.summary).font(theme.body(.headline)).foregroundStyle(theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Con tu Voz personal de iOS, las pistas suenan como tú. iOS crea y guarda esa voz en tu iPhone; Labkia solo la usa para decir tus pistas, sin mandarla a ningún lado. Si no la tienes, Labkia usa la mejor voz en español del teléfono.")
+            if voice.isBasic {
+                Text("Es la voz básica y suena robótica. Para bajar una mejor: Ajustes de iOS → Accesibilidad → Contenido leído → Voces → Español, y descarga una Mejorada o Premium. Después vuelve a guardar tus guiones para que sus pistas se generen con la voz nueva.")
+                    .font(theme.body(.subheadline)).foregroundStyle(theme.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+                QuietButton(title: String(localized: "Abrir Ajustes de iOS"), systemImage: "gear") { openSystemSettings() }
+            }
+            Text("Para que las pistas suenen como tú, abre un guion y toca «Grabar con mi voz». También sirve tu Voz personal de iOS, si ya la creaste.")
                 .font(theme.body(.subheadline)).foregroundStyle(theme.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
             switch voice.permission {
@@ -73,9 +79,7 @@ struct SettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 QuietButton(title: String(localized: "Abrir Ajustes de iOS"), systemImage: "gear") { openSystemSettings() }
             case .authorized where !voice.usingPersonal:
-                Text("Para crearla: Ajustes de iOS → Accesibilidad → Voz personal. Toma unos minutos leyendo frases en voz alta.")
-                    .font(theme.body(.footnote)).foregroundStyle(theme.inkSoft)
-                    .fixedSize(horizontal: false, vertical: true)
+                EmptyView()
             default:
                 EmptyView()
             }
@@ -151,20 +155,32 @@ enum SettingsRoute: Hashable { case privacy }
 struct VoiceStatus: Equatable {
     var permission: AVSpeechSynthesizer.PersonalVoiceAuthorizationStatus
     var usingPersonal: Bool
+    /// El nombre de la voz que se usa (p. ej. «Paulina») y su calidad: 1 básica, 2 Mejorada, 3 Premium (LBK-068).
+    var name: String? = nil
+    var quality: Int = 1
 
     static func read() -> VoiceStatus {
         let permission = AVSpeechSynthesizer.personalVoiceAuthorizationStatus
         let voice = CueVoice.resolve(personalAllowed: permission == .authorized)
-        return VoiceStatus(permission: permission, usingPersonal: voice?.voiceTraits.contains(.isPersonalVoice) ?? false)
+        return VoiceStatus(permission: permission, usingPersonal: voice?.voiceTraits.contains(.isPersonalVoice) ?? false,
+                           name: voice?.name, quality: voice?.quality.rawValue ?? 1)
+    }
+
+    /// Solo hay voz básica (la que suena robótica) y no se usa la Voz personal.
+    var isBasic: Bool { !usingPersonal && quality < 2 }
+
+    var qualityLabel: String {
+        switch quality {
+        case 3: String(localized: "Premium")
+        case 2: String(localized: "Mejorada")
+        default: String(localized: "básica")
+        }
     }
 
     var summary: String {
         if usingPersonal { return String(localized: "Las pistas suenan con tu Voz personal.") }
-        switch permission {
-        case .unsupported: return String(localized: "Este iPhone no tiene Voz personal; las pistas usan la mejor voz en español.")
-        case .authorized: return String(localized: "Todavía no tienes una Voz personal en español; las pistas usan la mejor voz del teléfono.")
-        default: return String(localized: "Las pistas usan la mejor voz en español del teléfono.")
-        }
+        guard let name, !name.isEmpty else { return String(localized: "Las pistas usan la voz en español del teléfono.") }
+        return String(localized: "Las pistas usan la voz \(name), calidad \(qualityLabel).")
     }
 }
 
